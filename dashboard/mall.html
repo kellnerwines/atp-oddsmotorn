@@ -1,0 +1,528 @@
+<title>ATP-oddsmotorn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mörk sportbokskupong. Fast toppbar med oddsstatus och hämtknapp; spelvärde överst, sedan matcherna
+   som kupongrader där varje utfall är en oddsruta (Kambis odds stort, modellens odds litet under). Ett tema, mörkt. */
+:root {
+  --bg: #0d1117; --panel: #151b24; --panel2: #1b2230; --ruta: #222b3a; --rutahov: #2a3546; --linje: #283243;
+  --text: #e9eef5; --dov: #8d99ab; --svag: #5f6b7d;
+  --accent: #5aa9ff; --plus: #3fcf7c; --plusbg: rgba(63, 207, 124, .13); --minus: #f07272; --minusbg: rgba(240, 114, 114, .12);
+  --varn: #e8b54d; --varnbg: rgba(232, 181, 77, .13);
+  --hard: #4f86d9; --grus: #d9774a; --gras: #57a35a; --inomhus: #9077cf;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --brod: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--brod); margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.inre { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.05rem; color: var(--dov); text-transform: uppercase; letter-spacing: .06em; }
+.etikett { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dov); font-weight: 600; }
+.dov { color: var(--dov); }
+.tal { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-decoration: none; }
+
+/* Toppbar */
+.topp { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--linje); }
+.topp .inre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-block: 10px; }
+.marke { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.marke h1 { font-size: 1.6rem; line-height: 1; }
+.marke h1 b { color: var(--accent); font-weight: 700; }
+.status { display: grid; font-size: .78rem; color: var(--dov); text-align: right; }
+.status b { color: var(--text); font: 500 .85rem var(--mono); }
+.status.live b::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--plus); margin-right: 6px; vertical-align: 1px; }
+.hamta { background: var(--accent); color: #07121f; border: 0; border-radius: 4px; padding: 8px 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hamta:disabled { opacity: .6; cursor: progress; }
+
+main.inre { display: grid; gap: 34px; padding-block: 22px 64px; }
+section { display: grid; gap: 12px; min-width: 0; }
+section > * { min-width: 0; }
+.rubrikrad { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+.intro { color: var(--dov); max-width: 72ch; margin: 0; }
+.filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter button { font-size: .8rem; font-weight: 500; border: 1px solid var(--linje); background: var(--panel2); padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.notis { font-size: .8rem; color: var(--dov); max-width: 80ch; margin: 0; }
+.fel { font-size: .82rem; background: var(--varnbg); color: var(--varn); padding: 8px 12px; border-radius: 4px; }
+
+/* Oddsruta */
+.ruta { display: grid; gap: 1px; align-content: center; justify-items: center; min-width: 74px; padding: 6px 8px; background: var(--ruta); border: 1px solid transparent; border-radius: 4px; text-align: center; }
+.ruta .lbl { font-size: .72rem; color: var(--dov); line-height: 1.2; overflow-wrap: anywhere; }
+.ruta .k { font: 600 1.2rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.ruta .m { font: .68rem var(--mono); color: var(--svag); }
+.ruta.varde { border-color: var(--plus); background: var(--plusbg); }
+.ruta.varde .m { color: var(--plus); }
+.ruta.tom { color: var(--svag); }
+.ruta .stapel { position: relative; width: 100%; height: 4px; margin-top: 4px; background: var(--linje); border-radius: 2px; }
+.ruta .stapel i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 2px; }
+.ruta .stapel b { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--text); }
+.ruta.varde .stapel i { background: var(--plus); }
+.ruta .p { font: .66rem var(--mono); color: var(--dov); white-space: nowrap; }
+.ruta .p em { font-style: normal; color: var(--text); font-weight: 600; }
+.ruta.varde .p em { color: var(--plus); }
+.forklaring { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--dov); }
+.forklaring span { display: inline-flex; align-items: center; gap: 6px; }
+.forklaring i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--accent); }
+.forklaring b { display: inline-block; width: 2px; height: 10px; background: var(--text); }
+.chip { display: inline-block; font: 600 .72rem var(--mono); padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.chip.plus { background: var(--plusbg); color: var(--plus); }
+.chip.minus { background: var(--minusbg); color: var(--minus); }
+.chip.noll { background: var(--panel2); color: var(--dov); }
+.yta { display: inline-block; font: 600 .66rem var(--brod); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 3px; color: #fff; }
+.yta.hard { background: var(--hard); } .yta.grus { background: var(--grus); } .yta.gras { background: var(--gras); } .yta.inomhus { background: var(--inomhus); }
+.varning { display: inline-block; font-size: .72rem; background: var(--varnbg); color: var(--varn); padding: 1px 6px; border-radius: 3px; }
+.tomt { padding: 18px; color: var(--dov); background: var(--panel); border: 1px dashed var(--linje); border-radius: 6px; }
+
+/* Spelvärde-kupong */
+.kupong { background: var(--panel); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
+.kupong .rad { display: grid; grid-template-columns: 70px minmax(0, 1.4fr) minmax(0, 1fr) 84px 70px; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--linje); }
+.kupong .rad:last-child { border-bottom: 0; }
+.kupong .match { font-weight: 600; overflow-wrap: anywhere; }
+.kupong .match a { color: var(--text); }
+.kupong .match a:hover { color: var(--accent); }
+.kupong .val { overflow-wrap: anywhere; }
+.kupong .val small { display: block; color: var(--dov); font-size: .76rem; }
+.kupong .h { text-align: right; }
+.visaalla { justify-self: start; font-size: .82rem; font-weight: 500; background: none; border: 1px solid var(--linje); color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+
+/* Matcher */
+.matcher { display: grid; gap: 6px; }
+details.match { background: var(--panel); border: 1px solid var(--linje); border-radius: 6px; min-width: 0; }
+details.match[open] { border-color: var(--rutahov); }
+details.match > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 70px minmax(0, 1fr) 168px 92px; gap: 12px; align-items: center; }
+details.match > summary::-webkit-details-marker { display: none; }
+details.match > summary:hover { background: var(--panel2); }
+.tid { display: grid; gap: 4px; font-size: .78rem; }
+.tid b { font: 500 .95rem var(--mono); }
+.par { display: grid; gap: 1px; min-width: 0; }
+.par .namn { font-weight: 600; font-size: .98rem; overflow-wrap: anywhere; }
+.par .namn small { font: .72rem var(--mono); color: var(--svag); margin-left: 6px; }
+.par .rad2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.tvaRutor { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fler { font-size: .78rem; color: var(--accent); text-align: right; }
+.matchkropp { border-top: 1px solid var(--linje); padding: 14px 12px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; }
+.statskort table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.statskort th { font-size: .7rem; font-weight: 600; color: var(--dov); padding: 4px 6px; text-align: left; overflow-wrap: anywhere; }
+.statskort td { padding: 4px 6px; border-top: 1px solid var(--linje); }
+.statskort td:nth-child(1), .statskort th:nth-child(1) { text-align: right; }
+.statskort td:nth-child(2) { text-align: center; color: var(--dov); font-size: .76rem; }
+.statskort td.b { color: var(--text); font-weight: 600; }
+.statskort td.tal { color: var(--dov); }
+/* Spelarkort */
+.spelarkort { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; border-top: 1px solid var(--linje); padding-top: 14px; }
+.kortrutor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+.kortdel { background: var(--panel2); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.kortdel h4 { margin: 0 0 4px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
+.kortdel table { width: 100%; border-collapse: collapse; font-size: .8rem; table-layout: fixed; }
+.kortdel td { padding: 4px 4px; border-top: 1px solid var(--linje); vertical-align: top; overflow-wrap: anywhere; }
+.kortdel tr:first-child td { border-top: 0; }
+.kortdel td:nth-child(1) { text-align: right; width: 36%; }
+.kortdel td:nth-child(2) { text-align: center; color: var(--dov); font-size: .72rem; width: 28%; }
+.kortdel td:nth-child(3) { width: 36%; }
+.kortdel td small { color: var(--svag); font: .68rem var(--mono); display: inline-block; }
+.kortdel td.b { font-weight: 600; }
+.kortdel td.fa { color: var(--svag); }
+.kortdel thead td { font-weight: 600; color: var(--text); border-top: 0; font-size: .76rem; }
+.serie { font: 600 .7rem var(--mono); letter-spacing: .08em; }
+.serie .v { color: var(--plus); } .serie .f { color: var(--minus); }
+.moten { font-size: .78rem; display: grid; gap: 2px; margin-top: 6px; }
+.dolda { font-size: .78rem; color: var(--dov); }
+.marknader { display: grid; gap: 14px; min-width: 0; }
+.tillkort { display: inline-block; font-size: .8rem; margin: 2px 0 8px; }
+.mgrupp { display: grid; gap: 6px; }
+.mgrupp h4 { margin: 0; font-size: .8rem; font-weight: 600; }
+.mgrupp .rutor { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+
+/* Uppföljning och modell */
+.siffror { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--linje); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
+.siffror div { background: var(--panel); padding: 12px 14px; display: grid; gap: 2px; }
+.siffror b { font: 600 1.5rem var(--display); font-variant-numeric: tabular-nums; }
+.tva { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tabellram { overflow-x: auto; border: 1px solid var(--linje); border-radius: 6px; background: var(--panel); }
+table.lista { border-collapse: collapse; width: 100%; font-size: .84rem; }
+table.lista th { text-align: left; font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); padding: 8px 10px; border-bottom: 1px solid var(--linje); white-space: nowrap; }
+table.lista td { padding: 7px 10px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+table.lista tr:last-child td { border-bottom: 0; }
+table.lista .h { text-align: right; }
+.prosa { display: grid; gap: 10px; max-width: 70ch; }
+.prosa p { margin: 0; }
+.prosa b { color: var(--text); }
+
+@media (max-width: 820px) {
+  .kupong .rad { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  .kupong .rad > .tidcell { grid-column: 1 / -1; font-size: .76rem; color: var(--dov); }
+  .kupong .rad > .match { grid-column: 1 / -1; }
+  .kupong .rad > .h:last-child { grid-column: 2; }
+  details.match > summary { grid-template-columns: 1fr; gap: 8px; }
+  .tid { display: flex; gap: 10px; align-items: baseline; }
+  .fler { text-align: left; }
+  .matchkropp { grid-template-columns: minmax(0, 1fr); }
+  .tva { grid-template-columns: minmax(0, 1fr); }
+  .status { text-align: left; }
+}
+@media (prefers-reduced-motion: no-preference) { details.match[open] .matchkropp { animation: in .16s ease-out; } @keyframes in { from { opacity: .4; } to { opacity: 1; } } }
+</style>
+
+<div class="topp">
+  <div class="inre">
+    <div class="marke"><h1>ATP-<b>oddsmotorn</b></h1><span class="etikett">ATP &amp; Challenger</span></div>
+    <div class="status" id="status"></div>
+    <button type="button" class="hamta" id="hamta">Hämta aktuella odds</button>
+  </div>
+</div>
+
+<main class="inre">
+  <section>
+    <div class="rubrikrad">
+      <h2>Spelvärde just nu</h2>
+      <div class="filter" id="filterNiva" role="group" aria-label="Nivå"></div>
+    </div>
+    <p class="intro">Utfall där Kambis odds är minst 5 % bättre än modellens rättvisa odds. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
+    <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> modellens chans att utfallet går in</span><span><b></b> Kambis chans (marginalen borträknad)</span></div>
+    <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
+    <div id="fel" hidden class="fel"></div>
+    <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
+  </section>
+
+  <section>
+    <div class="rubrikrad"><h2>Matcher</h2><span class="dov" id="antalMatcher"></span></div>
+    <div class="matcher" id="matcher"></div>
+  </section>
+
+  <section>
+    <h2>Uppföljning av flaggade spel</h2>
+    <p class="intro">Varje flaggat utfall bokförs som ett pappersspel på 1 enhet till det odds som gällde när det flaggades.</p>
+    <div class="siffror" id="uppfSiffror"></div>
+    <div class="tva">
+      <div class="tabellram" id="uppfMarknad"></div>
+      <div class="tabellram" id="uppfSenaste"></div>
+    </div>
+    <p class="notis">Flaggorna sätts vid dagens körning på morgonen. Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
+  </section>
+
+  <section>
+    <h2>Så fungerar modellen</h2>
+    <div class="tva">
+      <div class="prosa" id="omModellen"></div>
+      <div class="tabellram" id="backtestTabell"></div>
+    </div>
+  </section>
+</main>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+/*MARKNAD*/
+const D = JSON.parse(document.getElementById('data').textContent);
+const KAMBI = 'https://eu-offering-api.kambicdn.com/offering/v2018/ubse/betoffer/event/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pct = (p, d = 0) => p == null ? '–' : (p * 100).toFixed(d).replace('.', ',') + ' %';
+const tid = iso => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const klocka = iso => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const odds = o => o == null ? '–' : Number(o).toFixed(2).replace('.', ',');
+const YTA = { hard: 'Hard', grus: 'Grus', gras: 'Gräs', inomhus: 'Inomhus' };
+const UTF = { Over: 'Över', Under: 'Under', Yes: 'Ja', No: 'Nej' };
+const efternamn = n => n.split(' ').slice(-1)[0];
+function marknadsnamn(m) {
+  const f = { 'Match Odds': 'Matchvinnare', 'Set 1': 'Vinnare set 1', 'Set 2': 'Vinnare set 2', 'Set Betting': 'Setresultat', 'Total Sets': 'Antal set',
+    'Total Games': 'Totalt antal games', 'Total Games - Set 1': 'Games i set 1', 'Game Handicap': 'Gamehandikapp', 'Set Handicap': 'Sethandikapp' }[m];
+  if (f) return f;
+  let x = m.match(/^Total games won by (.+)$/); if (x) return `Games vunna av ${x[1]}`;
+  x = m.match(/^(.+) to win their first Service Game$/); if (x) return `${x[1]} vinner första servegamet`;
+  return m;
+}
+const grupp = m => /Handicap/.test(m) ? 'Handikapp' : /Total Games|games won/.test(m) ? 'Games' : /Set|Sets/.test(m) ? 'Set' : /Service/.test(m) ? 'Servegame' : 'Matchvinnare';
+const linje = x => x.linje == null ? '' : ' ' + (x.marknad.includes('Handicap') && x.linje > 0 ? '+' : '') + String(x.linje).replace('.', ',');
+const utfallKort = (x, m) => {
+  if (x.utfall === m.hemma || x.utfall === m.borta) return efternamn(x.utfall) + linje(x);
+  return (UTF[x.utfall] ?? x.utfall) + linje(x);
+};
+const vchip = v => `<span class="chip ${v >= 0.05 ? 'plus' : v <= -0.05 ? 'minus' : 'noll'}">${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %</span>`;
+const ruta = (x, m, etikett) => x
+  ? `<div class="ruta${x.varde >= 0.05 ? ' varde' : ''}" title="Modellen: ${pct(x.modellP, 1)} chans · Kambi (utan marginal): ${pct(x.marknadP, 1)} · värde ${(x.varde * 100).toFixed(1).replace('.', ',')} %"><span class="lbl">${esc(etikett ?? utfallKort(x, m))}</span><span class="k">${odds(x.odds)}</span><span class="m">${odds(x.modellOdds)}</span><span class="stapel" aria-hidden="true"><i style="width:${(x.modellP * 100).toFixed(1)}%"></i><b style="left:${(x.marknadP * 100).toFixed(1)}%"></b></span><span class="p"><em>${pct(x.modellP)}</em> / ${pct(x.marknadP)}</span></div>`
+  : `<div class="ruta tom"><span class="lbl">${esc(etikett ?? '')}</span><span class="k">–</span></div>`;
+const kommande = m => new Date(m.start) > Date.now() && m.status !== 'pagar';
+
+// --- Odds: från senaste körningen, eller hämtade direkt från Kambi i webbläsaren
+let oddsTid = D.oddsHamtade, oddsLive = false;
+function ritaStatus(text) {
+  $('status').className = 'status' + (oddsLive ? ' live' : '');
+  $('status').innerHTML = text ?? `<span>${oddsLive ? 'Odds hämtade direkt från Kambi' : 'Odds från senaste körningen'}</span><b>${klocka(oddsTid)}</b>`;
+}
+async function hamtaOdds() {
+  const knapp = $('hamta');
+  knapp.disabled = true; knapp.textContent = 'Hämtar…';
+  try {
+    const ids = D.matcher.map(m => m.id);
+    const events = new Map(), offers = new Map();
+    for (let i = 0; i < ids.length; i += 20) {
+      const svar = await fetch(`${KAMBI}${ids.slice(i, i + 20).join(',')}.json?lang=sv_SE&market=SE`);
+      if (!svar.ok) throw new Error(`Kambi svarade ${svar.status}`);
+      const j = await svar.json();
+      for (const e of j.events ?? []) events.set(e.id, e);
+      for (const b of j.betOffers ?? []) { if (!offers.has(b.eventId)) offers.set(b.eventId, []); offers.get(b.eventId).push(b); }
+    }
+    for (const m of D.matcher) {
+      const e = events.get(m.id);
+      if (!e || e.state !== 'NOT_STARTED') { m.status = 'pagar'; continue; }
+      m.status = null;
+      m.marknader = jamfor(m.fordelning, m.hemma, m.borta, kambiMarknader(offers.get(m.id) ?? []));
+    }
+    oddsTid = new Date().toISOString(); oddsLive = true;
+    $('fel').hidden = true;
+    rita();
+  } catch (err) {
+    $('fel').hidden = false;
+    $('fel').textContent = `Kunde inte hämta odds från Kambi (${err.message}). Visar odds från senaste körningen, ${klocka(D.oddsHamtade)}.`;
+  } finally {
+    knapp.disabled = false; knapp.textContent = 'Hämta aktuella odds';
+    ritaStatus();
+  }
+}
+$('hamta').onclick = hamtaOdds;
+
+// --- Filter
+const nivaer = ['Alla', ...new Set(D.matcher.map(m => m.niva))];
+const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
+const stat = { niva: 'Alla', grupp: 'Alla' };
+try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}')); } catch {}
+function knappar(el, lista, nyckel) {
+  el.innerHTML = lista.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${stat[nyckel] === v}">${esc(v)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; stat[nyckel] = b.dataset.v; try { localStorage.setItem('filter', JSON.stringify(stat)); } catch {} rita(); };
+}
+
+// --- Spelvärde
+let visaAlla = false;
+function ritaVarde() {
+  const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && (stat.niva === 'Alla' || m.niva === stat.niva))
+    .flatMap(m => m.marknader.filter(x => x.varde >= 0.05 && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp)).map(x => ({ m, x })))
+    .sort((a, b) => b.x.varde - a.x.varde);
+  if (!rader.length) { $('varde').innerHTML = '<div class="tomt">Inga utfall med minst 5 % värde i det här urvalet just nu.</div>'; return; }
+  const visas = visaAlla ? rader : rader.slice(0, 12);
+  $('varde').innerHTML = `<div class="kupong">${visas.map(({ m, x }) => `<div class="rad">
+      <span class="tidcell tal">${tid(m.start)}</span>
+      <span class="match"><a href="#m${m.id}" data-oppna="${m.id}">${esc(m.hemma)} – ${esc(m.borta)}</a><br><span class="dov" style="font-weight:400;font-size:.76rem">${esc(m.turnering)} · ${YTA[m.underlag]}</span></span>
+      <span class="val">${esc(utfallKort(x, m))}<small>${esc(marknadsnamn(x.marknad))}</small></span>
+      <span class="h">${ruta(x, m, 'Kambi')}</span>
+      <span class="h">${vchip(x.varde)}</span></div>`).join('')}</div>
+    ${rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : ''}`;
+  if (rader.length > 12) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
+}
+
+// --- Matcher
+function statskort(m) {
+  const A = m.profilA, B = m.profilB;
+  if (!A || !B) return '<div class="tomt">Profil saknas.</div>';
+  const a = A.yta12m ?? {}, b = B.yta12m ?? {}, av = A.ytaViktat ?? {}, bv = B.ytaViktat ?? {};
+  const rad = (namn, va, vb, fmt, hogtBra = true) => {
+    const ba = va != null && vb != null && (hogtBra ? va > vb : va < vb), bb = va != null && vb != null && (hogtBra ? vb > va : vb < va);
+    return `<tr><td class="${ba ? 'b' : 'tal'}">${fmt(va)}</td><td>${namn}</td><td class="${bb ? 'b' : 'tal'}">${fmt(vb)}</td></tr>`;
+  };
+  const p1 = v => pct(v, 1), d2 = v => v == null ? '–' : v.toFixed(2).replace('.', ','), hel = v => v ?? '–';
+  const yta = YTA[m.underlag].toLowerCase();
+  const ytaLang = { hard: 'hardcourt utomhus', inomhus: 'hardcourt inomhus', grus: 'grus', gras: 'gräs' }[m.underlag];
+  return `<div class="statskort"><h3>Statistik på ${ytaLang}</h3><a class="tillkort" href="#k${m.id}" data-kort="${m.id}">Hela spelarkortet ↓</a><table>
+    <thead><tr><th>${esc(efternamn(m.hemma))}</th><th></th><th>${esc(efternamn(m.borta))}</th></tr></thead><tbody>
+    ${rad('Elo totalt', A.elo, B.elo, hel)}${rad(`Elo ${yta}`, A.eloYta, B.eloYta, hel)}
+    ${rad('Matcher, 12 mån', a.matcher, b.matcher, hel)}${rad('Vinstandel', a.vinstAndel, b.vinstAndel, p1)}
+    ${rad('Håller serve', a.hall, b.hall, p1)}${rad('Bryter', a.break, b.break, p1)}
+    ${rad('Poäng på serve', a.servepoang, b.servepoang, p1)}${rad('Poäng på retur', a.returpoang, b.returpoang, p1)}
+    ${rad('Ess / servegame', a.essPerServegame, b.essPerServegame, d2)}${rad('Dubbelfel / servegame', a.dfPerServegame, b.dfPerServegame, d2, false)}
+    ${rad('Tiebreakvinster', a.tiebreakVinst, b.tiebreakVinst, p1)}${rad('Games / match', a.gamesPerMatch, b.gamesPerMatch, v => v == null ? '–' : String(v).replace('.', ','))}
+    ${rad('Håller, viktat', av.hall, bv.hall, p1)}${rad('Bryter, viktat', av.break, bv.break, p1)}
+    </tbody></table><p class="notis" style="margin-top:8px">Båda spelarnas siffror på matchens underlag, senaste 12 månaderna. "Viktat" räknar in all historik där nyare matcher väger tyngre. Råa siffror. Modellen justerar dessutom för hur bra motståndarna var.</p></div>`;
+}
+// --- Spelarkort: varje andel som [vunna, totalt(, matcher)]; grått när underlaget är under 10 matcher
+const SVAG = 10;
+const PLATS = { grus: 'grus', gras: 'gräs', hard: 'hardcourt', inomhus: 'inomhus' };
+function kortCell(v, typ) {
+  if (typ === 'text') return { html: esc(v ?? '–') };
+  if (typ === 'antal') return { html: v ?? '–', tal: v };
+  if (typ === 'serie') return { html: v ? `<span class="serie">${[...v].map(c => `<span class="${c === 'V' ? 'v' : 'f'}">${c}</span>`).join('')}</span>` : '–' };
+  if (!v || !v[1]) return { html: '–', fa: true };
+  const [k, n, mt] = v;
+  if (typ === 'snitt') return { html: `${(k / n).toFixed(1).replace('.', ',')} <small>(${n} m)</small>`, tal: k / n, fa: n < SVAG };
+  const p = typ === 'omvand' ? 1 - k / n : k / n;
+  return { html: `${pct(p)} <small>(${mt != null ? mt + ' m' : (typ === 'omvand' ? n - k : k) + '/' + n})</small>`, tal: p, fa: (mt ?? n) < SVAG };
+}
+function kortRad(namn, va, vb, typ = 'andel', lagtBra = false) {
+  const a = kortCell(va, typ), b = kortCell(vb, typ);
+  const jfr = a.tal != null && b.tal != null && !a.fa && !b.fa && a.tal !== b.tal;
+  const ba = jfr && (lagtBra ? a.tal < b.tal : a.tal > b.tal), bb = jfr && !ba;
+  return `<tr><td class="${a.fa ? 'fa' : ba ? 'b' : ''}">${a.html}</td><td>${namn}</td><td class="${b.fa ? 'fa' : bb ? 'b' : ''}">${b.html}</td></tr>`;
+}
+const kortDel = (rubrik, m, rader) => `<div class="kortdel"><h4>${rubrik}</h4><table><thead><tr><td>${esc(efternamn(m.hemma))}</td><td></td><td>${esc(efternamn(m.borta))}</td></tr></thead><tbody>${rader.join('')}</tbody></table></div>`;
+function facitCell(f) {
+  if (!f?.n) return '–';
+  const a = x => Math.round(x / f.n * 100) + ' %';
+  return `${f.n} turn. · ${f.t} ${f.t === 1 ? 'titel' : 'titlar'}<br><small>F ${a(f.f)} · SF ${a(f.sf)} · KF ${a(f.kf)}</small>`;
+}
+function spelarkort(m) {
+  const K = m.kort;
+  if (!K) return '';
+  const { A, B, ctx: c, h2h } = K;
+  const hand = h => ({ 'Left-Handed': 'vänsterhänt', 'Right-Handed': 'högerhänt' })[h] ?? 'hand okänd';
+  const delar = [
+    kortDel('Form', m, [
+      kortRad(`I år (${c.ar})`, A.form.iAr, B.form.iAr), kortRad(`I ${c.manad}`, A.form.manad, B.form.manad),
+      kortRad(`Kvartal ${c.kvartal}`, A.form.kvartal, B.form.kvartal), kortRad(`I fjol (${c.ar - 1})`, A.form.ifjol, B.form.ifjol),
+      kortRad('Matcher i år', A.form.iAr[1], B.form.iAr[1], 'antal'),
+      kortRad('Titlar i år / i fjol', `${A.form.titlarIAr} / ${A.form.titlarIfjol}`, `${B.form.titlarIAr} / ${B.form.titlarIfjol}`, 'text'),
+      kortRad('Senaste 10 (nyast t.h.)', A.form.senaste, B.form.senaste, 'serie'),
+    ]),
+    kortDel(`Underlaget: ${PLATS[m.underlag]}`, m, [
+      kortRad('Vinster, karriär', A.yta.karriar, B.yta.karriar), kortRad('Vinster, 12 mån', A.yta.m12, B.yta.m12),
+      kortRad('Vunna game / match', A.yta.gamesVunna, B.yta.gamesVunna, 'snitt'), kortRad('Förlorade game / match', A.yta.gamesForlorade, B.yta.gamesForlorade, 'snitt', true),
+      kortRad('Andel vunna game', A.yta.gameAndel, B.yta.gameAndel), kortRad('… alla underlag', A.yta.gameAndelAlla, B.yta.gameAndelAlla),
+      kortRad('Vunna bollar i egen serve', A.yta.serve, B.yta.serve), kortRad('Förlorade bollar i egen serve', A.yta.serve, B.yta.serve, 'omvand', true),
+      kortRad('Vunna bollar i retur', A.yta.retur, B.yta.retur),
+      kortRad(`Bästa resultat (${c.atpNiva ? 'ATP' : 'Challenger'})`, A.yta.bast, B.yta.bast, 'text'),
+    ]),
+    kortDel('Set och tiebreak, 24 mån', m, [
+      kortRad('Vinster, bäst av 3', A.set.bo3, B.set.bo3), kortRad('Vinst i två raka set', A.set.rakaBo3, B.set.rakaBo3),
+      kortRad('Gått till tre set', A.set.treSet, B.set.treSet), kortRad('Vinst i tresetare', A.set.avgorande, B.set.avgorande),
+      kortRad('Vunnit första set', A.set.forstaSet, B.set.forstaSet), kortRad('Vann efter förlorat första set', A.set.vandning, B.set.vandning),
+      kortRad('Tiebreaks', A.set.tiebreak, B.set.tiebreak),
+      ...(A.set.bo5[1] || B.set.bo5[1] ? [
+        kortRad('Vinster, bäst av 5 (karriär)', A.set.bo5, B.set.bo5), kortRad('Vinst i tre raka set', A.set.rakaBo5, B.set.rakaBo5),
+        kortRad('Gått till fyra set', A.set.fyraSet, B.set.fyraSet), kortRad('Gått till fem set', A.set.femSet, B.set.femSet),
+        kortRad('Vinst i femte set', A.set.femteSet, B.set.femteSet)] : []),
+    ]),
+    kortDel(`Turneringen${c.turnering ? ': ' + esc(c.turnering) : ''}`, m, [
+      kortRad('Tidigare år', A.turnering.tidigare, B.turnering.tidigare), kortRad('Bästa resultat här', A.turnering.bast, B.turnering.bast, 'text'),
+      kortRad('Den här veckan', A.turnering.veckan.join(', ') || '–', B.turnering.veckan.join(', ') || '–', 'text'),
+      kortRad(`I landet (${esc(c.land ?? '?')})`, A.turnering.land, B.turnering.land), kortRad('Bästa Grand Slam', A.turnering.gs, B.turnering.gs, 'text'),
+    ]),
+    kortDel(`Facit per underlag, ${c.atpNiva ? 'ATP-nivå' : 'Challenger'}`, m,
+      Object.entries(PLATS).map(([u, namn]) => `<tr><td>${facitCell(A.facit[u])}</td><td>${namn[0].toUpperCase() + namn.slice(1)}</td><td>${facitCell(B.facit[u])}</td></tr>`)),
+    kortDel('Motståndet', m, [
+      kortRad('Inbördes', String(h2h.a), String(h2h.b), 'text'),
+      kortRad('Mot motståndarens land', A.motstand.nation, B.motstand.nation).replace('<td>Mot motståndarens land', `<td>Mot ${esc(c.motLandA ?? '?')} / ${esc(c.motLandB ?? '?')}`),
+      kortRad('Mot vänsterhänta', A.motstand.vanster, B.motstand.vanster), kortRad('Mot högerhänta', A.motstand.hoger, B.motstand.hoger),
+      kortRad('Spelar med', hand(c.handA), hand(c.handB), 'text'),
+    ] .concat(h2h.moten.length ? [`<tr><td colspan="3"><div class="moten">${h2h.moten.map(x => `<span>${x.ar} ${esc(x.turnering ?? '')} ${esc(x.runda)} · <b>${esc(efternamn(x.vann === 'A' ? m.hemma : m.borta))}</b> ${esc(x.res)}</span>`).join('')}</div></td></tr>`] : [])),
+  ];
+  return `<div class="spelarkort" id="k${m.id}"><h3>Spelarkort</h3><div class="kortrutor">${delar.join('')}</div>
+    <p class="notis">Alla matcher i datan (ATP, Challenger och kval, utan walkover). Inom parentes: vunna/totalt, eller antal matcher (m). Grått = färre än ${SVAG} matcher bakom siffran. Fet = bättre av de två. Siffrorna är till för att läsa och ändrar inte modellens odds.</p></div>`;
+}
+function marknadsblock(m) {
+  const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
+  const perMarknad = new Map();
+  for (const x of m.marknader) { if (!perMarknad.has(x.marknad)) perMarknad.set(x.marknad, []); perMarknad.get(x.marknad).push(x); }
+  const block = [...perMarknad.entries()].sort((a, b) => ordning.indexOf(grupp(a[0])) - ordning.indexOf(grupp(b[0])) || a[0].localeCompare(b[0]));
+  if (!block.length) return '<div class="tomt">Inga marknader som modellen kan räkna på.</div>';
+  return `<div class="marknader">${block.map(([namn, xs]) => {
+    xs.sort((a, b) => (a.linje ?? 0) - (b.linje ?? 0) || (a.utfall === m.hemma || a.utfall === 'Over' ? -1 : 1));
+    return `<div class="mgrupp"><h4>${esc(marknadsnamn(namn))}</h4><div class="rutor">${xs.map(x => ruta(x, m)).join('')}</div></div>`;
+  }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Stapeln och första procenttalet: modellens chans att utfallet går in. Strecket och andra procenttalet: Kambis chans med marginalen borträknad. Grön ruta: Kambis odds ger minst 5 % förväntad avkastning enligt modellen. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
+}
+function ritaMatcher() {
+  const urval = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva);
+  const ms = urval.filter(kommande).sort((a, b) => a.start < b.start ? -1 : 1);
+  const dolda = urval.length - ms.length;
+  $('antalMatcher').textContent = `${ms.length} kommande${dolda ? ` · ${dolda} startade döljs` : ''}`;
+  if (!ms.length) { $('matcher').innerHTML = '<div class="tomt">Inga kommande matcher hos Kambi i det här urvalet.</div>'; return; }
+  const oppna = new Set([...document.querySelectorAll('details.match[open]')].map(d => d.id));
+  $('matcher').innerHTML = ms.map(m => {
+    const mo = m.marknader.filter(x => x.marknad === 'Match Odds');
+    const xA = mo.find(x => x.utfall === m.hemma), xB = mo.find(x => x.utfall === m.borta);
+    const basta = Math.max(...m.marknader.map(x => x.varde), -1);
+    const chips = [
+      ...m.varningar.map(v => `<span class="varning">${esc(v)}</span>`),
+      !m.varningar.length && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
+    ].join('');
+    return `<details class="match" id="m${m.id}"${oppna.has('m' + m.id) ? ' open' : ''}><summary>
+      <div class="tid"><b>${tid(m.start)}</b><span><span class="yta ${m.underlag}">${YTA[m.underlag]}</span></span></div>
+      <div class="par"><span class="etikett">${esc(m.niva)} · ${esc(m.turnering)}${m.bo5 ? ' · bäst av 5' : ''}</span>
+        <span class="namn">${esc(m.hemma)}<small>${m.profilA?.eloYta ?? ''}</small></span>
+        <span class="namn">${esc(m.borta)}<small>${m.profilB?.eloYta ?? ''}</small></span>
+        ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
+      <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
+      <span class="fler">${m.marknader.length} utfall ›</span></summary>
+      <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
+  }).join('');
+}
+
+// --- Uppföljning
+function ritaUppfoljning() {
+  const S = D.spel;
+  const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
+  const vinst = avg.filter(s => s.resultat === 'vinst');
+  const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
+  const vantat = S.length ? S.reduce((t, s) => t + s.varde, 0) / S.length : null;
+  $('uppfSiffror').innerHTML = [
+    ['Flaggade spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
+    ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
+    ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
+  ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
+  const perGrupp = {};
+  for (const s of S) {
+    const g = (perGrupp[grupp(s.marknad)] ??= { n: 0, avg: 0, vinst: 0, netto: 0 });
+    g.n++;
+    if (s.resultat === 'vinst' || s.resultat === 'forlust') { g.avg++; if (s.resultat === 'vinst') { g.vinst++; g.netto += s.odds - 1; } else g.netto -= 1; }
+  }
+  $('uppfMarknad').innerHTML = `<table class="lista"><thead><tr><th>Marknadstyp</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Avkastning</th></tr></thead><tbody>${
+    Object.entries(perGrupp).map(([k, g]) => `<tr><td>${k}</td><td class="h tal">${g.n}</td><td class="h tal">${g.avg}</td><td class="h tal">${g.avg ? pct(g.vinst / g.avg) : '–'}</td><td class="h tal">${g.avg ? pct(g.netto / g.avg, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="5" class="dov">Inga spel ännu.</td></tr>'
+  }</tbody></table>`;
+  const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
+  const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
+  $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${
+    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar på resultat']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfallKort(s, s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="3" class="dov">Inga startade matcher med flaggade spel ännu.</td></tr>'
+  }</tbody></table>`;
+}
+
+// --- Modellen
+function ritaModell() {
+  const B = D.backtest;
+  if (!B) return;
+  const t = B.test, mk = B.marknader, k = v => String(v).replace('.', ',');
+  $('omModellen').innerHTML = `
+    <p><b>Data.</b> Över 300 000 ATP- och Challenger-matcher sedan 1999 med statistik för serve och retur, som vunna poäng, breakbollar och ess.</p>
+    <p><b>Spelarstyrka.</b> För varje spelare och underlag räknas ut hur många fler eller färre poäng hen vinner på serve och retur än väntat, med hänsyn till hur bra motståndarna var. Nyare matcher väger tyngre: en match från för ett halvår sedan räknas hälften.</p>
+    <p><b>Från poäng till odds.</b> Ur de två spelarnas chans att vinna en poäng på egen serve räknas exakta sannolikheter för game, tiebreak, set och match. Därför hänger alla marknader ihop, från matchvinnare till games i set 1. Matchvinnaren blandas med en Elo-rating, och dagsformen läggs på som en spridning.</p>
+    <p><b>Lärande.</b> Nya matchresultat kommer in varje söndag, och varje match flyttar spelarnas styrka. Varje måndag trimmas modellens vikter om mot hela historiken.</p>
+    <p><b>Modellens odds</b> är rättvisa odds utan marginal. Kambis odds har ungefär 5–8 % marginal inbyggd, så för att ett utfall ska flaggas måste modellen vara tydligt säkrare än marknaden.</p>
+    <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher 2023–2026 som inte användes vid trimningen. Ännu inte jämförd mot marknadens historiska odds. Det görs i uppföljningen ovan.</p>`;
+  const r = (n, v) => `<tr><td>${n}</td><td class="h tal">${v}</td></tr>`;
+  $('backtestTabell').innerHTML = `<table class="lista"><thead><tr><th>Backtest, ATP-nivå 2023–2026</th><th class="h">Värde</th></tr></thead><tbody>
+    ${r('Rätt vinnare, modellen', pct(t.atp.blandad.traff, 1))}${r('Rätt vinnare, bara Elo', pct(t.atp.elo.traff, 1))}
+    ${r('Logloss matchvinnare (lägre är bättre)', k(t.atp.blandad.logloss.toFixed(3)))}${r('Logloss, bara Elo', k(t.atp.elo.logloss.toFixed(3)))}
+    ${r('Games / match, modell mot utfall (bäst av 3)', `${k(mk.medelGames.bo3.modell)} / ${k(mk.medelGames.bo3.utfall)}`)}
+    ${r('Games / match, modell mot utfall (bäst av 5)', `${k(mk.medelGames.bo5.modell)} / ${k(mk.medelGames.bo5.utfall)}`)}
+    ${r('Logloss setresultat (bas: historisk frekvens)', `${k(mk.setResultat.logloss.toFixed(3))} (${k(mk.setResultat.basLogloss.toFixed(3))})`)}
+    ${r('Senast trimmad', klocka(B.korning))}
+  </tbody></table>`;
+}
+
+function rita() {
+  knappar($('filterNiva'), nivaer, 'niva');
+  knappar($('filterMarknad'), grupper, 'grupp');
+  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModell();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-oppna]');
+  if (a) { const d = $('m' + a.dataset.oppna); if (d) d.open = true; }
+  const k = e.target.closest('[data-kort]');
+  if (k) { e.preventDefault(); $('k' + k.dataset.kort)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+ritaStatus();
+rita();
+if (location.hash.startsWith('#m')) { const d = document.querySelector(location.hash); if (d) d.open = true; }
+hamtaOdds();
+let antalKommande = D.matcher.filter(kommande).length;
+setInterval(() => {
+  const n = D.matcher.filter(kommande).length;
+  if (n !== antalKommande) { antalKommande = n; ritaVarde(); ritaMatcher(); }
+}, 60e3);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - new Date(oddsTid) > 15 * 60e3 && !$('hamta').disabled) hamtaOdds();
+});
+</script>

@@ -1,2 +1,73 @@
-# atp-oddsmotorn
-Modellodds för ATP/Challenger jämförda med Kambi, med spelvärde och uppföljning
+# ATP-odds – källkoll (2026-12-03)
+
+## Marknadens odds
+- **Kambi (Unibet SE), fungerar.** Öppen JSON: `eu-offering-api.kambicdn.com/offering/v2018/ubse/…`.
+  `kambi.mjs` sparar alla ATP- och Challenger-matcher med marknader i `data/odds/`.
+  Marknader per match: matchvinnare, set 1, set 2, setresultat (2-0/2-1/0-2/1-2), antal set,
+  gamehandikapp (flera linjer), sethandikapp, totalt antal games (flera linjer), games i set 1,
+  games per spelare, "vinner sitt första servegame".
+- **Pinnacle, blockeras** (Cloudflare 403). Kringgås inte.
+
+## Historisk matchdata
+- **ManTennisData** (github.com/msolonskyi/ManTennisData, MIT): ATP + Challenger 1999–nu, uppdaterad
+  veckovis (senast 2026-11-30). Serve- och returstatistik, breakbollar, vinnare/misstag, servefart
+  för ca 96 % av matcherna. Underlag via `tournaments.csv`. **Huvudkälla.**
+- **Sackmann-arkivet** (github.com/Aneeshers/tennis-sackmann-archive, CC BY-NC-SA): ATP sedan 1968,
+  slutar maj 2026. Sackmanns original-repo är borttaget.
+- **tennis-data.co.uk** (historiska stängningsodds): sidan finns kvar men fillänkarna fungerar inte. Ej löst.
+
+## Skript
+- `node hamta-historik.mjs` – laddar ner ManTennisData till `data/raw/` (avslutade år hämtas en gång).
+- `node profiler.mjs` – bygger `data/profiler.json` (per spelare: Elo totalt och per underlag, samt
+  per underlag `alla/hard/inomhus/grus/gras` × `karriar/12m/viktat`: vinst, serve- och returpoäng, håll %,
+  break %, ess och dubbelfel per servegame, första serve in, tiebreakvinst, andel matcher med tiebreak,
+  games per match) och `data/matcher.json` (alla matcher med Elo före matchen – underlag för backtest).
+  Walkovers, Laver Cup och Next Gen Finals räknas inte; uppgivna matcher räknas halvt i Elo.
+- `node kambi.mjs` – sparar Kambis aktuella odds i `data/odds/`.
+- `lib/namn.mjs` – kopplar Kambis spelarnamn till profilernas id.
+
+## Modell (steg 3)
+- `lib/modell.mjs` – exakt poängmodell: game → tiebreak → set → match. Ger alla Kambi-marknader ur samma
+  två tal (A:s och B:s chans att vinna en poäng på egen serve). Dagsform (sd) läggs på som spridning.
+- `lib/rating.mjs` – rullande serve-/returstyrka (poäng över förväntan mot motståndaren, viktat efter färskhet,
+  per underlag) och Elo. Matchchans = blandning av poängmodell och Elo.
+- `node backtest.mjs` (~5 min) – trimmar parametrar på 2015–2022, redovisar på 2023–2026, skriver
+  `data/parametrar.json` och `data/backtest.json`.
+- `node prediktera.mjs` – modellens sannolikhet och fair odds för varje utfall i senaste Kambi-hämtningen,
+  marknadens sannolikhet (marginal borträknad) och förväntat värde → `data/prediktioner/latest.json`.
+
+Backtest 2023–2026, ATP-nivå: logloss 0,612 (Elo ensam 0,619), träff 65,6 %. Totalt antal games
+23,4 modell mot 23,5 utfall (bäst av 3). Setresultat, set 1 och gamehandikapp välkalibrerade.
+Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med sparade Kambi-odds.
+
+## Dashboard och automatik (steg 4)
+- `bash install.sh` kopierar koden till `~/atp-odds` (macOS spärrar ~/Documents för bakgrundsjobb) och
+  schemalägger `kor.sh` via launchd (`se.kellner.atp-odds`) en gång per dygn kl 07.30 (missad körning görs vid
+  uppvaknande/inloggning). Färska odds hämtas i webbläsaren när sidan öppnas eller med knappen "Hämta aktuella odds".
+  Kör om install.sh efter kodändringar här; data i ~/atp-odds behålls.
+- `kor.sh`: odds → prediktioner → uppföljning → dashboard. Första körningen per dag hämtar ny matchhistorik
+  och bygger om profilerna; måndagar trimmas modellen om (backtest). Logg: `~/atp-odds/data/logg.txt`.
+- `uppfoljning.mjs` bokför flaggade spel (≥ 5 % värde, inga varningar) i `data/spel.json`, följer oddset till
+  matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
+- `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
+  Mallen är `dashboard/mall.html`.
+- Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
+  underlag och motstånd för båda spelarna. Varje andel sparas som [vunna, totalt] och visas som t.ex. 62 % (31/50);
+  under 10 matcher gråas. Bara läsning – påverkar inte modellen.
+- Sidan döljer matcher som har startat eller försvunnit hos Kambi (kollar varje minut) och hämtar odds igen när
+  fliken visas efter mer än 15 minuter.
+- Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
+
+## GitHub Pages
+`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn.git` (en gång) skapar
+`~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
+gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
+`~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
+
+## Dagliga resultat
+`hamta-resultat.mjs` läser ATP:s officiella lottnings-PDF:er (protennislive.com, huvudlottning och kval) för
+pågående turneringar, en gång per dygn (första körningen efter kl 07) med 3 s paus mellan filerna. Svarar sajten 429 avbryts hämtningen
+och nästa försök görs om sex timmar. Text och position läses med `lib/pdftext.swift` (PDFKit, kompileras av
+install.sh). Resultaten (`data/dagliga.json`) flyttar Elo och avgör flaggade spel dagen efter; serve-/returstatistik
+kommer med ManTennisData på söndagar, som då ersätter de dagliga matcherna. Grand Slams finns inte i PDF:erna.
+Kontroll mot facit (sex Challenger-turneringar v. 48): 205 av 206 matcher med exakt rätt setsiffror.
