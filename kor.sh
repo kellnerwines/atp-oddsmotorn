@@ -16,6 +16,7 @@ IDAG=$(date +%F)
   if [ "$(date +%u)" = 1 ] && [ "$(cat data/.backtest 2>/dev/null)" != "$IDAG" ]; then
     nice node backtest.mjs > data/backtest-logg.txt 2>&1 && echo "$IDAG" > data/.backtest && echo "modellen omtrimmad: $(cat data/parametrar.json | tr -d '\n ')"
   fi
+  node hamta-resultat.mjs
   node kambi.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
   # Publicera till GitHub Pages om koppla-github.sh har körts (en enda commit som skrivs över)
   if [ -d pages/.git ]; then

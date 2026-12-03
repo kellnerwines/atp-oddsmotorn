@@ -1,7 +1,7 @@
 // Räknar modellens sannolikheter för alla marknader i senaste Kambi-hämtningen och jämför med marknaden.
 // → data/prediktioner/ÅÅÅÅ-MM-DDTHH-MM.json och data/prediktioner/latest.json
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { lasMatcher, lasTurneringar, underlag } from './lib/data.mjs';
+import { lasAllaMatcher, lasTurneringar, underlag } from './lib/data.mjs';
 import { Rating } from './lib/rating.mjs';
 import { marknaderForm, justera } from './lib/modell.mjs';
 import { jamfor } from './lib/marknad.mjs';
@@ -13,7 +13,7 @@ const VARDE = 0.05; // flagga spel där modellen ger minst 5 % förväntad avkas
 const MIN_HISTORIK = 10;
 
 // Ratings fram till senaste spelade match
-const matcher = lasMatcher();
+const matcher = lasAllaMatcher();
 const r = new Rating(param);
 for (const mt of matcher) r.uppdatera(mt);
 const idag = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) / 864e5;

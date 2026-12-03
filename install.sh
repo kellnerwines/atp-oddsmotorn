@@ -11,6 +11,8 @@ cp "$SRC"/*.mjs "$SRC/kor.sh" "$SRC/koppla-github.sh" "$DEST/"
 cp "$SRC"/lib/*.mjs "$DEST/lib/"
 cp "$SRC/dashboard/mall.html" "$DEST/dashboard/"
 chmod +x "$DEST/kor.sh"
+# PDF-läsaren för ATP:s lottningar (dagliga resultat) kompileras med Xcode Command Line Tools
+swiftc -O "$SRC/lib/pdftext.swift" -o "$DEST/pdftext" 2>/dev/null || echo "Varning: kunde inte kompilera pdftext – dagliga resultat hoppas över."
 # Första installationen: ta med redan hämtad data
 [ -d "$DEST/data/raw" ] || cp -R "$SRC/data/." "$DEST/data/"
 PLIST="$HOME/Library/LaunchAgents/se.kellner.atp-odds.plist"

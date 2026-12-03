@@ -2,7 +2,7 @@
 // matchstart (stängningsodds) och avgör spelen när resultatet finns i ManTennisData (uppdateras veckovis).
 // Pappersspel: 1 enhet per spel.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { lasMatcher } from './lib/data.mjs';
+import { lasAllaMatcher } from './lib/data.mjs';
 import { avgor } from './lib/avgor.mjs';
 
 export const VARDE = 0.05;
@@ -35,7 +35,7 @@ for (const m of pred.matcher) {
 const oavgjorda = Object.values(bok.spel).filter(s => !s.resultat && new Date(s.start) < new Date(nu - 3 * 3600e3));
 let avgjorda = 0;
 if (oavgjorda.length) {
-  const matcher = lasMatcher().filter(m => m.ds >= '2026');
+  const matcher = lasAllaMatcher().filter(m => m.ds >= '2026');
   const dag = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
   for (const s of oavgjorda) {
     const d = dag(s.start);

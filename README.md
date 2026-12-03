@@ -57,3 +57,11 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 `~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
 gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
 `~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
+
+## Dagliga resultat
+`hamta-resultat.mjs` läser ATP:s officiella lottnings-PDF:er (protennislive.com, huvudlottning och kval) för
+pågående turneringar, högst var femte timme med 3 s paus mellan filerna. Svarar sajten 429 avbryts hämtningen
+och nästa försök görs om sex timmar. Text och position läses med `lib/pdftext.swift` (PDFKit, kompileras av
+install.sh). Resultaten (`data/dagliga.json`) flyttar Elo och avgör flaggade spel dagen efter; serve-/returstatistik
+kommer med ManTennisData på söndagar, som då ersätter de dagliga matcherna. Grand Slams finns inte i PDF:erna.
+Kontroll mot facit (sex Challenger-turneringar v. 48): 205 av 206 matcher med exakt rätt setsiffror.

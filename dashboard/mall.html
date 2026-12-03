@@ -296,7 +296,8 @@ function statskort(m) {
   };
   const p1 = v => pct(v, 1), d2 = v => v == null ? '–' : v.toFixed(2).replace('.', ','), hel = v => v ?? '–';
   const yta = YTA[m.underlag].toLowerCase();
-  return `<div class="statskort"><h3>Spelarna på ${yta}</h3><table>
+  const ytaLang = { hard: 'hardcourt utomhus', inomhus: 'hardcourt inomhus', grus: 'grus', gras: 'gräs' }[m.underlag];
+  return `<div class="statskort"><h3>Statistik på ${ytaLang}</h3><table>
     <thead><tr><th>${esc(efternamn(m.hemma))}</th><th></th><th>${esc(efternamn(m.borta))}</th></tr></thead><tbody>
     ${rad('Elo totalt', A.elo, B.elo, hel)}${rad(`Elo ${yta}`, A.eloYta, B.eloYta, hel)}
     ${rad('Matcher, 12 mån', a.matcher, b.matcher, hel)}${rad('Vinstandel', a.vinstAndel, b.vinstAndel, p1)}
@@ -305,7 +306,7 @@ function statskort(m) {
     ${rad('Ess / servegame', a.essPerServegame, b.essPerServegame, d2)}${rad('Dubbelfel / servegame', a.dfPerServegame, b.dfPerServegame, d2, false)}
     ${rad('Tiebreakvinster', a.tiebreakVinst, b.tiebreakVinst, p1)}${rad('Games / match', a.gamesPerMatch, b.gamesPerMatch, v => v == null ? '–' : String(v).replace('.', ','))}
     ${rad('Håller, viktat', av.hall, bv.hall, p1)}${rad('Bryter, viktat', av.break, bv.break, p1)}
-    </tbody></table><p class="notis" style="margin-top:8px">Senaste 12 månaderna på underlaget. "Viktat" räknar in all historik där nyare matcher väger tyngre. Råa siffror. Modellen justerar dessutom för hur bra motståndarna var.</p></div>`;
+    </tbody></table><p class="notis" style="margin-top:8px">Båda spelarnas siffror på matchens underlag, senaste 12 månaderna. "Viktat" räknar in all historik där nyare matcher väger tyngre. Råa siffror. Modellen justerar dessutom för hur bra motståndarna var.</p></div>`;
 }
 function marknadsblock(m) {
   const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
