@@ -484,15 +484,17 @@ function ritaModell() {
   const B = D.backtest;
   if (!B) return;
   const t = B.test, mk = B.marknader, k = v => String(v).replace('.', ',');
+  const P = B.perioder ?? { trim: ['2015', '2022'], test: ['2023', '2026'], live: ['2015', '2022'] };
+  const per = ([a, b]) => `${a.slice(0, 7)} – ${b.slice(0, 7)}`;
   $('omModellen').innerHTML = `
     <p><b>Data.</b> Över 300 000 ATP- och Challenger-matcher sedan 1999 med statistik för serve och retur, som vunna poäng, breakbollar och ess.</p>
     <p><b>Spelarstyrka.</b> För varje spelare och underlag räknas ut hur många fler eller färre poäng hen vinner på serve och retur än väntat, med hänsyn till hur bra motståndarna var. Nyare matcher väger tyngre: en match från för ett halvår sedan räknas hälften.</p>
     <p><b>Från poäng till odds.</b> Ur de två spelarnas chans att vinna en poäng på egen serve räknas exakta sannolikheter för game, tiebreak, set och match. Därför hänger alla marknader ihop, från matchvinnare till games i set 1. Matchvinnaren blandas med en Elo-rating, och dagsformen läggs på som en spridning.</p>
-    <p><b>Lärande.</b> Nya matchresultat kommer in varje söndag, och varje match flyttar spelarnas styrka. Varje måndag trimmas modellens vikter om mot hela historiken.</p>
+    <p><b>Lärande.</b> Varje match flyttar spelarnas styrka: resultaten kommer dagen efter från ATP:s lottningar, och serve- och returstatistiken kommer på söndagar. Varje måndag trimmas modellens vikter om på de senaste åtta åren (nu ${per(P.live)}), så nya matcher flyttar också vikterna, men långsamt.</p>
     <p><b>Modellens odds</b> är rättvisa odds utan marginal. Kambis odds har ungefär 5–8 % marginal inbyggd, så för att ett utfall ska flaggas måste modellen vara tydligt säkrare än marknaden.</p>
-    <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher 2023–2026 som inte användes vid trimningen. Ännu inte jämförd mot marknadens historiska odds. Det görs i uppföljningen ovan.</p>`;
+    <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher från det senaste året (${per(P.test)}), med vikter trimmade på åren före (${per(P.trim)}). Ännu inte jämförd mot marknadens historiska odds. Det görs i uppföljningen ovan.</p>`;
   const r = (n, v) => `<tr><td>${n}</td><td class="h tal">${v}</td></tr>`;
-  $('backtestTabell').innerHTML = `<table class="lista"><thead><tr><th>Backtest, ATP-nivå 2023–2026</th><th class="h">Värde</th></tr></thead><tbody>
+  $('backtestTabell').innerHTML = `<table class="lista"><thead><tr><th>Backtest, ATP-nivå senaste året</th><th class="h">Värde</th></tr></thead><tbody>
     ${r('Rätt vinnare, modellen', pct(t.atp.blandad.traff, 1))}${r('Rätt vinnare, bara Elo', pct(t.atp.elo.traff, 1))}
     ${r('Logloss matchvinnare (lägre är bättre)', k(t.atp.blandad.logloss.toFixed(3)))}${r('Logloss, bara Elo', k(t.atp.elo.logloss.toFixed(3)))}
     ${r('Games / match, modell mot utfall (bäst av 3)', `${k(mk.medelGames.bo3.modell)} / ${k(mk.medelGames.bo3.utfall)}`)}
