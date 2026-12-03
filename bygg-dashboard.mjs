@@ -32,8 +32,10 @@ const data = {
 };
 const mall = readFileSync(fil('./dashboard/mall.html'), 'utf8');
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
-const sida = mall.replace('/*DATA*/null', json);
+// Marknadslogiken (lib/marknad.mjs) kopieras in så att sidan kan räkna om värdet mot färska Kambi-odds
+const marknad = readFileSync(fil('./lib/marknad.mjs'), 'utf8').replace(/^export /gm, '');
+const sida = mall.replace('/*DATA*/null', json).replace('/*MARKNAD*/', () => marknad);
 // artefakt.html: utan dokumentskal (Claude-artefakter lägger på eget). index.html: fristående sida.
 writeFileSync(fil('./dashboard/artefakt.html'), sida);
-writeFileSync(fil('./dashboard/index.html'), '<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style>' + sida + '</html>');
+writeFileSync(fil('./dashboard/index.html'), '<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>' + sida + '</html>');
 console.log(`dashboard/index.html: ${matcher.length} matcher, ${data.spel.length} bokförda spel, ${(json.length / 1024).toFixed(0)} kB data`);

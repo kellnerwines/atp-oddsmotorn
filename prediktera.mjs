@@ -3,7 +3,8 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { lasMatcher, lasTurneringar, underlag } from './lib/data.mjs';
 import { Rating } from './lib/rating.mjs';
-import { marknaderForm, justera, over } from './lib/modell.mjs';
+import { marknaderForm, justera } from './lib/modell.mjs';
+import { jamfor } from './lib/marknad.mjs';
 import { skapaUppslag, normalisera } from './lib/namn.mjs';
 
 const fil = p => new URL(p, import.meta.url);
@@ -51,50 +52,19 @@ for (const km of kambi) {
   const mk = marknaderForm(pA, pB, t.bo5, param.sd);
   const setDiff = {};
   for (const [k, p] of Object.entries(mk.setResultat)) { const [a, b] = k.split('-').map(Number); setDiff[a - b] = (setDiff[a - b] ?? 0) + p; }
-  const arA = n => n === km.hemma, under = (d, l) => 1 - over(d, l);
-  const spelarenA = label => label.includes(km.hemma) ? true : label.includes(km.borta) ? false : null;
-
-  // Modellens sannolikhet för ett utfall i en Kambi-marknad (null = marknaden stöds inte)
-  function modellP(marknad, o) {
-    const m = marknad, n = o.namn, l = o.linje;
-    if (m === 'Match Odds') return arA(n) ? mk.matchA : 1 - mk.matchA;
-    if (m === 'Set 1') return arA(n) ? mk.set1.vinstA : 1 - mk.set1.vinstA;
-    if (m === 'Set 2') return arA(n) ? mk.set2.vinstA : 1 - mk.set2.vinstA;
-    if (m === 'Set Betting') return mk.setResultat[n] ?? null;
-    if (m === 'Total Sets') return n === 'Over' ? over(mk.antalSet, l) : under(mk.antalSet, l);
-    if (m === 'Total Games') return n === 'Over' ? over(mk.totalGames, l) : under(mk.totalGames, l);
-    if (m === 'Total Games - Set 1') return n === 'Over' ? over(mk.set1.games, l) : under(mk.set1.games, l);
-    if (m === 'Game Handicap') return arA(n) ? over(mk.gameDiff, -l) : under(mk.gameDiff, l);
-    if (m === 'Set Handicap') return arA(n) ? over(setDiff, -l) : under(setDiff, l);
-    if (m.startsWith('Total games won by')) {
-      const d = spelarenA(m) ? mk.gamesA : spelarenA(m) === false ? mk.gamesB : null;
-      return d && (n === 'Over' ? over(d, l) : under(d, l));
-    }
-    if (m.endsWith('to win their first Service Game')) {
-      const h = spelarenA(m) ? mk.forstaServegameA : spelarenA(m) === false ? mk.forstaServegameB : null;
-      return h == null ? null : n === 'Yes' ? h : 1 - h;
-    }
-    return null;
-  }
-
-  const marknader = [];
-  for (const mm of km.marknader) {
-    const marginal = mm.utfall.reduce((s, o) => s + 1 / o.odds, 0);
-    for (const o of mm.utfall) {
-      const p = modellP(mm.marknad, o);
-      if (p == null || !(o.odds > 1)) continue;
-      marknader.push({
-        marknad: mm.marknad, utfall: o.namn, linje: o.linje, odds: o.odds,
-        marknadP: +(1 / o.odds / marginal).toFixed(4), modellP: +p.toFixed(4), modellOdds: +(1 / p).toFixed(2),
-        varde: +(p * o.odds - 1).toFixed(4),
-      });
-    }
-  }
+  // Fördelningarna sparas så att dashboarden kan räkna om värdet mot färska odds (även flyttade linjer)
+  const avr = d => Object.fromEntries(Object.entries(d).filter(([, p]) => p >= 1e-5).map(([k, p]) => [k, +p.toFixed(5)]));
+  const fordelning = {
+    matchA: mk.matchA, set1A: mk.set1.vinstA, set2A: mk.set2.vinstA, hallA: mk.forstaServegameA, hallB: mk.forstaServegameB,
+    setResultat: avr(mk.setResultat), setDiff: avr(setDiff), antalSet: avr(mk.antalSet), totalGames: avr(mk.totalGames),
+    gameDiff: avr(mk.gameDiff), gamesA: avr(mk.gamesA), gamesB: avr(mk.gamesB), set1Games: avr(mk.set1.games),
+  };
+  const marknader = jamfor(fordelning, km.hemma, km.borta, km.marknader);
   ut.push({
     id: km.id, start: km.start, niva: km.niva, turnering: km.turnering, underlag: t.u, bo5: t.bo5,
     hemma: km.hemma, borta: km.borta, idA: A.id, idB: B.id,
     modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4) },
-    varningar, marknader,
+    varningar, marknader, fordelning,
   });
 }
 

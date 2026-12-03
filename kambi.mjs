@@ -1,6 +1,7 @@
 // Hämtar ATP- och Challenger-matcher (herrsingel) med alla marknader från Kambis öppna oddsflöde
 // och sparar en ögonblicksbild i data/odds/ÅÅÅÅ-MM-DDTHH-MM.json. En förfrågan i taget, kort paus emellan.
 import { mkdir, writeFile } from 'node:fs/promises';
+import { kambiMarknader } from './lib/marknad.mjs';
 
 const UA = 'AtpOddsBot/0.1 (privat analys)';
 const BAS = 'https://eu-offering-api.kambicdn.com/offering/v2018/ubse';
@@ -24,10 +25,7 @@ for (const { event: e } of matcher) {
   ut.push({
     id: e.id, start: e.start, niva: e.path[1].englishName, turnering: e.path[2]?.englishName,
     hemma: e.homeName, borta: e.awayName,
-    marknader: d.betOffers.map(b => ({
-      marknad: b.criterion.englishLabel, typ: b.betOfferType.englishName,
-      utfall: b.outcomes.map(o => ({ namn: o.englishLabel, linje: o.line != null ? o.line / 1000 : null, odds: o.odds / 1000 })),
-    })),
+    marknader: kambiMarknader(d.betOffers),
   });
   await paus(1500);
 }
