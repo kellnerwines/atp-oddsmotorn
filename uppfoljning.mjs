@@ -1,5 +1,5 @@
 // Bokför flaggade spel (modellen ser ≥ 5 % värde, inga varningar) i data/spel.json, följer oddsen fram till
-// matchstart (stängningsodds) och avgör spelen när resultatet finns i ManTennisData (uppdateras veckovis).
+// matchstart (senast sedda odds, dvs. dagens körning) och avgör spelen när resultatet finns i ManTennisData (uppdateras veckovis).
 // Pappersspel: 1 enhet per spel.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { lasAllaMatcher } from './lib/data.mjs';

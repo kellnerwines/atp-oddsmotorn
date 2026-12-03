@@ -1,13 +1,15 @@
 #!/bin/bash
-# Körs av launchd varannan timme (kl 07–24). Hämtar odds, räknar om modellen och bygger dashboarden.
-# Första körningen varje dag hämtar också ny matchhistorik; på måndagar trimmas modellen om (ca 5 min).
+# Körs av launchd en gång per dygn (kl 07.30, eller när datorn vaknar/loggas in efter det). Hämtar dagens
+# matcher och odds från Kambi, nya resultat och matchhistorik, räknar om modellen och publicerar dashboarden.
+# Färska odds hämtas därefter bara i webbläsaren, när någon öppnar sidan eller trycker på knappen.
+# På måndagar trimmas modellen också om (ca 5 min). TVINGA=1 kör oavsett tid och om dagens körning redan är gjord.
 cd "$(dirname "$0")" || exit 1
 LOGG=data/logg.txt
 TIMME=$(date +%H)
-[ "${TVINGA:-0}" = 1 ] || { [ "$TIMME" -ge 7 ] || exit 0; }
+IDAG=$(date +%F)
+[ "${TVINGA:-0}" = 1 ] || { [ "$TIMME" -ge 7 ] && [ "$(cat data/.korning 2>/dev/null)" != "$IDAG" ] || exit 0; }
 mkdir data/.las 2>/dev/null || { [ -n "$(find data/.las -mmin +60 2>/dev/null)" ] && rmdir data/.las && mkdir data/.las; } || exit 0
 trap 'rmdir data/.las' EXIT
-IDAG=$(date +%F)
 {
   echo "== $(date '+%F %T')"
   if [ "$(cat data/.historik 2>/dev/null)" != "$IDAG" ]; then
@@ -18,6 +20,7 @@ IDAG=$(date +%F)
   fi
   node hamta-resultat.mjs
   node kambi.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
+  echo "$IDAG" > data/.korning
   # Publicera till GitHub Pages om koppla-github.sh har körts (en enda commit som skrivs över)
   if [ -d pages/.git ]; then
     cp dashboard/index.html pages/index.html

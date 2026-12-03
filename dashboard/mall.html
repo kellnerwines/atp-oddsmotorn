@@ -173,7 +173,7 @@ table.lista .h { text-align: right; }
       <div class="tabellram" id="uppfMarknad"></div>
       <div class="tabellram" id="uppfSenaste"></div>
     </div>
-    <p class="notis">CLV (closing line value) jämför oddset vid flaggning med Kambis sista odds före matchstart. Om oddset sjunker efter flaggningen har marknaden rört sig åt modellens håll. Det är det tidigaste tecknet på riktigt värde, långt innan antalet vinster säger något. Resultaten kommer från ATP:s matchdata, som uppdateras varje söndag.</p>
+    <p class="notis">Flaggorna sätts vid dagens körning på morgonen. Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
   </section>
 
   <section>
@@ -351,28 +351,25 @@ function ritaUppfoljning() {
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
   const vinst = avg.filter(s => s.resultat === 'vinst');
   const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
-  const startade = S.filter(s => new Date(s.start) < Date.now() && s.senasteOdds);
-  const clv = startade.length ? startade.reduce((t, s) => t + s.odds / s.senasteOdds - 1, 0) / startade.length : null;
   const vantat = S.length ? S.reduce((t, s) => t + s.varde, 0) / S.length : null;
   $('uppfSiffror').innerHTML = [
     ['Flaggade spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
     ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
-    ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Snitt-CLV', clv == null ? '–' : pct(clv, 1)], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
+    ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
   const perGrupp = {};
   for (const s of S) {
-    const g = (perGrupp[grupp(s.marknad)] ??= { n: 0, avg: 0, vinst: 0, netto: 0, clvN: 0, clv: 0 });
+    const g = (perGrupp[grupp(s.marknad)] ??= { n: 0, avg: 0, vinst: 0, netto: 0 });
     g.n++;
     if (s.resultat === 'vinst' || s.resultat === 'forlust') { g.avg++; if (s.resultat === 'vinst') { g.vinst++; g.netto += s.odds - 1; } else g.netto -= 1; }
-    if (new Date(s.start) < Date.now() && s.senasteOdds) { g.clvN++; g.clv += s.odds / s.senasteOdds - 1; }
   }
-  $('uppfMarknad').innerHTML = `<table class="lista"><thead><tr><th>Marknadstyp</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Avkastning</th><th class="h">CLV</th></tr></thead><tbody>${
-    Object.entries(perGrupp).map(([k, g]) => `<tr><td>${k}</td><td class="h tal">${g.n}</td><td class="h tal">${g.avg}</td><td class="h tal">${g.avg ? pct(g.vinst / g.avg) : '–'}</td><td class="h tal">${g.avg ? pct(g.netto / g.avg, 1) : '–'}</td><td class="h tal">${g.clvN ? pct(g.clv / g.clvN, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="6" class="dov">Inga spel ännu.</td></tr>'
+  $('uppfMarknad').innerHTML = `<table class="lista"><thead><tr><th>Marknadstyp</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Avkastning</th></tr></thead><tbody>${
+    Object.entries(perGrupp).map(([k, g]) => `<tr><td>${k}</td><td class="h tal">${g.n}</td><td class="h tal">${g.avg}</td><td class="h tal">${g.avg ? pct(g.vinst / g.avg) : '–'}</td><td class="h tal">${g.avg ? pct(g.netto / g.avg, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="5" class="dov">Inga spel ännu.</td></tr>'
   }</tbody></table>`;
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
-  $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th class="h">Stängning</th><th>Utfall</th></tr></thead><tbody>${
-    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar på resultat']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfallKort(s, s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td class="h tal">${odds(s.senasteOdds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="4" class="dov">Inga startade matcher med flaggade spel ännu.</td></tr>'
+  $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${
+    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar på resultat']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfallKort(s, s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="3" class="dov">Inga startade matcher med flaggade spel ännu.</td></tr>'
   }</tbody></table>`;
 }
 

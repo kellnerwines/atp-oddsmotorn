@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installerar ATP-oddsmotorn i ~/atp-odds (utanför ~/Documents, som macOS spärrar för bakgrundsjobb)
-# och schemalägger kor.sh varannan timme via launchd. Kan köras om efter kodändringar; data behålls.
+# och schemalägger kor.sh en gång per dygn (07.30) via launchd. Kan köras om efter kodändringar; data behålls.
 set -e
 export PATH="$HOME/.local/node/bin:$PATH"
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +25,7 @@ cat > "$PLIST" <<PL
   <key>WorkingDirectory</key><string>$DEST</string>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>$(dirname "$NODE"):/usr/bin:/bin</string></dict>
   <key>RunAtLoad</key><true/>
-  <key>StartInterval</key><integer>7200</integer>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
   <key>LowPriorityIO</key><true/>
   <key>StandardOutPath</key><string>$DEST/data/launchd.log</string>
   <key>StandardErrorPath</key><string>$DEST/data/launchd.log</string>
@@ -33,4 +33,4 @@ cat > "$PLIST" <<PL
 PL
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Installerat i $DEST. Körs varannan timme kl 07–24 när datorn är på. Dashboard: $DEST/dashboard/index.html"
+echo "Installerat i $DEST. Körs en gång per dygn (07.30, eller vid inloggning/uppvaknande efter det). Dashboard: $DEST/dashboard/index.html"

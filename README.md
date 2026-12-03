@@ -42,12 +42,13 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 
 ## Dashboard och automatik (steg 4)
 - `bash install.sh` kopierar koden till `~/atp-odds` (macOS spärrar ~/Documents för bakgrundsjobb) och
-  schemalägger `kor.sh` via launchd (`se.kellner.atp-odds`) varannan timme kl 07–24 när datorn är på.
+  schemalägger `kor.sh` via launchd (`se.kellner.atp-odds`) en gång per dygn kl 07.30 (missad körning görs vid
+  uppvaknande/inloggning). Färska odds hämtas i webbläsaren när sidan öppnas eller med knappen "Hämta aktuella odds".
   Kör om install.sh efter kodändringar här; data i ~/atp-odds behålls.
 - `kor.sh`: odds → prediktioner → uppföljning → dashboard. Första körningen per dag hämtar ny matchhistorik
   och bygger om profilerna; måndagar trimmas modellen om (backtest). Logg: `~/atp-odds/data/logg.txt`.
 - `uppfoljning.mjs` bokför flaggade spel (≥ 5 % värde, inga varningar) i `data/spel.json`, följer oddset till
-  matchstart (stängningsodds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
+  matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
