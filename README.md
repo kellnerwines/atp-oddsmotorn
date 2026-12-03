@@ -31,12 +31,13 @@
   två tal (A:s och B:s chans att vinna en poäng på egen serve). Dagsform (sd) läggs på som spridning.
 - `lib/rating.mjs` – rullande serve-/returstyrka (poäng över förväntan mot motståndaren, viktat efter färskhet,
   per underlag) och Elo. Matchchans = blandning av poängmodell och Elo.
-- `node backtest.mjs` (~5 min) – trimmar parametrar på 2015–2022, redovisar på 2023–2026, skriver
+- `node backtest.mjs` (~5 min) – rullande fönster: trimmar på åtta år som slutar för ett år sedan och redovisar på
+  det senaste året (orört); parametrarna som används live trimmas på de senaste åtta åren inklusive det året. Skriver
   `data/parametrar.json` och `data/backtest.json`.
 - `node prediktera.mjs` – modellens sannolikhet och fair odds för varje utfall i senaste Kambi-hämtningen,
   marknadens sannolikhet (marginal borträknad) och förväntat värde → `data/prediktioner/latest.json`.
 
-Backtest 2023–2026, ATP-nivå: logloss 0,612 (Elo ensam 0,619), träff 65,6 %. Totalt antal games
+Backtest 2023–2026 (första, fasta versionen), ATP-nivå: logloss 0,612 (Elo ensam 0,619), träff 65,6 %. Totalt antal games
 23,4 modell mot 23,5 utfall (bäst av 3). Setresultat, set 1 och gamehandikapp välkalibrerade.
 Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med sparade Kambi-odds.
 

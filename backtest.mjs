@@ -1,13 +1,15 @@
 // Backtest: går igenom alla matcher i datumordning, förutsäger varje match med det som var känt före den,
-// och mäter träffsäkerhet. Trimmar parametrar på 2015–2022 och redovisar på 2023–2026 (orörd testperiod).
+// och mäter träffsäkerhet. Fönstren rullar med datan: parametrarna trimmas på åtta år som slutar för ett år sedan
+// och redovisas på det senaste året (orörd testperiod). Parametrarna som används live trimmas sedan på de senaste
+// åtta åren inklusive det senaste året, så att nya matcher får flytta vikterna.
 // Resultat → data/backtest.json och data/parametrar.json (används av prediktera.mjs).
 import { writeFileSync } from 'node:fs';
 import { lasMatcher } from './lib/data.mjs';
 import { Rating } from './lib/rating.mjs';
 import { marknaderForm, justera, over } from './lib/modell.mjs';
 
-const TRIM = [2015, 2022], TEST = [2023, 2026], MIN_HISTORIK = 10;
-const ar = mt => +mt.ds.slice(0, 4);
+const MIN_HISTORIK = 10, AR = 365;
+const datum = d => new Date(d * 864e5).toISOString().slice(0, 10);
 const atpNiva = n => ['atp', '1000', 'gs', 'og'].includes(n);
 const ll = p => -Math.log(Math.min(1 - 1e-9, Math.max(1e-9, p)));
 const logit = p => Math.log(p / (1 - p)), sig = x => 1 / (1 + Math.exp(-x));
@@ -16,17 +18,21 @@ console.time('läsning');
 const matcher = lasMatcher();
 console.timeEnd('läsning');
 console.log(`${matcher.length} matcher`);
+// Dagnummer, halvöppna intervall [från, till)
+const slut = matcher.at(-1).d + 1;
+const TEST = [slut - AR, slut], TRIM = [slut - 9 * AR, slut - AR], LIVE = [slut - 8 * AR, slut];
+const period = ([a, b]) => [datum(a), datum(b - 1)];
+console.log('trim', period(TRIM), 'test', period(TEST), 'live', period(LIVE));
 
 function kor(param, spara) {
   const r = new Rating(param);
   const ut = [];
   for (const mt of matcher) {
-    const y = ar(mt);
-    if (y >= TRIM[0] && !mt.ret) {
+    if (mt.d >= TRIM[0] && !mt.ret) {
       const A = r.spelare.get(mt.a), B = r.spelare.get(mt.b);
       if (A?.statMatcher >= MIN_HISTORIK && B?.statMatcher >= MIN_HISTORIK) {
         const f = r.forutsag(mt.a, mt.b, mt.u, mt.d, mt.bo5);
-        ut.push({ y, atp: atpNiva(mt.niva), poang: f.poang, elo: f.elo, ...(spara ? { mt, pA: f.pA, pB: f.pB } : {}) });
+        ut.push({ d: mt.d, atp: atpNiva(mt.niva), poang: f.poang, elo: f.elo, ...(spara ? { mt, pA: f.pA, pB: f.pB } : {}) });
       }
     }
     r.uppdatera(mt);
@@ -41,25 +47,28 @@ const matt = (rader, f) => {
   return { n, logloss: +(l / n).toFixed(4), brier: +(b / n).toFixed(4), traff: +(ratt / n).toFixed(4) };
 };
 const blanda = w => x => sig(w * logit(Math.min(.99, Math.max(.01, x.poang))) + (1 - w) * logit(Math.min(.99, Math.max(.01, x.elo))));
-const i = (x, [a, b]) => x.y >= a && x.y <= b;
+const i = (x, [a, b]) => x.d >= a && x.d < b;
 
 // --- 1. Parametersökning
 const resultat = [];
 for (const H of [180, 365, 730]) for (const k of [250, 1000]) for (const m of [500, 2000]) {
   const t0 = Date.now();
-  const rader = kor({ H, k, m }).filter(x => i(x, TRIM));
-  let bast = null;
-  for (let w = 0; w <= 1.001; w += 0.1) {
-    const mm = matt(rader, blanda(w));
-    if (!bast || mm.logloss < bast.logloss) bast = { w: +w.toFixed(1), ...mm };
-  }
-  const rad = { H, k, m, poang: matt(rader, x => x.poang).logloss, elo: matt(rader, x => x.elo).logloss, ...bast };
+  const kord = kor({ H, k, m });
+  const bastW = rader => {
+    let b = null;
+    for (let w = 0; w <= 1.001; w += 0.1) { const mm = matt(rader, blanda(w)); if (!b || mm.logloss < b.logloss) b = { w: +w.toFixed(1), ...mm }; }
+    return b;
+  };
+  const rader = kord.filter(x => i(x, TRIM)), live = bastW(kord.filter(x => i(x, LIVE)));
+  const rad = { H, k, m, poang: matt(rader, x => x.poang).logloss, elo: matt(rader, x => x.elo).logloss, ...bastW(rader), live: { w: live.w, logloss: live.logloss } };
   resultat.push(rad);
   console.log(JSON.stringify(rad), `${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
-const bast = resultat.sort((a, b) => a.logloss - b.logloss)[0];
+const bast = [...resultat].sort((a, b) => a.logloss - b.logloss)[0];
 const param = { H: bast.H, k: bast.k, m: bast.m, w: bast.w };
-console.log('Bäst:', param);
+const bastLive = [...resultat].sort((a, b) => a.live.logloss - b.live.logloss)[0];
+const paramLive = { H: bastLive.H, k: bastLive.k, m: bastLive.m, w: bastLive.live.w };
+console.log('Bäst (trim):', param, 'live:', paramLive);
 
 // --- 2. Testperiod med bästa parametrar
 const sparade = kor(param, true);
@@ -68,7 +77,7 @@ const rapport = {};
 for (const [namn, urval] of [['alla', alla], ['atp', alla.filter(x => x.atp)], ['challenger', alla.filter(x => !x.atp)]]) {
   rapport[namn] = { elo: matt(urval, x => x.elo), poang: matt(urval, x => x.poang), blandad: matt(urval, blanda(param.w)) };
 }
-console.log('Matchvinnare 2023–2026:', JSON.stringify(rapport));
+console.log(`Matchvinnare ${period(TEST).join(' – ')}:`, JSON.stringify(rapport));
 
 // --- 3. Kalibrering av matchvinnare (A är alltid vinnaren i datan – slumpa sida)
 const vand = x => (x.mt.d + x.mt.a.charCodeAt(0)) % 2 === 1;
@@ -80,7 +89,7 @@ const kalib = (urval, prob, utfall) => {
 const pBl = blanda(param.w);
 const kalibMatch = kalib(alla, x => (vand(x) ? 1 - pBl(x) : pBl(x)), x => (vand(x) ? 0 : 1));
 
-// --- 4. Övriga marknader på ATP-nivå. Dagsformens spridning (sd) trimmas på 2021–2022, redovisas på 2023–2026.
+// --- 4. Övriga marknader på ATP-nivå. Dagsformens spridning (sd) trimmas på trimperiodens två sista år, redovisas på testperioden.
 const komplett = x => {
   const v = x.mt.set.filter(s => s[0] > s[1]).length, f = x.mt.set.filter(s => s[1] > s[0]).length;
   return x.atp && v === (x.mt.bo5 ? 3 : 2) && f < v;
@@ -115,12 +124,14 @@ function utvardera(rader, sd) {
     medelGames: { bo3: { modell: m(bo3), utfall: a(bo3) }, bo5: { modell: m(bo5), utfall: a(bo5) } },
   };
 }
-const trimRader = sparade.filter(x => x.y >= 2021 && x.y <= 2022 && komplett(x));
+const trimRader = sparade.filter(x => i(x, [TRIM[1] - 2 * AR, TRIM[1]]) && komplett(x));
 let bastSd = null;
-for (const sd of [0, 0.02, 0.03, 0.04, 0.05, 0.06]) {
+// Valet görs på summan av games-, över/under- och setresultat-logloss: games ensam skiljer för lite mellan grannvärdena
+const samlad = r => r.gamesLogloss + r.overLogloss + r.setLogloss;
+for (const sd of [0, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05, 0.06]) {
   const r = utvardera(trimRader, sd);
   console.log(`sd ${sd}: games-logloss ${r.gamesLogloss}, över/under ${r.overLogloss}, set ${r.setLogloss}, medel bo3 ${JSON.stringify(r.medelGames.bo3)} bo5 ${JSON.stringify(r.medelGames.bo5)}`);
-  if (!bastSd || r.gamesLogloss < bastSd.gamesLogloss) bastSd = r;
+  if (!bastSd || samlad(r) < samlad(bastSd)) bastSd = r;
 }
 param.sd = bastSd.sd;
 console.log('Bäst sd:', param.sd);
@@ -141,8 +152,11 @@ const marknadsrapport = {
   set1: { kalibrering: kalib(o, r => r.set1, r => r.set1U) },
   gameHandikapp: { linje: 'A -3,5', kalibrering: kalib(o, r => r.hcp, r => r.hcpU) },
 };
-console.log('Marknader ATP 2023–2026:', JSON.stringify(marknadsrapport));
+console.log('Marknader ATP, testperioden:', JSON.stringify(marknadsrapport));
 console.log('Kalibrering matchvinnare:', JSON.stringify(kalibMatch));
 
-writeFileSync(new URL('./data/parametrar.json', import.meta.url), JSON.stringify({ ...param, trimmad: new Date().toISOString(), trimperiod: TRIM }, null, 1));
-writeFileSync(new URL('./data/backtest.json', import.meta.url), JSON.stringify({ korning: new Date().toISOString(), param, sokning: resultat, test: rapport, kalibMatch, marknader: marknadsrapport }, null, 1));
+// Live: vikterna från de senaste åtta åren; dagsformens spridning från testen (stabil, kräver kompletta setresultat)
+paramLive.sd = param.sd;
+const perioder = { trim: period(TRIM), test: period(TEST), live: period(LIVE) };
+writeFileSync(new URL('./data/parametrar.json', import.meta.url), JSON.stringify({ ...paramLive, trimmad: new Date().toISOString(), trimperiod: perioder.live }, null, 1));
+writeFileSync(new URL('./data/backtest.json', import.meta.url), JSON.stringify({ korning: new Date().toISOString(), param, paramLive, perioder, sokning: resultat, test: rapport, kalibMatch, marknader: marknadsrapport }, null, 1));

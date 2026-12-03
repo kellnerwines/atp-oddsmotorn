@@ -28,7 +28,7 @@ const data = {
   byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param,
   matcher,
   spel: Object.values(bok.spel).sort((a, b) => (a.start < b.start ? 1 : -1)),
-  backtest: backtest && { test: backtest.test, marknader: { ...backtest.marknader }, korning: backtest.korning, kalibMatch: backtest.kalibMatch },
+  backtest: backtest && { test: backtest.test, marknader: { ...backtest.marknader }, korning: backtest.korning, kalibMatch: backtest.kalibMatch, perioder: backtest.perioder, paramLive: backtest.paramLive },
 };
 const mall = readFileSync(fil('./dashboard/mall.html'), 'utf8');
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
