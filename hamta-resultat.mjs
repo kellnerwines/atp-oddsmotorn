@@ -91,7 +91,7 @@ export function tolkaLottning(rader) {
   return matcher;
 }
 
-// Hämtar högst var femte timme med tre sekunders paus mellan filerna. Svarar sajten 429 (för många anrop)
+// Hämtar en gång per dygn (första körningen efter kl 07 får gårdagens resultat) med tre sekunders paus mellan filerna. Svarar sajten 429 (för många anrop)
 // avbryts hämtningen och nästa försök görs tidigast om sex timmar. Spärren kringgås aldrig.
 // --lokal <mapp>: läs redan nedladdade PDF:er (<turnerings-id>-<mds|qs>.pdf) i stället, för test.
 async function main() {
@@ -99,7 +99,8 @@ async function main() {
   const bok = existsSync(fil('./data/dagliga.json')) ? JSON.parse(readFileSync(fil('./data/dagliga.json'))) : { matcher: {} };
   const nu = Date.now();
   if (!lokal && bok.vantaTill && nu < Date.parse(bok.vantaTill)) return console.log(`dagliga resultat: väntar till ${bok.vantaTill} (sajten bad oss sakta ner)`);
-  if (!lokal && bok.senastHamtat && nu - Date.parse(bok.senastHamtat) < 5 * 3600e3) return console.log('dagliga resultat: hämtade för mindre än 5 timmar sedan');
+  const dag = d => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
+  if (!lokal && bok.senastHamtat && dag(bok.senastHamtat) === dag(nu)) return console.log('dagliga resultat: redan hämtade i dag');
   const turneringar = Object.values(lasTurneringar()).filter(t => t.sgl_pdf_url && t.start_dtm
     && idag - dagnr(t.start_dtm) <= 9 && dagnr(t.start_dtm) <= idag && dagnr(t.finish_dtm || t.start_dtm) >= idag - 2);
   mkdirSync(fil('./data/lottning/'), { recursive: true });

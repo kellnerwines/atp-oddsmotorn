@@ -60,7 +60,7 @@ gh-pages skrivs över (force push) så att den bara har en commit. Push sker med
 
 ## Dagliga resultat
 `hamta-resultat.mjs` läser ATP:s officiella lottnings-PDF:er (protennislive.com, huvudlottning och kval) för
-pågående turneringar, högst var femte timme med 3 s paus mellan filerna. Svarar sajten 429 avbryts hämtningen
+pågående turneringar, en gång per dygn (första körningen efter kl 07) med 3 s paus mellan filerna. Svarar sajten 429 avbryts hämtningen
 och nästa försök görs om sex timmar. Text och position läses med `lib/pdftext.swift` (PDFKit, kompileras av
 install.sh). Resultaten (`data/dagliga.json`) flyttar Elo och avgör flaggade spel dagen efter; serve-/returstatistik
 kommer med ManTennisData på söndagar, som då ersätter de dagliga matcherna. Grand Slams finns inte i PDF:erna.
