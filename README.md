@@ -53,6 +53,7 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
 
 ## GitHub Pages
-`bash ~/atp-odds/koppla-github.sh https://github.com/<namn>/<repo>.git` (en gång, i Terminal) skapar
+`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn.git` (en gång) skapar
 `~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
-gh-pages skrivs över (force push) så att den bara har en commit.
+gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
+`~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
