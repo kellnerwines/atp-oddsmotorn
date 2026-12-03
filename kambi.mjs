@@ -1,0 +1,38 @@
+// Hämtar ATP- och Challenger-matcher (herrsingel) med alla marknader från Kambis öppna oddsflöde
+// och sparar en ögonblicksbild i data/odds/ÅÅÅÅ-MM-DDTHH-MM.json. En förfrågan i taget, kort paus emellan.
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const UA = 'AtpOddsBot/0.1 (privat analys)';
+const BAS = 'https://eu-offering-api.kambicdn.com/offering/v2018/ubse';
+const Q = 'lang=sv_SE&market=SE';
+const NIVAER = ['ATP', 'Challenger'];
+const paus = ms => new Promise(r => setTimeout(r, ms));
+
+async function hamta(url) {
+  const svar = await fetch(url, { headers: { 'User-Agent': UA } });
+  if (!svar.ok) throw new Error(`${svar.status} ${url}`);
+  return svar.json();
+}
+
+const lista = await hamta(`${BAS}/listView/tennis.json?${Q}&useCombined=true`);
+const matcher = lista.events.filter(({ event: e }) =>
+  e.awayName && !e.name.includes('/') && NIVAER.includes(e.path[1]?.englishName) && e.state === 'NOT_STARTED');
+
+const ut = [];
+for (const { event: e } of matcher) {
+  const d = await hamta(`${BAS}/betoffer/event/${e.id}.json?${Q}&includeParticipants=true`);
+  ut.push({
+    id: e.id, start: e.start, niva: e.path[1].englishName, turnering: e.path[2]?.englishName,
+    hemma: e.homeName, borta: e.awayName,
+    marknader: d.betOffers.map(b => ({
+      marknad: b.criterion.englishLabel, typ: b.betOfferType.englishName,
+      utfall: b.outcomes.map(o => ({ namn: o.englishLabel, linje: o.line != null ? o.line / 1000 : null, odds: o.odds / 1000 })),
+    })),
+  });
+  await paus(1500);
+}
+
+const stampel = new Date().toISOString().slice(0, 16).replace(':', '-');
+await mkdir(new URL('./data/odds/', import.meta.url), { recursive: true });
+await writeFile(new URL(`./data/odds/${stampel}.json`, import.meta.url), JSON.stringify({ hamtad: new Date().toISOString(), matcher: ut }, null, 1));
+console.log(`${ut.length} matcher, ${ut.reduce((s, m) => s + m.marknader.length, 0)} marknader → data/odds/${stampel}.json`);

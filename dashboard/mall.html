@@ -1,0 +1,315 @@
+<title>ATP-oddsmotorn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tät arbetsyta. Överst det som går att agera på (spelvärde), sedan matcherna, sist uppföljning och modellens track record. */
+:root {
+  --bg: #f3f5f8; --yta: #ffffff; --yta2: #e9edf3; --linje: #d5dbe5;
+  --text: #16202e; --dov: #5b6678;
+  --hard: #2f62b0; --grus: #b4532a; --gras: #3d7d3a; --inomhus: #6a4fa3;
+  --accent: #2f62b0; --plus: #1d7a46; --plusbg: #dff1e6; --minus: #b23a3a; --minusbg: #f6e1e1; --varn: #8a5a00; --varnbg: #fbeccc;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --brod: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141c; --yta: #171e29; --yta2: #1f2836; --linje: #2c3747; --text: #e4e9f1; --dov: #95a1b4;
+  --hard: #6d9be0; --grus: #e08a63; --gras: #7cba78; --inomhus: #a690d8;
+  --accent: #6d9be0; --plus: #63c98d; --plusbg: #173526; --minus: #e88080; --minusbg: #3a1d20; --varn: #e7b65a; --varnbg: #3a2e14; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f141c; --yta: #171e29; --yta2: #1f2836; --linje: #2c3747; --text: #e4e9f1; --dov: #95a1b4;
+  --hard: #6d9be0; --grus: #e08a63; --gras: #7cba78; --inomhus: #a690d8;
+  --accent: #6d9be0; --plus: #63c98d; --plusbg: #173526; --minus: #e88080; --minusbg: #3a1d20; --varn: #e7b65a; --varnbg: #3a2e14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--brod); }
+.sida { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 2.4rem; line-height: 1; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+.etikett { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dov); font-weight: 600; }
+.dov { color: var(--dov); }
+.tal { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; border-bottom: 2px solid var(--text); padding-bottom: 14px; }
+header p { margin: 6px 0 0; max-width: 62ch; color: var(--dov); }
+.stampel { display: flex; gap: 20px; flex-wrap: wrap; }
+.stampel div { display: grid; }
+.stampel b { font-family: var(--mono); font-weight: 500; font-size: .95rem; }
+section { display: grid; gap: 14px; min-width: 0; }
+section > * { min-width: 0; }
+.visaalla { justify-self: start; font: 500 .82rem var(--brod); background: none; border: 1px solid var(--linje); color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.rubrikrad { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+.filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter button { font: 500 .8rem var(--brod); border: 1px solid var(--linje); background: var(--yta); color: var(--text); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabellram { overflow-x: auto; border: 1px solid var(--linje); border-radius: 6px; background: var(--yta); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th { text-align: left; font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); padding: 8px 10px; border-bottom: 1px solid var(--linje); white-space: nowrap; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.h, th.h { text-align: right; }
+.chip { display: inline-block; font: 600 .74rem var(--mono); padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+.chip.plus { background: var(--plusbg); color: var(--plus); }
+.chip.minus { background: var(--minusbg); color: var(--minus); }
+.chip.noll { background: var(--yta2); color: var(--dov); }
+.yta { display: inline-block; font: 600 .7rem var(--brod); text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 3px; color: #fff; }
+.yta.hard { background: var(--hard); } .yta.grus { background: var(--grus); } .yta.gras { background: var(--gras); } .yta.inomhus { background: var(--inomhus); }
+.varning { display: inline-block; font-size: .75rem; background: var(--varnbg); color: var(--varn); padding: 1px 7px; border-radius: 4px; }
+.tom { padding: 18px; color: var(--dov); background: var(--yta); border: 1px dashed var(--linje); border-radius: 6px; }
+/* Matcher */
+.matcher { display: grid; gap: 10px; }
+details.match { background: var(--yta); border: 1px solid var(--linje); border-radius: 6px; min-width: 0; }
+details.match > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr) 210px; gap: 14px; align-items: center; }
+details.match > summary::-webkit-details-marker { display: none; }
+.tid { display: grid; gap: 4px; font-size: .8rem; }
+.tid b { font: 500 1rem var(--mono); }
+.par { display: grid; gap: 2px; min-width: 0; }
+.par .namn { font-family: var(--display); font-size: 1.25rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.par .namn small { font: 400 .78rem var(--mono); color: var(--dov); margin-left: 6px; }
+.stapel { display: grid; gap: 5px; }
+.stapel .rad { display: grid; grid-template-columns: 54px 1fr 44px; gap: 6px; align-items: center; font-size: .74rem; color: var(--dov); }
+.stapel .spar { height: 8px; background: var(--yta2); border-radius: 2px; overflow: hidden; }
+.stapel .spar i { display: block; height: 100%; background: var(--text); }
+.stapel .spar i.m { background: var(--accent); }
+.matchkropp { border-top: 1px solid var(--linje); padding: 14px; display: grid; gap: 18px; }
+.jamfor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.jamfor table td:nth-child(2), .jamfor table th:nth-child(2) { text-align: center; color: var(--dov); }
+.jamfor td.b { font-weight: 600; }
+.marknadsgrupp td:first-child { color: var(--dov); }
+.notis { font-size: .8rem; color: var(--dov); max-width: 75ch; }
+/* Uppföljning */
+.siffror { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--linje); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
+.siffror div { background: var(--yta); padding: 12px 14px; display: grid; gap: 2px; }
+.siffror b { font: 600 1.6rem var(--display); }
+.tva { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.prosa { max-width: 70ch; display: grid; gap: 8px; }
+.prosa p { margin: 0; }
+@media (max-width: 760px) {
+  details.match > summary { grid-template-columns: 1fr; gap: 8px; }
+  .tid { display: flex; gap: 10px; align-items: baseline; }
+  .tva { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) { details.match[open] .matchkropp { animation: in .18s ease-out; } @keyframes in { from { opacity: .4; } to { opacity: 1; } } }
+</style>
+
+<div class="sida">
+  <header>
+    <div>
+      <div class="etikett">ATP &amp; Challenger · herrsingel</div>
+      <h1>ATP-oddsmotorn</h1>
+      <p>Modellens sannolikhet för varje utfall jämfört med Kambis odds. Grönt betyder att oddset är högre än modellens rättvisa odds.</p>
+    </div>
+    <div class="stampel" id="stampel"></div>
+  </header>
+
+  <section>
+    <div class="rubrikrad">
+      <h2>Spelvärde just nu</h2>
+      <div class="filter" id="filterNiva" role="group" aria-label="Nivå"></div>
+    </div>
+    <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
+    <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
+    <p class="notis">Visar utfall där modellens förväntade avkastning är minst 5 % och båda spelarna har tillräcklig historik. Stora avvikelser är oftare något modellen inte vet (skada, form, förhållanden) än riktigt värde. Uppföljningen längre ner visar hur flaggorna faktiskt går.</p>
+  </section>
+
+  <section>
+    <div class="rubrikrad"><h2>Matcher</h2><span class="dov" id="antalMatcher"></span></div>
+    <div class="matcher" id="matcher"></div>
+  </section>
+
+  <section>
+    <h2>Uppföljning av flaggade spel</h2>
+    <div class="siffror" id="uppfSiffror"></div>
+    <div class="tva">
+      <div class="tabellram" id="uppfMarknad"></div>
+      <div class="tabellram" id="uppfSenaste"></div>
+    </div>
+    <p class="notis">Pappersspel, 1 enhet per flaggat utfall. Stängningsodds är Kambis senast hämtade odds före matchstart. Ett högre odds vid flaggning än vid stängning (positivt CLV) är det tidigaste tecknet på att modellen hittar något. Resultat hämtas från ATP:s matchdata som uppdateras ungefär en gång i veckan.</p>
+  </section>
+
+  <section>
+    <h2>Så träffar modellen</h2>
+    <div class="tva">
+      <div class="prosa" id="omModellen"></div>
+      <div class="tabellram" id="backtestTabell"></div>
+    </div>
+  </section>
+</div>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pct = (p, d = 0) => p == null ? '–' : (p * 100).toFixed(d) + ' %';
+const tid = iso => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const datum = iso => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const YTA = { hard: 'Hard', grus: 'Grus', gras: 'Gräs', inomhus: 'Inomhus' };
+const UTF = { Over: 'Över', Under: 'Under', Yes: 'Ja', No: 'Nej' };
+function marknadsnamn(m) {
+  const f = { 'Match Odds': 'Matchvinnare', 'Set 1': 'Vinnare set 1', 'Set 2': 'Vinnare set 2', 'Set Betting': 'Setresultat', 'Total Sets': 'Antal set',
+    'Total Games': 'Totalt antal games', 'Total Games - Set 1': 'Games i set 1', 'Game Handicap': 'Gamehandikapp', 'Set Handicap': 'Sethandikapp' }[m];
+  if (f) return f;
+  let x = m.match(/^Total games won by (.+)$/); if (x) return `Games vunna av ${x[1]}`;
+  x = m.match(/^(.+) to win their first Service Game$/); if (x) return `${x[1]} vinner första servegamet`;
+  return m;
+}
+const grupp = m => /Handicap/.test(m) ? 'Handikapp' : /Total Games|games won/.test(m) ? 'Games' : /Set|Sets/.test(m) ? 'Set' : /Service/.test(m) ? 'Servegame' : 'Matchvinnare';
+const utfall = x => `${UTF[x.utfall] ?? x.utfall}${x.linje != null ? ' ' + (x.marknad.includes('Handicap') && x.linje > 0 ? '+' : '') + String(x.linje).replace('.', ',') : ''}`;
+const vchip = v => `<span class="chip ${v >= 0.05 ? 'plus' : v <= -0.05 ? 'minus' : 'noll'}">${v > 0 ? '+' : ''}${(v * 100).toFixed(1)} %</span>`;
+const odds = o => Number(o).toFixed(2).replace('.', ',');
+
+// Stämpel
+const flaggadeNu = D.matcher.flatMap(m => m.varningar.length ? [] : m.marknader.filter(x => x.varde >= 0.05 && new Date(m.start) > Date.now()));
+$('stampel').innerHTML = [['Odds hämtade', datum(D.oddsHamtade)], ['Matcher', D.matcher.length], ['Utfall med värde', flaggadeNu.length]]
+  .map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
+
+// Filter
+const nivaer = ['Alla', ...new Set(D.matcher.map(m => m.niva))];
+const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
+const stat = { niva: 'Alla', grupp: 'Alla' };
+try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}')); } catch {}
+function knappar(el, lista, nyckel) {
+  el.innerHTML = lista.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${stat[nyckel] === v}">${esc(v)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; stat[nyckel] = b.dataset.v; try { localStorage.setItem('filter', JSON.stringify(stat)); } catch {} rita(); };
+}
+
+function ritaVarde() {
+  const rader = D.matcher.filter(m => !m.varningar.length && (stat.niva === 'Alla' || m.niva === stat.niva) && new Date(m.start) > Date.now())
+    .flatMap(m => m.marknader.filter(x => x.varde >= 0.05 && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp)).map(x => ({ m, x })))
+    .sort((a, b) => b.x.varde - a.x.varde);
+  if (!rader.length) { $('varde').innerHTML = '<div class="tom">Inga utfall med minst 5 % värde i det här urvalet just nu. Nya odds hämtas varannan timme.</div>'; return; }
+  const visas = visaAlla ? rader : rader.slice(0, 12);
+  const knapp = rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : '';
+  $('varde').innerHTML = `<div class="tabellram"><table><thead><tr><th>Start</th><th>Match</th><th>Marknad</th><th>Spel</th><th class="h">Kambi</th><th class="h">Modellens odds</th><th class="h">Marknad</th><th class="h">Modell</th><th class="h">Värde</th></tr></thead><tbody>${
+    visas.map(({ m, x }) => `<tr><td class="tal">${tid(m.start)}</td><td><a href="#m${m.id}" data-oppna="${m.id}">${esc(m.hemma)} – ${esc(m.borta)}</a><br><span class="dov">${esc(m.turnering)} · ${YTA[m.underlag]}</span></td><td>${esc(marknadsnamn(x.marknad))}</td><td>${esc(utfall(x))}</td><td class="h tal">${odds(x.odds)}</td><td class="h tal">${odds(x.modellOdds)}</td><td class="h tal">${pct(x.marknadP)}</td><td class="h tal">${pct(x.modellP)}</td><td class="h">${vchip(x.varde)}</td></tr>`).join('')
+  }</tbody></table></div>${knapp}`;
+  if (knapp) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
+}
+let visaAlla = false;
+
+function profilTabell(m) {
+  const A = m.profilA, B = m.profilB;
+  if (!A || !B) return '';
+  const a = A.yta12m ?? {}, b = B.yta12m ?? {}, av = A.ytaViktat ?? {}, bv = B.ytaViktat ?? {};
+  const rad = (namn, va, vb, fmt, hogtBra = true) => {
+    const ba = va != null && vb != null && (hogtBra ? va > vb : va < vb), bb = va != null && vb != null && (hogtBra ? vb > va : vb < va);
+    return `<tr><td class="h tal ${ba ? 'b' : ''}">${fmt(va)}</td><td>${namn}</td><td class="tal ${bb ? 'b' : ''}">${fmt(vb)}</td></tr>`;
+  };
+  const p1 = v => pct(v, 1), d2 = v => v == null ? '–' : v.toFixed(2).replace('.', ','), hel = v => v ?? '–';
+  const yta = YTA[m.underlag].toLowerCase();
+  return `<div class="jamfor"><h3>Spelarna på ${yta}</h3><div class="tabellram"><table>
+    <thead><tr><th class="h">${esc(m.hemma)}</th><th></th><th>${esc(m.borta)}</th></tr></thead><tbody>
+    ${rad('Elo totalt', A.elo, B.elo, hel)}${rad(`Elo ${yta}`, A.eloYta, B.eloYta, hel)}
+    ${rad(`Matcher ${yta}, 12 mån`, a.matcher, b.matcher, hel)}
+    ${rad('Vinstandel, 12 mån', a.vinstAndel, b.vinstAndel, p1)}
+    ${rad('Hållna servegames', a.hall, b.hall, p1)}${rad('Bryter motståndaren', a.break, b.break, p1)}
+    ${rad('Vunna poäng på serve', a.servepoang, b.servepoang, p1)}${rad('Vunna poäng på retur', a.returpoang, b.returpoang, p1)}
+    ${rad('Ess per servegame', a.essPerServegame, b.essPerServegame, d2)}${rad('Dubbelfel per servegame', a.dfPerServegame, b.dfPerServegame, d2, false)}
+    ${rad('Tiebreakvinster', a.tiebreakVinst, b.tiebreakVinst, p1)}${rad('Games per match', a.gamesPerMatch, b.gamesPerMatch, v => v == null ? '–' : String(v).replace('.', ','))}
+    ${rad('Hållna servegames, viktat', av.hall, bv.hall, p1)}${rad('Bryter, viktat', av.break, bv.break, p1)}
+    </tbody></table></div><p class="notis">Siffror för senaste 12 månaderna på underlaget. "Viktat" räknar in all historik där nyare matcher väger tyngre. Råa siffror, inte justerade för motståndet (det gör modellen).</p></div>`;
+}
+
+function marknadTabell(m) {
+  const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
+  const xs = [...m.marknader].sort((a, b) => ordning.indexOf(grupp(a.marknad)) - ordning.indexOf(grupp(b.marknad)) || a.marknad.localeCompare(b.marknad) || (a.linje ?? 0) - (b.linje ?? 0));
+  if (!xs.length) return '<div class="tom">Inga marknader som modellen kan räkna på.</div>';
+  return `<div class="jamfor"><h3>Alla marknader</h3><div class="tabellram"><table class="marknadsgrupp"><thead><tr><th>Marknad</th><th>Spel</th><th class="h">Kambi</th><th class="h">Modellens odds</th><th class="h">Marknad</th><th class="h">Modell</th><th class="h">Värde</th></tr></thead><tbody>${
+    xs.map(x => `<tr><td>${esc(marknadsnamn(x.marknad))}</td><td>${esc(utfall(x))}</td><td class="h tal">${odds(x.odds)}</td><td class="h tal">${odds(x.modellOdds)}</td><td class="h tal">${pct(x.marknadP)}</td><td class="h tal">${pct(x.modellP)}</td><td class="h">${vchip(x.varde)}</td></tr>`).join('')
+  }</tbody></table></div><p class="notis">Marknad = Kambis sannolikhet med marginalen borträknad. Värde = modellens sannolikhet × Kambis odds − 1.</p></div>`;
+}
+
+function ritaMatcher() {
+  const ms = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva).sort((a, b) => a.start < b.start ? -1 : 1);
+  $('antalMatcher').textContent = `${ms.length} matcher`;
+  if (!ms.length) { $('matcher').innerHTML = '<div class="tom">Inga kommande matcher hos Kambi i det här urvalet. Under lågsäsong finns ofta bara Challenger-matcher.</div>'; return; }
+  $('matcher').innerHTML = ms.map(m => {
+    const mo = m.marknader.filter(x => x.marknad === 'Match Odds');
+    const marknadA = mo.find(x => x.utfall === m.hemma)?.marknadP;
+    const modA = m.modell?.blandad;
+    const basta = Math.max(...m.marknader.map(x => x.varde), -1);
+    return `<details class="match" id="m${m.id}"><summary>
+      <div class="tid"><b>${tid(m.start)}</b><span><span class="yta ${m.underlag}">${YTA[m.underlag]}</span></span></div>
+      <div class="par"><span class="etikett">${esc(m.niva)} · ${esc(m.turnering)}${m.bo5 ? ' · bäst av 5' : ''}</span>
+        <span class="namn">${esc(m.hemma)}<small>${m.profilA?.eloYta ?? ''}</small></span>
+        <span class="namn">${esc(m.borta)}<small>${m.profilB?.eloYta ?? ''}</small></span>
+        <span>${m.varningar.map(v => `<span class="varning">${esc(v)}</span>`).join(' ')} ${!m.varningar.length && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1)} %</span>` : ''}</span></div>
+      <div class="stapel" aria-label="Chans att ${esc(m.hemma)} vinner">
+        <span class="etikett">${esc(m.hemma.split(' ').slice(-1)[0])} vinner</span>
+        <div class="rad"><span>Modell</span><span class="spar"><i class="m" style="width:${(modA ?? 0) * 100}%"></i></span><span class="tal">${pct(modA)}</span></div>
+        <div class="rad"><span>Kambi</span><span class="spar"><i style="width:${(marknadA ?? 0) * 100}%"></i></span><span class="tal">${pct(marknadA)}</span></div>
+      </div></summary>
+      <div class="matchkropp">${profilTabell(m)}${marknadTabell(m)}</div></details>`;
+  }).join('');
+}
+
+function ritaUppfoljning() {
+  const S = D.spel;
+  const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
+  const vinst = avg.filter(s => s.resultat === 'vinst');
+  const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
+  const startade = S.filter(s => new Date(s.start) < Date.now() && s.senasteOdds);
+  const clv = startade.length ? startade.reduce((t, s) => t + s.odds / s.senasteOdds - 1, 0) / startade.length : null;
+  const vantat = S.length ? S.reduce((t, s) => t + s.varde, 0) / S.length : null;
+  $('uppfSiffror').innerHTML = [
+    ['Flaggade spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
+    ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
+    ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Snitt-CLV', clv == null ? '–' : pct(clv, 1)], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
+  ].map(([k, v]) => `<div><span class="etikett">${k}</span><b class="tal">${v}</b></div>`).join('');
+
+  const perGrupp = {};
+  for (const s of S) {
+    const g = (perGrupp[grupp(s.marknad)] ??= { n: 0, avg: 0, vinst: 0, netto: 0, clvN: 0, clv: 0 });
+    g.n++;
+    if (s.resultat === 'vinst' || s.resultat === 'forlust') { g.avg++; if (s.resultat === 'vinst') { g.vinst++; g.netto += s.odds - 1; } else g.netto -= 1; }
+    if (new Date(s.start) < Date.now() && s.senasteOdds) { g.clvN++; g.clv += s.odds / s.senasteOdds - 1; }
+  }
+  $('uppfMarknad').innerHTML = `<table><thead><tr><th>Marknadstyp</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Avkastning</th><th class="h">CLV</th></tr></thead><tbody>${
+    Object.entries(perGrupp).map(([k, g]) => `<tr><td>${k}</td><td class="h tal">${g.n}</td><td class="h tal">${g.avg}</td><td class="h tal">${g.avg ? pct(g.vinst / g.avg) : '–'}</td><td class="h tal">${g.avg ? pct(g.netto / g.avg, 1) : '–'}</td><td class="h tal">${g.clvN ? pct(g.clv / g.clvN, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="6" class="dov">Inga spel ännu.</td></tr>'
+  }</tbody></table>`;
+
+  const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
+  const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
+  $('uppfSenaste').innerHTML = `<table><thead><tr><th>Spel</th><th class="h">Odds</th><th class="h">Stängning</th><th>Utfall</th></tr></thead><tbody>${
+    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfall(s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td class="h tal">${odds(s.senasteOdds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="4" class="dov">Inga startade matcher med flaggade spel ännu.</td></tr>'
+  }</tbody></table>`;
+}
+
+function ritaModell() {
+  const B = D.backtest;
+  if (!B) return;
+  const t = B.test, mk = B.marknader;
+  $('omModellen').innerHTML = `
+    <p>Varje spelares styrka på serve och retur räknas ut per underlag ur över 300 000 ATP- och Challenger-matcher sedan 1999. Styrkan justeras för hur bra motståndarna var, och nyare matcher väger tyngre.</p>
+    <p>Ur två tal, hur ofta var och en vinner en poäng på egen serve, räknas exakta sannolikheter för game, tiebreak, set och match. Därför hänger alla marknader ihop. Matchvinnaren blandas med Elo, och spelarnas dagsform läggs på som en spridning.</p>
+    <p>Varje ny spelad match uppdaterar styrkorna. Varje måndag trimmas vikterna om mot historiken.</p>
+    <p class="dov">Testat på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher 2023–2026 som inte användes vid trimningen. Modellen är inte jämförd mot marknadens historiska odds. Det görs framåt i uppföljningen ovan.</p>`;
+  const r = (k, v) => `<tr><td>${k}</td><td class="h tal">${v}</td></tr>`;
+  $('backtestTabell').innerHTML = `<table><thead><tr><th>Backtest, ATP-nivå 2023–2026</th><th class="h">Värde</th></tr></thead><tbody>
+    ${r('Rätt vinnare, modellen', pct(t.atp.blandad.traff, 1))}${r('Rätt vinnare, bara Elo', pct(t.atp.elo.traff, 1))}
+    ${r('Logloss matchvinnare (lägre är bättre)', t.atp.blandad.logloss.toFixed(3).replace('.', ','))}${r('Logloss, bara Elo', t.atp.elo.logloss.toFixed(3).replace('.', ','))}
+    ${r('Games per match, modell / utfall (bäst av 3)', `${String(mk.medelGames.bo3.modell).replace('.', ',')} / ${String(mk.medelGames.bo3.utfall).replace('.', ',')}`)}
+    ${r('Games per match, modell / utfall (bäst av 5)', `${String(mk.medelGames.bo5.modell).replace('.', ',')} / ${String(mk.medelGames.bo5.utfall).replace('.', ',')}`)}
+    ${r('Logloss setresultat (bas: historisk frekvens)', `${mk.setResultat.logloss.toFixed(3).replace('.', ',')} (${mk.setResultat.basLogloss.toFixed(3).replace('.', ',')})`)}
+    ${r('Senast trimmad', datum(B.korning))}
+  </tbody></table>`;
+}
+
+function rita() {
+  knappar($('filterNiva'), nivaer, 'niva');
+  knappar($('filterMarknad'), grupper, 'grupp');
+  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModell();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-oppna]');
+  if (a) { const d = $('m' + a.dataset.oppna); if (d) d.open = true; }
+});
+rita();
+if (location.hash.startsWith('#m')) { const d = document.querySelector(location.hash); if (d) d.open = true; }
+</script>
