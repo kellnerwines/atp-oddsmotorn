@@ -51,3 +51,8 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
+
+## GitHub Pages
+`bash ~/atp-odds/koppla-github.sh https://github.com/<namn>/<repo>.git` (en gång, i Terminal) skapar
+`~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
+gh-pages skrivs över (force push) så att den bara har en commit.

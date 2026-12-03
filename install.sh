@@ -7,7 +7,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST="$HOME/atp-odds"
 NODE="$(command -v node)" || { echo "Node.js saknas."; exit 1; }
 mkdir -p "$DEST/data" "$DEST/lib" "$DEST/dashboard"
-cp "$SRC"/*.mjs "$SRC/kor.sh" "$DEST/"
+cp "$SRC"/*.mjs "$SRC/kor.sh" "$SRC/koppla-github.sh" "$DEST/"
 cp "$SRC"/lib/*.mjs "$DEST/lib/"
 cp "$SRC/dashboard/mall.html" "$DEST/dashboard/"
 chmod +x "$DEST/kor.sh"
