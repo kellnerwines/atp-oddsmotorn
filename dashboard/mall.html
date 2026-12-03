@@ -105,6 +105,25 @@ details.match > summary:hover { background: var(--panel2); }
 .statskort td:nth-child(2) { text-align: center; color: var(--dov); font-size: .76rem; }
 .statskort td.b { color: var(--text); font-weight: 600; }
 .statskort td.tal { color: var(--dov); }
+/* Spelarkort */
+.spelarkort { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; border-top: 1px solid var(--linje); padding-top: 14px; }
+.kortrutor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+.kortdel { background: var(--panel2); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.kortdel h4 { margin: 0 0 4px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
+.kortdel table { width: 100%; border-collapse: collapse; font-size: .8rem; table-layout: fixed; }
+.kortdel td { padding: 4px 4px; border-top: 1px solid var(--linje); vertical-align: top; overflow-wrap: anywhere; }
+.kortdel tr:first-child td { border-top: 0; }
+.kortdel td:nth-child(1) { text-align: right; width: 36%; }
+.kortdel td:nth-child(2) { text-align: center; color: var(--dov); font-size: .72rem; width: 28%; }
+.kortdel td:nth-child(3) { width: 36%; }
+.kortdel td small { color: var(--svag); font: .68rem var(--mono); display: inline-block; }
+.kortdel td.b { font-weight: 600; }
+.kortdel td.fa { color: var(--svag); }
+.kortdel thead td { font-weight: 600; color: var(--text); border-top: 0; font-size: .76rem; }
+.serie { font: 600 .7rem var(--mono); letter-spacing: .08em; }
+.serie .v { color: var(--plus); } .serie .f { color: var(--minus); }
+.moten { font-size: .78rem; display: grid; gap: 2px; margin-top: 6px; }
+.dolda { font-size: .78rem; color: var(--dov); }
 .marknader { display: grid; gap: 14px; min-width: 0; }
 .mgrupp { display: grid; gap: 6px; }
 .mgrupp h4 { margin: 0; font-size: .8rem; font-weight: 600; }
@@ -308,6 +327,79 @@ function statskort(m) {
     ${rad('Håller, viktat', av.hall, bv.hall, p1)}${rad('Bryter, viktat', av.break, bv.break, p1)}
     </tbody></table><p class="notis" style="margin-top:8px">Båda spelarnas siffror på matchens underlag, senaste 12 månaderna. "Viktat" räknar in all historik där nyare matcher väger tyngre. Råa siffror. Modellen justerar dessutom för hur bra motståndarna var.</p></div>`;
 }
+// --- Spelarkort: varje andel som [vunna, totalt(, matcher)]; grått när underlaget är under 10 matcher
+const SVAG = 10;
+const PLATS = { grus: 'grus', gras: 'gräs', hard: 'hardcourt', inomhus: 'inomhus' };
+function kortCell(v, typ) {
+  if (typ === 'text') return { html: esc(v ?? '–') };
+  if (typ === 'antal') return { html: v ?? '–', tal: v };
+  if (typ === 'serie') return { html: v ? `<span class="serie">${[...v].map(c => `<span class="${c === 'V' ? 'v' : 'f'}">${c}</span>`).join('')}</span>` : '–' };
+  if (!v || !v[1]) return { html: '–', fa: true };
+  const [k, n, mt] = v;
+  if (typ === 'snitt') return { html: `${(k / n).toFixed(1).replace('.', ',')} <small>(${n} m)</small>`, tal: k / n, fa: n < SVAG };
+  const p = typ === 'omvand' ? 1 - k / n : k / n;
+  return { html: `${pct(p)} <small>(${mt != null ? mt + ' m' : (typ === 'omvand' ? n - k : k) + '/' + n})</small>`, tal: p, fa: (mt ?? n) < SVAG };
+}
+function kortRad(namn, va, vb, typ = 'andel', lagtBra = false) {
+  const a = kortCell(va, typ), b = kortCell(vb, typ);
+  const jfr = a.tal != null && b.tal != null && !a.fa && !b.fa && a.tal !== b.tal;
+  const ba = jfr && (lagtBra ? a.tal < b.tal : a.tal > b.tal), bb = jfr && !ba;
+  return `<tr><td class="${a.fa ? 'fa' : ba ? 'b' : ''}">${a.html}</td><td>${namn}</td><td class="${b.fa ? 'fa' : bb ? 'b' : ''}">${b.html}</td></tr>`;
+}
+const kortDel = (rubrik, m, rader) => `<div class="kortdel"><h4>${rubrik}</h4><table><thead><tr><td>${esc(efternamn(m.hemma))}</td><td></td><td>${esc(efternamn(m.borta))}</td></tr></thead><tbody>${rader.join('')}</tbody></table></div>`;
+function facitCell(f) {
+  if (!f?.n) return '–';
+  const a = x => Math.round(x / f.n * 100) + ' %';
+  return `${f.n} turn. · ${f.t} ${f.t === 1 ? 'titel' : 'titlar'}<br><small>F ${a(f.f)} · SF ${a(f.sf)} · KF ${a(f.kf)}</small>`;
+}
+function spelarkort(m) {
+  const K = m.kort;
+  if (!K) return '';
+  const { A, B, ctx: c, h2h } = K;
+  const hand = h => ({ 'Left-Handed': 'vänsterhänt', 'Right-Handed': 'högerhänt' })[h] ?? 'hand okänd';
+  const delar = [
+    kortDel('Form', m, [
+      kortRad(`I år (${c.ar})`, A.form.iAr, B.form.iAr), kortRad(`I ${c.manad}`, A.form.manad, B.form.manad),
+      kortRad(`Kvartal ${c.kvartal}`, A.form.kvartal, B.form.kvartal), kortRad(`I fjol (${c.ar - 1})`, A.form.ifjol, B.form.ifjol),
+      kortRad('Matcher i år', A.form.iAr[1], B.form.iAr[1], 'antal'),
+      kortRad('Titlar i år / i fjol', `${A.form.titlarIAr} / ${A.form.titlarIfjol}`, `${B.form.titlarIAr} / ${B.form.titlarIfjol}`, 'text'),
+      kortRad('Senaste 10 (nyast t.h.)', A.form.senaste, B.form.senaste, 'serie'),
+    ]),
+    kortDel(`Underlaget: ${PLATS[m.underlag]}`, m, [
+      kortRad('Vinster, karriär', A.yta.karriar, B.yta.karriar), kortRad('Vinster, 12 mån', A.yta.m12, B.yta.m12),
+      kortRad('Vunna game / match', A.yta.gamesVunna, B.yta.gamesVunna, 'snitt'), kortRad('Förlorade game / match', A.yta.gamesForlorade, B.yta.gamesForlorade, 'snitt', true),
+      kortRad('Andel vunna game', A.yta.gameAndel, B.yta.gameAndel), kortRad('… alla underlag', A.yta.gameAndelAlla, B.yta.gameAndelAlla),
+      kortRad('Vunna bollar i egen serve', A.yta.serve, B.yta.serve), kortRad('Förlorade bollar i egen serve', A.yta.serve, B.yta.serve, 'omvand', true),
+      kortRad('Vunna bollar i retur', A.yta.retur, B.yta.retur),
+      kortRad(`Bästa resultat (${c.atpNiva ? 'ATP' : 'Challenger'})`, A.yta.bast, B.yta.bast, 'text'),
+    ]),
+    kortDel('Set och tiebreak, 24 mån', m, [
+      kortRad('Vinster, bäst av 3', A.set.bo3, B.set.bo3), kortRad('Vinst i två raka set', A.set.rakaBo3, B.set.rakaBo3),
+      kortRad('Gått till tre set', A.set.treSet, B.set.treSet), kortRad('Vinst i tresetare', A.set.avgorande, B.set.avgorande),
+      kortRad('Vunnit första set', A.set.forstaSet, B.set.forstaSet), kortRad('Vann efter förlorat första set', A.set.vandning, B.set.vandning),
+      kortRad('Tiebreaks', A.set.tiebreak, B.set.tiebreak),
+      ...(A.set.bo5[1] || B.set.bo5[1] ? [
+        kortRad('Vinster, bäst av 5 (karriär)', A.set.bo5, B.set.bo5), kortRad('Vinst i tre raka set', A.set.rakaBo5, B.set.rakaBo5),
+        kortRad('Gått till fyra set', A.set.fyraSet, B.set.fyraSet), kortRad('Gått till fem set', A.set.femSet, B.set.femSet),
+        kortRad('Vinst i femte set', A.set.femteSet, B.set.femteSet)] : []),
+    ]),
+    kortDel(`Turneringen${c.turnering ? ': ' + esc(c.turnering) : ''}`, m, [
+      kortRad('Tidigare år', A.turnering.tidigare, B.turnering.tidigare), kortRad('Bästa resultat här', A.turnering.bast, B.turnering.bast, 'text'),
+      kortRad('Den här veckan', A.turnering.veckan.join(', ') || '–', B.turnering.veckan.join(', ') || '–', 'text'),
+      kortRad(`I landet (${esc(c.land ?? '?')})`, A.turnering.land, B.turnering.land), kortRad('Bästa Grand Slam', A.turnering.gs, B.turnering.gs, 'text'),
+    ]),
+    kortDel(`Facit per underlag, ${c.atpNiva ? 'ATP-nivå' : 'Challenger'}`, m,
+      Object.entries(PLATS).map(([u, namn]) => `<tr><td>${facitCell(A.facit[u])}</td><td>${namn[0].toUpperCase() + namn.slice(1)}</td><td>${facitCell(B.facit[u])}</td></tr>`)),
+    kortDel('Motståndet', m, [
+      kortRad('Inbördes', String(h2h.a), String(h2h.b), 'text'),
+      kortRad('Mot motståndarens land', A.motstand.nation, B.motstand.nation).replace('<td>Mot motståndarens land', `<td>Mot ${esc(c.motLandA ?? '?')} / ${esc(c.motLandB ?? '?')}`),
+      kortRad('Mot vänsterhänta', A.motstand.vanster, B.motstand.vanster), kortRad('Mot högerhänta', A.motstand.hoger, B.motstand.hoger),
+      kortRad('Spelar med', hand(c.handA), hand(c.handB), 'text'),
+    ] .concat(h2h.moten.length ? [`<tr><td colspan="3"><div class="moten">${h2h.moten.map(x => `<span>${x.ar} ${esc(x.turnering ?? '')} ${esc(x.runda)} · <b>${esc(efternamn(x.vann === 'A' ? m.hemma : m.borta))}</b> ${esc(x.res)}</span>`).join('')}</div></td></tr>`] : [])),
+  ];
+  return `<div class="spelarkort"><h3>Spelarkort</h3><div class="kortrutor">${delar.join('')}</div>
+    <p class="notis">Alla matcher i datan (ATP, Challenger och kval, utan walkover). Inom parentes: vunna/totalt, eller antal matcher (m). Grått = färre än ${SVAG} matcher bakom siffran. Fet = bättre av de två. Siffrorna är till för att läsa och ändrar inte modellens odds.</p></div>`;
+}
 function marknadsblock(m) {
   const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
   const perMarknad = new Map();
@@ -320,8 +412,10 @@ function marknadsblock(m) {
   }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Grön ruta: Kambis odds ger minst 5 % förväntad avkastning enligt modellen. Håll muspekaren över en ruta för sannolikheterna.</p></div>`;
 }
 function ritaMatcher() {
-  const ms = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva).sort((a, b) => a.start < b.start ? -1 : 1);
-  $('antalMatcher').textContent = `${ms.filter(kommande).length} kommande`;
+  const urval = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva);
+  const ms = urval.filter(kommande).sort((a, b) => a.start < b.start ? -1 : 1);
+  const dolda = urval.length - ms.length;
+  $('antalMatcher').textContent = `${ms.length} kommande${dolda ? ` · ${dolda} startade döljs` : ''}`;
   if (!ms.length) { $('matcher').innerHTML = '<div class="tomt">Inga kommande matcher hos Kambi i det här urvalet.</div>'; return; }
   const oppna = new Set([...document.querySelectorAll('details.match[open]')].map(d => d.id));
   $('matcher').innerHTML = ms.map(m => {
@@ -329,9 +423,8 @@ function ritaMatcher() {
     const xA = mo.find(x => x.utfall === m.hemma), xB = mo.find(x => x.utfall === m.borta);
     const basta = Math.max(...m.marknader.map(x => x.varde), -1);
     const chips = [
-      m.status === 'pagar' ? '<span class="varning">Pågår eller borttagen hos Kambi</span>' : '',
       ...m.varningar.map(v => `<span class="varning">${esc(v)}</span>`),
-      !m.varningar.length && kommande(m) && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
+      !m.varningar.length && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
     ].join('');
     return `<details class="match" id="m${m.id}"${oppna.has('m' + m.id) ? ' open' : ''}><summary>
       <div class="tid"><b>${tid(m.start)}</b><span><span class="yta ${m.underlag}">${YTA[m.underlag]}</span></span></div>
@@ -341,7 +434,7 @@ function ritaMatcher() {
         ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
       <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
       <span class="fler">${m.marknader.length} utfall ›</span></summary>
-      <div class="matchkropp">${statskort(m)}${marknadsblock(m)}</div></details>`;
+      <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
   }).join('');
 }
 
@@ -409,4 +502,12 @@ ritaStatus();
 rita();
 if (location.hash.startsWith('#m')) { const d = document.querySelector(location.hash); if (d) d.open = true; }
 hamtaOdds();
+let antalKommande = D.matcher.filter(kommande).length;
+setInterval(() => {
+  const n = D.matcher.filter(kommande).length;
+  if (n !== antalKommande) { antalKommande = n; ritaVarde(); ritaMatcher(); }
+}, 60e3);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - new Date(oddsTid) > 15 * 60e3 && !$('hamta').disabled) hamtaOdds();
+});
 </script>

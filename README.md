@@ -51,6 +51,11 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
+- Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
+  underlag och motstånd för båda spelarna. Varje andel sparas som [vunna, totalt] och visas som t.ex. 62 % (31/50);
+  under 10 matcher gråas. Bara läsning – påverkar inte modellen.
+- Sidan döljer matcher som har startat eller försvunnit hos Kambi (kollar varje minut) och hämtar odds igen när
+  fliken visas efter mer än 15 minuter.
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
 
 ## GitHub Pages

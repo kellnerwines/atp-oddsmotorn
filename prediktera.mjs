@@ -6,6 +6,7 @@ import { Rating } from './lib/rating.mjs';
 import { marknaderForm, justera } from './lib/modell.mjs';
 import { jamfor } from './lib/marknad.mjs';
 import { skapaUppslag, normalisera } from './lib/namn.mjs';
+import { skapaKort } from './lib/spelarkort.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('./data/parametrar.json')));
@@ -24,16 +25,20 @@ for (const mt of matcher) { profiler[mt.a] = { namn: mt.namnA, senast: mt.ds }; 
 const hitta = skapaUppslag(Object.fromEntries(Object.entries(profiler).map(([id, p]) => [id, { id, ...p }])));
 
 // Kambis turneringsnamn → underlag och bäst av 5 (senaste turneringen med samma ort eller namn)
-const turneringar = Object.values(lasTurneringar()).sort((a, b) => (a.start_dtm < b.start_dtm ? 1 : -1));
+const turneringsregister = lasTurneringar();
+const turneringar = Object.values(turneringsregister).sort((a, b) => (a.start_dtm < b.start_dtm ? 1 : -1));
 function turnering(namn) {
   const n = normalisera(namn.replace(/qualification|qualifying|\d+/gi, ''));
   const t = turneringar.find(t => [t.location, t.name, t.slug].some(x => x && normalisera(x).includes(n)));
-  return t ? { u: underlag(t), bo5: t.series_id === 'gs' && !/qualif/i.test(namn), namn: t.name, hittad: true }
+  return t ? { u: underlag(t), bo5: t.series_id === 'gs' && !/qualif/i.test(namn), namn: t.name, tid: t.id, hittad: true }
     : { u: 'hard', bo5: false, namn, hittad: false };
 }
 
 const oddsfil = readdirSync(fil('./data/odds/')).sort().at(-1);
 const { hamtad, matcher: kambi } = JSON.parse(readFileSync(fil(`./data/odds/${oddsfil}`)));
+
+// Spelarkort (statistik att läsa, påverkar inte modellen) för alla spelare i dagens matcher
+const kort = skapaKort(matcher, turneringsregister, new Set(kambi.flatMap(km => [hitta(km.hemma)?.id, hitta(km.borta)?.id]).filter(Boolean)));
 
 const ut = [];
 for (const km of kambi) {
@@ -65,6 +70,7 @@ for (const km of kambi) {
     hemma: km.hemma, borta: km.borta, idA: A.id, idB: B.id,
     modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4) },
     varningar, marknader, fordelning,
+    kort: kort({ idA: A.id, idB: B.id, tid: t.tid, u: t.u, atpNiva: km.niva !== 'Challenger' }),
   });
 }
 
