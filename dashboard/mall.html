@@ -54,7 +54,7 @@ section > * { min-width: 0; }
 .fel { font-size: .82rem; background: var(--varnbg); color: var(--varn); padding: 8px 12px; border-radius: 4px; }
 
 /* Oddsruta */
-.ruta { display: grid; gap: 1px; align-content: center; justify-items: center; min-width: 74px; padding: 6px 8px; background: var(--ruta); border: 1px solid transparent; border-radius: 4px; text-align: center; }
+.ruta { display: grid; gap: 1px; align-content: center; justify-items: center; min-width: 108px; padding: 6px 8px; background: var(--ruta); border: 1px solid transparent; border-radius: 4px; text-align: center; }
 .ruta .lbl { font-size: .72rem; color: var(--dov); line-height: 1.2; overflow-wrap: anywhere; }
 .ruta .k { font: 600 1.2rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .ruta .m { font: .68rem var(--mono); color: var(--svag); }
@@ -85,7 +85,7 @@ section > * { min-width: 0; }
 
 /* Spelvärde-kupong */
 .kupong { background: var(--panel); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
-.kupong .rad { display: grid; grid-template-columns: 70px minmax(0, 1.4fr) minmax(0, 1fr) 84px 70px; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--linje); }
+.kupong .rad { display: grid; grid-template-columns: 70px minmax(0, 1.4fr) minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--linje); }
 .kupong .rad:last-child { border-bottom: 0; }
 .kupong .match { font-weight: 600; overflow-wrap: anywhere; }
 .kupong .match a { color: var(--text); }
@@ -99,7 +99,7 @@ section > * { min-width: 0; }
 .matcher { display: grid; gap: 6px; }
 details.match { background: var(--panel); border: 1px solid var(--linje); border-radius: 6px; min-width: 0; }
 details.match[open] { border-color: var(--rutahov); }
-details.match > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 70px minmax(0, 1fr) 168px 92px; gap: 12px; align-items: center; }
+details.match > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 70px minmax(0, 1fr) auto 92px; gap: 12px; align-items: center; }
 details.match > summary::-webkit-details-marker { display: none; }
 details.match > summary:hover { background: var(--panel2); }
 .tid { display: grid; gap: 4px; font-size: .78rem; }
@@ -108,7 +108,7 @@ details.match > summary:hover { background: var(--panel2); }
 .par .namn { font-weight: 600; font-size: .98rem; overflow-wrap: anywhere; }
 .par .namn small { font: .72rem var(--mono); color: var(--svag); margin-left: 6px; }
 .par .rad2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
-.tvaRutor { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tvaRutor { display: grid; grid-template-columns: repeat(2, minmax(108px, 1fr)); gap: 6px; }
 .fler { font-size: .78rem; color: var(--accent); text-align: right; }
 .matchkropp { border-top: 1px solid var(--linje); padding: 14px 12px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; }
 .statskort table { width: 100%; border-collapse: collapse; font-size: .82rem; }
@@ -141,7 +141,7 @@ details.match > summary:hover { background: var(--panel2); }
 .tillkort { display: inline-block; font-size: .8rem; margin: 2px 0 8px; }
 .mgrupp { display: grid; gap: 6px; }
 .mgrupp h4 { margin: 0; font-size: .8rem; font-weight: 600; }
-.mgrupp .rutor { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.mgrupp .rutor { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
 
 /* Uppföljning och modell */
 .siffror { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--linje); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
@@ -276,7 +276,7 @@ async function hamtaOdds() {
       const e = events.get(m.id);
       if (!e || e.state !== 'NOT_STARTED') { m.status = 'pagar'; continue; }
       m.status = null;
-      m.marknader = jamfor(m.fordelning, m.hemma, m.borta, kambiMarknader(offers.get(m.id) ?? []));
+      if (m.fordelning) m.marknader = jamfor(m.fordelning, m.hemma, m.borta, kambiMarknader(offers.get(m.id) ?? []));
     }
     oddsTid = new Date().toISOString(); oddsLive = true;
     $('fel').hidden = true;
