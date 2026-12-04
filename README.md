@@ -58,6 +58,9 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   Dessutom: motståndarens ATP- och Elo-rank vid matchen (topp 5/20/50/100),
   motståndarens ålder, region för turneringens land, ut i första matchen och härledda spelartyper (servespelare,
   returspelare, nätspelare, grusspecialist, snabbt underlag, allround – egna etiketter ur statistiken).
+  Fysik och schema: uppehåll före turneringen, resultat i första turneringen efter 1–3 veckor/1–3/3–6/>6 månaders
+  paus, återkomster (turneringar till första KF), veckan efter SF+, föregående matchs längd och vilodagar. Datan har
+  bara turneringsveckor; matchens dag tas från Kambis starttider i data/odds/ (sparade sedan 2026-12-03).
 - Sidan döljer matcher som har startat eller försvunnit hos Kambi (kollar varje minut) och hämtar odds igen när
   fliken visas efter mer än 15 minuter.
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
@@ -76,6 +79,8 @@ täcker hela karriären. (Sackmanns arkiv har rank vid varje match fram till maj
 för kommersiellt bruk, och används därför inte.)
 
 ## Dagliga resultat
+Lottningarna hämtas med 8 s paus (sajten svarade 429 efter tio filer med 3 s paus); kvallottningen bara de första
+dagarna. Rankinghämtningen respekterar samma spärr (`vantaTill` i data/dagliga.json).
 `hamta-resultat.mjs` läser ATP:s officiella lottnings-PDF:er (protennislive.com, huvudlottning och kval) för
 pågående turneringar, en gång per dygn (första körningen efter kl 07) med 3 s paus mellan filerna. Svarar sajten 429 avbryts hämtningen
 och nästa försök görs om sex timmar. Text och position läses med `lib/pdftext.swift` (PDFKit, kompileras av

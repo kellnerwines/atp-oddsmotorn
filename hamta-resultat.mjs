@@ -91,7 +91,9 @@ export function tolkaLottning(rader) {
   return matcher;
 }
 
-// Hämtar en gång per dygn (första körningen efter kl 07 får gårdagens resultat) med tre sekunders paus mellan filerna. Svarar sajten 429 (för många anrop)
+// Hämtar en gång per dygn (första körningen efter kl 07 får gårdagens resultat) med åtta sekunders paus mellan filerna
+// (sajten svarade 429 efter tio filer med tre sekunders paus). Kvallottningen hämtas bara de första dagarna, eller om den
+// saknas lokalt – kvalet är klart när huvudlottningen börjat. Svarar sajten 429 (för många anrop)
 // avbryts hämtningen och nästa försök görs tidigast om sex timmar. Spärren kringgås aldrig.
 // --lokal <mapp>: läs redan nedladdade PDF:er (<turnerings-id>-<mds|qs>.pdf) i stället, för test.
 async function main() {
@@ -107,13 +109,14 @@ async function main() {
   let nya = 0, filer = 0, stopp = false;
   const lista = lokal
     ? readdirSync(lokal).filter(f => /^\d{4}-\d+-(mds|qs)\.pdf$/.test(f)).map(f => ({ id: f.split('-').slice(0, 2).join('-'), typ: f.split('-')[2].slice(0, -4), pdf: `${lokal}/${f}` }))
-    : turneringar.flatMap(t => ['mds', 'qs'].map(typ => ({ id: t.id, typ, url: t.sgl_pdf_url.replace(/mds\.pdf$/, `${typ}.pdf`).replace(/^http:/, 'https:') })));
+    : turneringar.flatMap(t => ['mds', 'qs'].filter(typ => typ === 'mds' || idag - dagnr(t.start_dtm) <= 2 || !existsSync(fil(`./data/lottning/${t.id}-qs.pdf`)))
+      .map(typ => ({ id: t.id, typ, url: t.sgl_pdf_url.replace(/mds\.pdf$/, `${typ}.pdf`).replace(/^http:/, 'https:') })));
   for (const f of lista) {
     let pdf = f.pdf;
     if (!pdf) {
       if (stopp) break;
       const svar = await fetch(f.url, { headers: { 'User-Agent': UA } }).catch(() => null);
-      await paus(3000);
+      await paus(8000);
       if (svar?.status === 429) { bok.vantaTill = new Date(nu + 6 * 3600e3).toISOString(); stopp = true; continue; }
       if (!svar?.ok || !(svar.headers.get('content-type') || '').includes('pdf')) continue;
       pdf = fil(`./data/lottning/${f.id}-${f.typ}.pdf`);

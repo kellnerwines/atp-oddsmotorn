@@ -38,7 +38,11 @@ const oddsfil = readdirSync(fil('./data/odds/')).sort().at(-1);
 const { hamtad, matcher: kambi } = JSON.parse(readFileSync(fil(`./data/odds/${oddsfil}`)));
 
 // Spelarkort (statistik att läsa, påverkar inte modellen) för alla spelare i dagens matcher
-const kort = skapaKort(matcher, turneringsregister, new Set(kambi.flatMap(km => [hitta(km.hemma)?.id, hitta(km.borta)?.id]).filter(Boolean)));
+// Alla Kambi-matcher vi sett (en oddsfil per körning): ger matchernas riktiga dag för vilodagsstatistiken
+const handelser = [...new Map(readdirSync(fil('./data/odds/')).filter(f => f.endsWith('.json'))
+  .flatMap(f => JSON.parse(readFileSync(fil(`./data/odds/${f}`))).matcher)
+  .map(h => [h.id, { start: h.start, a: hitta(h.hemma)?.id, b: hitta(h.borta)?.id }])).values()].filter(h => h.a && h.b);
+const kort = skapaKort(matcher, turneringsregister, new Set(kambi.flatMap(km => [hitta(km.hemma)?.id, hitta(km.borta)?.id]).filter(Boolean)), handelser);
 
 const ut = [];
 for (const km of kambi) {

@@ -368,6 +368,30 @@ function facitCell(f) {
   const a = x => Math.round(x / f.n * 100) + ' %';
   return `${f.n} turn. · ${f.t} ${f.t === 1 ? 'titel' : 'titlar'}<br><small>F ${a(f.f)} · SF ${a(f.sf)} · KF ${a(f.kf)}</small>`;
 }
+// Fysik och schema: läget inför matchen, uppehåll, återkomster, matchlängd och vilodagar
+function fysikDel(m, a, b) {
+  const dagar = d => d == null ? '–' : d <= 1 ? 'ingen (spelade veckan innan)' : d < 14 ? `${d} dagar` : d < 60 ? `${Math.round(d / 7)} veckor` : `${Math.round(d / 30.4)} månader`;
+  const sedan = d => d == null ? 'okänt' : d === 0 ? 'i dag' : d === 1 ? 'i går' : `${d} dagar sedan`;
+  const comeback = cs => cs.length ? cs.map(c => `${c.ar}: ${c.turneringar ? `KF efter ${c.turneringar} turn.` : `ej KF än (${c.sedan} turn.)`}`).join(' · ') : 'ingen';
+  const nu = (p, lo, hi) => p != null && p >= lo && p <= hi;
+  const pausRad = (namn, k, lo, hi) => {
+    const pil = nu(a.lage.pausFore, lo, hi) || nu(b.lage.pausFore, lo, hi) ? ' ← nu' : '';
+    return kortRad(namn + pil, a.efterPaus[k], b.efterPaus[k]);
+  };
+  return kortDel('Fysik och schema', m, [
+    kortRad('Uppehåll före turneringen', dagar(a.lage.pausFore), dagar(b.lage.pausFore), 'text'),
+    kortRad('Matcher i turneringen hittills', `${a.lage.matcherNu}${a.lage.minuterNu ? ` (${a.lage.minuterNu} min)` : ''}`, `${b.lage.matcherNu}${b.lage.minuterNu ? ` (${b.lage.minuterNu} min)` : ''}`, 'text'),
+    kortRad('Senaste match', sedan(a.lage.senastSpelad), sedan(b.lage.senastSpelad), 'text'),
+    kortRad('Efter vilodag', a.vila.med, b.vila.med), kortRad('Spelade dagen innan', a.vila.utan, b.vila.utan),
+    kortRad('I turneringar utan vilodag', a.vila.utanTurn, b.vila.utanTurn),
+    pausRad('Första turn. efter 1–3 veckors paus', 'v1', 8, 27), pausRad('… efter 1–3 månader', 'm1', 28, 89),
+    pausRad('… efter 3–6 månader', 'm3', 90, 179), pausRad('… efter över 6 månader', 'm6', 180, 1e9),
+    kortRad('Återkomster efter över 6 mån', comeback(a.comebacks), comeback(b.comebacks), 'text'),
+    kortRad('Veckan efter semifinal eller längre', a.efterDjup, b.efterDjup),
+    kortRad('Efter match över 2,5 h', a.foreg.lang, b.foreg.lang), kortRad('Efter match 1,5–2,5 h', a.foreg.mellan, b.foreg.mellan),
+    kortRad('Efter match under 1,5 h', a.foreg.kort, b.foreg.kort),
+  ]);
+}
 function spelarkort(m) {
   const K = m.kort;
   if (!K) return '';
@@ -407,6 +431,7 @@ function spelarkort(m) {
     kortDel(`Facit per underlag, ${c.atpNiva ? 'ATP-nivå' : 'Challenger'}`, m,
       Object.entries(PLATS).map(([u, namn]) => `<tr><td>${facitCell(A.facit[u])}</td><td>${namn[0].toUpperCase() + namn.slice(1)}</td><td>${facitCell(B.facit[u])}</td></tr>`)
         .concat(A.forsta ? [kortRad('Ut i första matchen', A.forsta.karriar, B.forsta.karriar, 'andel', true), kortRad('… senaste 12 mån, alla nivåer', A.forsta.m12, B.forsta.m12, 'andel', true)] : [])),
+    ...(A.fysik ? [fysikDel(m, A.fysik, B.fysik)] : []),
     ...(A.rank ? [
       kortDel('Motståndarens nivå och ålder', m, [
         kortRad(`ATP-rank nu${c.atpLista ? ` (${c.atpLista.slice(5).split('-').reverse().map(Number).join('/')})` : ''}`, c.atpA ? String(c.atpA) : '–', c.atpB ? String(c.atpB) : '–', 'text'),
@@ -433,7 +458,8 @@ function spelarkort(m) {
   ];
   return `<div class="spelarkort" id="k${m.id}"><h3>Spelarkort</h3><div class="kortrutor">${delar.join('')}</div>
     <p class="notis">Alla matcher i datan (ATP, Challenger och kval, utan walkover). Inom parentes: vunna/totalt, eller antal matcher (m). Grått = färre än ${SVAG} matcher bakom siffran. Fet = bättre av de två. Siffrorna är till för att läsa och ändrar inte modellens odds.</p>
-    <p class="notis">ATP-rank: ATP:s officiella lista, hämtad varje måndag. "Mot ATP-topp" räknar bara matcher där vi har listan från samma vecka, så den historiken växer vecka för vecka från ${esc(c.atpForsta ?? 'första hämtningen')}. "Mot Elo-topp" täcker hela karriären: motståndarens plats på vår egen Elo-lista vid matchen (bland spelare med match senaste året). Ålder: motståndarens ålder vid matchen. Spelartyperna är våra egna etiketter ur statistiken, inte officiella: servespelare och returspelare = topp 20 % i vunna poäng på serve respektive retur, nätspelare = topp 15 % i andel poäng vid nät (nätdata finns bara från 2025), grusspecialist och snabbt underlag = minst 10 procentenheter bättre vinstandel på grus respektive övriga underlag, allround = ingen av dem. Spelstilar som slugger eller defensivspecialist går inte att läsa ut ur datan.</p></div>`;
+    <p class="notis">ATP-rank: ATP:s officiella lista, hämtad varje måndag. "Mot ATP-topp" räknar bara matcher där vi har listan från samma vecka, så den historiken växer vecka för vecka från ${esc(c.atpForsta ?? 'första hämtningen')}. "Mot Elo-topp" täcker hela karriären: motståndarens plats på vår egen Elo-lista vid matchen (bland spelare med match senaste året). Ålder: motståndarens ålder vid matchen. Spelartyperna är våra egna etiketter ur statistiken, inte officiella: servespelare och returspelare = topp 20 % i vunna poäng på serve respektive retur, nätspelare = topp 15 % i andel poäng vid nät (nätdata finns bara från 2025), grusspecialist och snabbt underlag = minst 10 procentenheter bättre vinstandel på grus respektive övriga underlag, allround = ingen av dem. Spelstilar som slugger eller defensivspecialist går inte att läsa ut ur datan.</p>
+    <p class="notis">Fysik och schema: datan har bara turneringsveckor, inte matchdagar, så uppehåll räknas mellan turneringar (ATP, Challenger och kval – ITF-turneringar finns inte med, så ett uppehåll kan vara spel på ITF-nivå). Vilodagar kräver matchens dag och tas från Kambis starttider, som vi sparar sedan 3 december 2026 – den historiken växer vecka för vecka. Matchlängd: föregående match i samma turnering, bara bäst av 3. Återkomst: antal turneringar tills spelaren nådde en kvartsfinal igen.</p></div>`;
 }
 function marknadsblock(m) {
   const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
