@@ -1,6 +1,7 @@
 // Officiell ATP-singelranking: ATP:s PDF på protennislive.com (samma sajt som lottningarna), hämtad högst en gång i
 // veckan (listan kommer på måndagar). Sparas som data/ranking/ÅÅÅÅ-MM-DD.json och data/ranking/latest.json, så att
-// en historik byggs upp framåt. Svarar sajten 429 avbryts hämtningen; spärren kringgås aldrig.
+// en historik byggs upp framåt. Samma spärr som lottningarna (data/dagliga.json → vantaTill): har sajten svarat 429
+// väntar vi, och svarar den 429 här sätts spärren för båda. Spärren kringgås aldrig.
 // --lokal <pdf>: läs en redan nedladdad PDF i stället, för test.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -36,9 +37,17 @@ async function main() {
   mkdirSync(fil('./data/ranking/'), { recursive: true });
   const senaste = existsSync(fil('./data/ranking/latest.json')) ? JSON.parse(readFileSync(fil('./data/ranking/latest.json'))) : null;
   if (!lokal && senaste?.hamtad && Date.now() - Date.parse(senaste.hamtad) < 6 * 864e5) return console.log(`ranking: redan hämtad ${senaste.hamtad.slice(0, 10)} (lista ${senaste.datum})`);
+  const dfil = fil('./data/dagliga.json');
+  const bok = existsSync(dfil) ? JSON.parse(readFileSync(dfil)) : null;
+  if (!lokal && bok?.vantaTill && Date.now() < Date.parse(bok.vantaTill)) return console.log(`ranking: väntar till ${bok.vantaTill} (sajten bad oss sakta ner)`);
   let pdf = lokal;
   if (!pdf) {
     const svar = await fetch(URL_PDF, { headers: { 'User-Agent': UA } }).catch(() => null);
+    if (svar?.status === 429 && bok) {
+      bok.vantaTill = new Date(Date.now() + 6 * 3600e3).toISOString();
+      writeFileSync(dfil, JSON.stringify(bok, null, 1));
+      return console.log('ranking: sajten svarade 429, nytt försök om 6 h');
+    }
     if (!svar?.ok || !(svar.headers.get('content-type') || '').includes('pdf')) return console.log(`ranking: kunde inte hämta (${svar?.status ?? 'nätverksfel'})`);
     pdf = fil('./data/ranking/senaste.pdf');
     writeFileSync(pdf, Buffer.from(await svar.arrayBuffer()));
