@@ -50,6 +50,11 @@ section > * { min-width: 0; }
 .filter { display: flex; flex-wrap: wrap; gap: 6px; }
 .filter button { font-size: .8rem; font-weight: 500; border: 1px solid var(--linje); background: var(--panel2); padding: 4px 11px; border-radius: 999px; cursor: pointer; }
 .filter button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.filter button:disabled { opacity: .45; cursor: default; }
+.filter button small { font-size: .72rem; opacity: .7; margin-left: 4px; }
+.verktyg { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.verktyg input { flex: 1 1 220px; min-width: 0; font: inherit; font-size: .85rem; color: var(--text); background: var(--panel2); border: 1px solid var(--linje); border-radius: 4px; padding: 6px 10px; }
+.turngrupp { font: 600 .78rem var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--svag); padding: 10px 2px 2px; display: flex; justify-content: space-between; gap: 8px; }
 .notis { font-size: .8rem; color: var(--dov); max-width: 80ch; margin: 0; }
 .fel { font-size: .82rem; background: var(--varnbg); color: var(--varn); padding: 8px 12px; border-radius: 4px; }
 
@@ -196,6 +201,11 @@ table.lista .h { text-align: right; }
 
   <section>
     <div class="rubrikrad"><h2>Matcher</h2><span class="dov" id="antalMatcher"></span></div>
+    <div class="verktyg">
+      <input type="search" id="sok" placeholder="Sök spelare eller turnering" aria-label="Sök spelare eller turnering">
+      <div class="filter" id="filterSort" role="group" aria-label="Sortering"></div>
+    </div>
+    <div class="filter" id="filterTurnering" role="group" aria-label="Turnering"></div>
     <div class="matcher" id="matcher"></div>
   </section>
 
@@ -292,19 +302,37 @@ async function hamtaOdds() {
 $('hamta').onclick = hamtaOdds;
 
 // --- Filter
-const nivaer = ['Alla', ...new Set(D.matcher.map(m => m.niva))];
+// Nivåerna visas alltid, även tomma, så att det syns när ATP-touren har uppehåll
+const NIVAER = ['Alla', 'Grand Slam', 'ATP', 'Challenger'];
+const NIVAORDNING = { 'Grand Slam': 0, ATP: 1, Challenger: 2 };
 const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
-const stat = { niva: 'Alla', grupp: 'Alla' };
-try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}')); } catch {}
+const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '' };
+try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}'), { sok: '' }); } catch {}
+// lista: värden eller [värde, antal]; antal 0 → knappen går inte att välja
 function knappar(el, lista, nyckel) {
-  el.innerHTML = lista.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${stat[nyckel] === v}">${esc(v)}</button>`).join('');
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; stat[nyckel] = b.dataset.v; try { localStorage.setItem('filter', JSON.stringify(stat)); } catch {} rita(); };
+  el.innerHTML = lista.map(x => {
+    const [v, n] = Array.isArray(x) ? x : [x, null];
+    return `<button type="button" data-v="${esc(v)}" aria-pressed="${stat[nyckel] === v}"${n === 0 && stat[nyckel] !== v ? ' disabled' : ''}>${esc(v)}${n != null ? `<small>${n}</small>` : ''}</button>`;
+  }).join('');
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    // Vald turnering avväljs med ett klick till
+    stat[nyckel] = nyckel === 'turn' && stat.turn === b.dataset.v ? 'Alla' : b.dataset.v;
+    if (nyckel === 'niva') stat.turn = 'Alla';
+    try { localStorage.setItem('filter', JSON.stringify({ ...stat, sok: undefined })); } catch {}
+    rita();
+  };
 }
+const normal = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const traffar = m => !stat.sok || normal(`${m.hemma} ${m.borta} ${m.turnering}`).includes(normal(stat.sok));
+const iUrval = m => (stat.niva === 'Alla' || m.niva === stat.niva) && (stat.turn === 'Alla' || m.turnering === stat.turn) && traffar(m);
+const turnOrdning = (a, b) => (NIVAORDNING[a.niva] ?? 9) - (NIVAORDNING[b.niva] ?? 9) || (a.turnering < b.turnering ? -1 : a.turnering > b.turnering ? 1 : 0);
+$('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMatcher(); };
 
 // --- Spelvärde
 let visaAlla = false;
 function ritaVarde() {
-  const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && (stat.niva === 'Alla' || m.niva === stat.niva))
+  const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && iUrval(m))
     .flatMap(m => m.marknader.filter(x => x.varde >= 0.05 && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp)).map(x => ({ m, x })))
     .sort((a, b) => b.x.varde - a.x.varde);
   if (!rader.length) { $('varde').innerHTML = '<div class="tomt">Inga utfall med minst 5 % värde i det här urvalet just nu.</div>'; return; }
@@ -473,30 +501,50 @@ function marknadsblock(m) {
   }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Modell: modellens chans att utfallet går in (stapelns fyllning). Kambi: Kambis chans med marginalen borträknad (strecket). Går fyllningen förbi strecket tror modellen mer på utfallet än Kambi. Värde: förväntad avkastning per spelad krona om modellen har rätt (modellens chans × Kambis odds − 1). Grön ruta: minst +5 %. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
 }
 function ritaMatcher() {
-  const urval = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva);
-  const ms = urval.filter(kommande).sort((a, b) => a.start < b.start ? -1 : 1);
+  // Turneringsknappar: kommande matcher på vald nivå, grand slam och ATP först
+  const paNiva = D.matcher.filter(m => kommande(m) && (stat.niva === 'Alla' || m.niva === stat.niva));
+  const turn = [...paNiva.reduce((k, m) => k.set(m.turnering, [...(k.get(m.turnering) ?? []), m]), new Map())]
+    .sort(([, a], [, b]) => turnOrdning(a[0], b[0]));
+  if (stat.turn !== 'Alla' && !turn.some(([t]) => t === stat.turn)) stat.turn = 'Alla';
+  $('filterTurnering').hidden = turn.length < 2;
+  knappar($('filterTurnering'), turn.map(([t, ms]) => [t, ms.length]), 'turn');
+  knappar($('filterSort'), ['Tid', 'Turnering'], 'sort');
+
+  const urval = D.matcher.filter(iUrval);
+  const ms = urval.filter(kommande).sort((a, b) => (stat.sort === 'Turnering' && turnOrdning(a, b)) || (a.start < b.start ? -1 : 1));
   const dolda = urval.length - ms.length;
   $('antalMatcher').textContent = `${ms.length} kommande${dolda ? ` · ${dolda} startade döljs` : ''}`;
-  if (!ms.length) { $('matcher').innerHTML = '<div class="tomt">Inga kommande matcher hos Kambi i det här urvalet.</div>'; return; }
+  if (!ms.length) {
+    const tomtNiva = stat.niva !== 'Alla' && stat.niva !== 'Challenger' && !stat.sok;
+    $('matcher').innerHTML = `<div class="tomt">${tomtNiva ? `Inga ${esc(stat.niva)}-matcher hos Kambi just nu. Kambi lägger ut matcher ungefär ett dygn i förväg, och mellan säsongerna (december) spelas bara Challenger.` : 'Inga kommande matcher hos Kambi i det här urvalet.'}</div>`;
+    return;
+  }
   const oppna = new Set([...document.querySelectorAll('details.match[open]')].map(d => d.id));
+  let forraTurn = null;
   $('matcher').innerHTML = ms.map(m => {
-    const mo = m.marknader.filter(x => x.marknad === 'Match Odds');
-    const xA = mo.find(x => x.utfall === m.hemma), xB = mo.find(x => x.utfall === m.borta);
-    const basta = Math.max(...m.marknader.map(x => x.varde), -1);
-    const chips = [
-      ...m.varningar.map(v => `<span class="varning">${esc(v)}</span>`),
-      !m.varningar.length && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
-    ].join('');
-    return `<details class="match" id="m${m.id}"${oppna.has('m' + m.id) ? ' open' : ''}><summary>
-      <div class="tid"><b>${tid(m.start)}</b><span><span class="yta ${m.underlag}">${YTA[m.underlag]}</span></span></div>
-      <div class="par"><span class="etikett">${esc(m.niva)} · ${esc(m.turnering)}${m.bo5 ? ' · bäst av 5' : ''}</span>
-        <span class="namn">${esc(m.hemma)}<small>${m.profilA?.eloYta ?? ''}</small></span>
-        <span class="namn">${esc(m.borta)}<small>${m.profilB?.eloYta ?? ''}</small></span>
-        ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
-      <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
-      <span class="fler">${m.marknader.length} utfall ›</span></summary>
-      <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
+    const rubrik = stat.sort === 'Turnering' && m.turnering !== forraTurn
+      ? `<div class="turngrupp"><span>${esc(m.niva)} · ${esc(m.turnering)}</span><span>${ms.filter(x => x.turnering === m.turnering).length} matcher</span></div>` : '';
+    forraTurn = m.turnering;
+    return rubrik + matchRad(m, oppna);
   }).join('');
+}
+function matchRad(m, oppna) {
+  const mo = m.marknader.filter(x => x.marknad === 'Match Odds');
+  const xA = mo.find(x => x.utfall === m.hemma), xB = mo.find(x => x.utfall === m.borta);
+  const basta = Math.max(...m.marknader.map(x => x.varde), -1);
+  const chips = [
+    ...m.varningar.map(v => `<span class="varning">${esc(v)}</span>`),
+    !m.varningar.length && basta >= 0.05 ? `<span class="chip plus">bästa värde +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
+  ].join('');
+  return `<details class="match" id="m${m.id}"${oppna.has('m' + m.id) ? ' open' : ''}><summary>
+    <div class="tid"><b>${tid(m.start)}</b><span><span class="yta ${m.underlag}">${YTA[m.underlag]}</span></span></div>
+    <div class="par"><span class="etikett">${esc(m.niva)} · ${esc(m.turnering)}${m.bo5 ? ' · bäst av 5' : ''}</span>
+      <span class="namn">${esc(m.hemma)}<small>${m.profilA?.eloYta ?? ''}</small></span>
+      <span class="namn">${esc(m.borta)}<small>${m.profilB?.eloYta ?? ''}</small></span>
+      ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
+    <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
+    <span class="fler">${m.marknader.length} utfall ›</span></summary>
+    <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
 }
 
 // --- Uppföljning
@@ -553,7 +601,7 @@ function ritaModell() {
 }
 
 function rita() {
-  knappar($('filterNiva'), nivaer, 'niva');
+  knappar($('filterNiva'), NIVAER.map(v => [v, D.matcher.filter(m => kommande(m) && (v === 'Alla' || m.niva === v)).length]), 'niva');
   knappar($('filterMarknad'), grupper, 'grupp');
   ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModell();
 }
