@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installerar ATP-oddsmotorn i ~/atp-odds (utanför ~/Documents, som macOS spärrar för bakgrundsjobb)
-# och schemalägger kor.sh en gång per dygn (07.30) via launchd. Kan köras om efter kodändringar; data behålls.
+# och schemalägger kor.sh kl 07.30 och 19.30 (lätt kvällskörning, bara Kambi) via launchd. Kan köras om efter kodändringar; data behålls.
 set -e
 export PATH="$HOME/.local/node/bin:$PATH"
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +25,7 @@ cat > "$PLIST" <<PL
   <key>WorkingDirectory</key><string>$DEST</string>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>$(dirname "$NODE"):/usr/bin:/bin</string></dict>
   <key>RunAtLoad</key><true/>
-  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StartCalendarInterval</key><array><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict><dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>30</integer></dict></array>
   <key>LowPriorityIO</key><true/>
   <key>StandardOutPath</key><string>$DEST/data/launchd.log</string>
   <key>StandardErrorPath</key><string>$DEST/data/launchd.log</string>

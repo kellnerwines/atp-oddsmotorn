@@ -1,4 +1,4 @@
-// Hämtar ATP- och Challenger-matcher (herrsingel) med alla marknader från Kambis öppna oddsflöde
+// Hämtar grand slam-, ATP- och Challenger-matcher (herrsingel) med alla marknader från Kambis öppna oddsflöde
 // och sparar en ögonblicksbild i data/odds/ÅÅÅÅ-MM-DDTHH-MM.json. En förfrågan i taget, kort paus emellan.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { kambiMarknader } from './lib/marknad.mjs';
@@ -6,7 +6,8 @@ import { kambiMarknader } from './lib/marknad.mjs';
 const UA = 'AtpOddsBot/0.1 (privat analys)';
 const BAS = 'https://eu-offering-api.kambicdn.com/offering/v2018/ubse';
 const Q = 'lang=sv_SE&market=SE';
-const NIVAER = ['ATP', 'Challenger'];
+// Grand slam-turneringarna ligger i en egen grupp hos Kambi (herrarnas utan "Women" i namnet)
+const NIVAER = ['Grand Slam', 'ATP', 'Challenger'];
 const paus = ms => new Promise(r => setTimeout(r, ms));
 
 async function hamta(url) {
@@ -17,7 +18,7 @@ async function hamta(url) {
 
 const lista = await hamta(`${BAS}/listView/tennis.json?${Q}&useCombined=true`);
 const matcher = lista.events.filter(({ event: e }) =>
-  e.awayName && !e.name.includes('/') && NIVAER.includes(e.path[1]?.englishName) && e.state === 'NOT_STARTED');
+  e.awayName && !e.name.includes('/') && NIVAER.includes(e.path[1]?.englishName) && !/women/i.test(e.path[2]?.englishName ?? '') && e.state === 'NOT_STARTED');
 
 const ut = [];
 for (const { event: e } of matcher) {
