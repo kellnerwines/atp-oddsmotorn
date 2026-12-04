@@ -55,7 +55,7 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
   underlag och motstånd för båda spelarna. Varje andel sparas som [vunna, totalt] och visas som t.ex. 62 % (31/50);
   under 10 matcher gråas. Bara läsning – påverkar inte modellen.
-  Dessutom: motståndarens Elo-rank vid matchen (topp 5/20/50/100, egen Elo eftersom datan saknar ATP-ranking),
+  Dessutom: motståndarens ATP- och Elo-rank vid matchen (topp 5/20/50/100),
   motståndarens ålder, region för turneringens land, ut i första matchen och härledda spelartyper (servespelare,
   returspelare, nätspelare, grusspecialist, snabbt underlag, allround – egna etiketter ur statistiken).
 - Sidan döljer matcher som har startat eller försvunnit hos Kambi (kollar varje minut) och hämtar odds igen när
@@ -67,6 +67,13 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 `~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
 gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
 `~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
+
+## ATP-ranking
+`hamta-ranking.mjs` hämtar ATP:s officiella singelranking (PDF på protennislive.com) högst en gång i veckan och
+sparar `data/ranking/ÅÅÅÅ-MM-DD.json` + `latest.json`. Spelarkortet visar aktuell ATP-rank och "mot ATP-topp X" för
+matcher där listan från samma vecka finns – historiken byggs upp framåt från 2026-11-30. Elo-ranken finns kvar och
+täcker hela karriären. (Sackmanns arkiv har rank vid varje match fram till maj 2026 men är CC BY-NC-SA, alltså inte
+för kommersiellt bruk, och används därför inte.)
 
 ## Dagliga resultat
 `hamta-resultat.mjs` läser ATP:s officiella lottnings-PDF:er (protennislive.com, huvudlottning och kval) för
