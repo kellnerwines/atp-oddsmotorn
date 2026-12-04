@@ -68,6 +68,8 @@ section > * { min-width: 0; }
 .ruta .p { font: .66rem var(--mono); color: var(--dov); white-space: nowrap; }
 .ruta .p em { font-style: normal; color: var(--text); font-weight: 600; }
 .ruta.varde .p em { color: var(--plus); }
+.ruta .vd { font: 600 .66rem var(--mono); white-space: nowrap; margin-top: 2px; padding: 1px 5px; border-radius: 3px; }
+.ruta .vd.upp { color: var(--plus); background: var(--plusbg); } .ruta .vd.ner { color: var(--minus); background: var(--minusbg); }
 .forklaring { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--dov); }
 .forklaring span { display: inline-flex; align-items: center; gap: 6px; }
 .forklaring i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--accent); }
@@ -186,7 +188,7 @@ table.lista .h { text-align: right; }
       <div class="filter" id="filterNiva" role="group" aria-label="Nivå"></div>
     </div>
     <p class="intro">Utfall där Kambis odds är minst 5 % bättre än modellens rättvisa odds. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
-    <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> modellens chans att utfallet går in</span><span><b></b> Kambis chans (marginalen borträknad)</span></div>
+    <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> Modell: modellens chans att utfallet går in</span><span><b></b> Kambi: Kambis chans (marginalen borträknad)</span><span>Fyllning förbi strecket = modellen tror mer på utfallet</span><span>Värde: förväntad avkastning mot Kambis odds enligt modellen</span></div>
     <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
     <div id="fel" hidden class="fel"></div>
     <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
@@ -247,7 +249,7 @@ const utfallKort = (x, m) => {
 };
 const vchip = v => `<span class="chip ${v >= 0.05 ? 'plus' : v <= -0.05 ? 'minus' : 'noll'}">${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %</span>`;
 const ruta = (x, m, etikett) => x
-  ? `<div class="ruta${x.varde >= 0.05 ? ' varde' : ''}" title="Modellen: ${pct(x.modellP, 1)} chans · Kambi (utan marginal): ${pct(x.marknadP, 1)} · värde ${(x.varde * 100).toFixed(1).replace('.', ',')} %"><span class="lbl">${esc(etikett ?? utfallKort(x, m))}</span><span class="k">${odds(x.odds)}</span><span class="m">${odds(x.modellOdds)}</span><span class="stapel" aria-hidden="true"><i style="width:${(x.modellP * 100).toFixed(1)}%"></i><b style="left:${(x.marknadP * 100).toFixed(1)}%"></b></span><span class="p"><em>${pct(x.modellP)}</em> / ${pct(x.marknadP)}</span></div>`
+  ? `<div class="ruta${x.varde >= 0.05 ? ' varde' : ''}" title="Modellen: ${pct(x.modellP, 1)} chans · Kambi (utan marginal): ${pct(x.marknadP, 1)} · värde ${(x.varde * 100).toFixed(1).replace('.', ',')} %"><span class="lbl">${esc(etikett ?? utfallKort(x, m))}</span><span class="k">${odds(x.odds)}</span><span class="m">${odds(x.modellOdds)}</span><span class="stapel" aria-hidden="true"><i style="width:${(x.modellP * 100).toFixed(1)}%"></i><b style="left:${(x.marknadP * 100).toFixed(1)}%"></b></span><span class="p"><em>Modell ${pct(x.modellP)}</em></span><span class="p">Kambi ${pct(x.marknadP)}</span><span class="vd ${x.varde >= 0 ? 'upp' : 'ner'}">Värde ${x.varde > 0 ? '+' : ''}${(x.varde * 100).toFixed(1).replace('.', ',')} %</span></div>`
   : `<div class="ruta tom"><span class="lbl">${esc(etikett ?? '')}</span><span class="k">–</span></div>`;
 const kommande = m => new Date(m.start) > Date.now() && m.status !== 'pagar';
 
@@ -422,7 +424,7 @@ function marknadsblock(m) {
   return `<div class="marknader">${block.map(([namn, xs]) => {
     xs.sort((a, b) => (a.linje ?? 0) - (b.linje ?? 0) || (a.utfall === m.hemma || a.utfall === 'Over' ? -1 : 1));
     return `<div class="mgrupp"><h4>${esc(marknadsnamn(namn))}</h4><div class="rutor">${xs.map(x => ruta(x, m)).join('')}</div></div>`;
-  }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Stapeln och första procenttalet: modellens chans att utfallet går in. Strecket och andra procenttalet: Kambis chans med marginalen borträknad. Grön ruta: Kambis odds ger minst 5 % förväntad avkastning enligt modellen. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
+  }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Modell: modellens chans att utfallet går in (stapelns fyllning). Kambi: Kambis chans med marginalen borträknad (strecket). Går fyllningen förbi strecket tror modellen mer på utfallet än Kambi. Värde: förväntad avkastning per spelad krona om modellen har rätt (modellens chans × Kambis odds − 1). Grön ruta: minst +5 %. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
 }
 function ritaMatcher() {
   const urval = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva);
