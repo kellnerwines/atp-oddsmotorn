@@ -68,6 +68,8 @@ section > * { min-width: 0; }
 .ruta .p { font: .66rem var(--mono); color: var(--dov); white-space: nowrap; }
 .ruta .p em { font-style: normal; color: var(--text); font-weight: 600; }
 .ruta.varde .p em { color: var(--plus); }
+.ruta .vd { font: 600 .66rem var(--mono); white-space: nowrap; margin-top: 2px; padding: 1px 5px; border-radius: 3px; }
+.ruta .vd.upp { color: var(--plus); background: var(--plusbg); } .ruta .vd.ner { color: var(--minus); background: var(--minusbg); }
 .forklaring { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--dov); }
 .forklaring span { display: inline-flex; align-items: center; gap: 6px; }
 .forklaring i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--accent); }
@@ -186,7 +188,7 @@ table.lista .h { text-align: right; }
       <div class="filter" id="filterNiva" role="group" aria-label="Nivå"></div>
     </div>
     <p class="intro">Utfall där Kambis odds är minst 5 % bättre än modellens rättvisa odds. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
-    <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> modellens chans att utfallet går in</span><span><b></b> Kambis chans (marginalen borträknad)</span></div>
+    <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> Modell: modellens chans att utfallet går in</span><span><b></b> Kambi: Kambis chans (marginalen borträknad)</span><span>Fyllning förbi strecket = modellen tror mer på utfallet</span><span>Värde: förväntad avkastning mot Kambis odds enligt modellen</span></div>
     <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
     <div id="fel" hidden class="fel"></div>
     <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
@@ -247,7 +249,7 @@ const utfallKort = (x, m) => {
 };
 const vchip = v => `<span class="chip ${v >= 0.05 ? 'plus' : v <= -0.05 ? 'minus' : 'noll'}">${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %</span>`;
 const ruta = (x, m, etikett) => x
-  ? `<div class="ruta${x.varde >= 0.05 ? ' varde' : ''}" title="Modellen: ${pct(x.modellP, 1)} chans · Kambi (utan marginal): ${pct(x.marknadP, 1)} · värde ${(x.varde * 100).toFixed(1).replace('.', ',')} %"><span class="lbl">${esc(etikett ?? utfallKort(x, m))}</span><span class="k">${odds(x.odds)}</span><span class="m">${odds(x.modellOdds)}</span><span class="stapel" aria-hidden="true"><i style="width:${(x.modellP * 100).toFixed(1)}%"></i><b style="left:${(x.marknadP * 100).toFixed(1)}%"></b></span><span class="p"><em>${pct(x.modellP)}</em> / ${pct(x.marknadP)}</span></div>`
+  ? `<div class="ruta${x.varde >= 0.05 ? ' varde' : ''}" title="Modellen: ${pct(x.modellP, 1)} chans · Kambi (utan marginal): ${pct(x.marknadP, 1)} · värde ${(x.varde * 100).toFixed(1).replace('.', ',')} %"><span class="lbl">${esc(etikett ?? utfallKort(x, m))}</span><span class="k">${odds(x.odds)}</span><span class="m">${odds(x.modellOdds)}</span><span class="stapel" aria-hidden="true"><i style="width:${(x.modellP * 100).toFixed(1)}%"></i><b style="left:${(x.marknadP * 100).toFixed(1)}%"></b></span><span class="p"><em>Modell ${pct(x.modellP)}</em></span><span class="p">Kambi ${pct(x.marknadP)}</span><span class="vd ${x.varde >= 0 ? 'upp' : 'ner'}">Värde ${x.varde > 0 ? '+' : ''}${(x.varde * 100).toFixed(1).replace('.', ',')} %</span></div>`
   : `<div class="ruta tom"><span class="lbl">${esc(etikett ?? '')}</span><span class="k">–</span></div>`;
 const kommande = m => new Date(m.start) > Date.now() && m.status !== 'pagar';
 
@@ -343,6 +345,7 @@ function statskort(m) {
 // --- Spelarkort: varje andel som [vunna, totalt(, matcher)]; grått när underlaget är under 10 matcher
 const SVAG = 10;
 const PLATS = { grus: 'grus', gras: 'gräs', hard: 'hardcourt', inomhus: 'inomhus' };
+const TYPNAMN = { servespelare: 'Servespelare', returspelare: 'Returspelare', natspelare: 'Nätspelare', grusspecialist: 'Grusspecialist', snabbtUnderlag: 'Snabbt underlag', allround: 'Allround' };
 function kortCell(v, typ) {
   if (typ === 'text') return { html: esc(v ?? '–') };
   if (typ === 'antal') return { html: v ?? '–', tal: v };
@@ -402,7 +405,25 @@ function spelarkort(m) {
       kortRad(`I landet (${esc(c.land ?? '?')})`, A.turnering.land, B.turnering.land), kortRad('Bästa Grand Slam', A.turnering.gs, B.turnering.gs, 'text'),
     ]),
     kortDel(`Facit per underlag, ${c.atpNiva ? 'ATP-nivå' : 'Challenger'}`, m,
-      Object.entries(PLATS).map(([u, namn]) => `<tr><td>${facitCell(A.facit[u])}</td><td>${namn[0].toUpperCase() + namn.slice(1)}</td><td>${facitCell(B.facit[u])}</td></tr>`)),
+      Object.entries(PLATS).map(([u, namn]) => `<tr><td>${facitCell(A.facit[u])}</td><td>${namn[0].toUpperCase() + namn.slice(1)}</td><td>${facitCell(B.facit[u])}</td></tr>`)
+        .concat(A.forsta ? [kortRad('Ut i första matchen', A.forsta.karriar, B.forsta.karriar, 'andel', true), kortRad('… senaste 12 mån, alla nivåer', A.forsta.m12, B.forsta.m12, 'andel', true)] : [])),
+    ...(A.rank ? [
+      kortDel('Motståndarens nivå och ålder', m, [
+        kortRad(`ATP-rank nu${c.atpLista ? ` (${c.atpLista.slice(5).split('-').reverse().map(Number).join('/')})` : ''}`, c.atpA ? String(c.atpA) : '–', c.atpB ? String(c.atpB) : '–', 'text'),
+        kortRad('Elo-rank nu', c.rankA ? String(c.rankA) : '–', c.rankB ? String(c.rankB) : '–', 'text'),
+        ...(A.atp && [5, 20, 50, 100].some(g => A.atp[g][1] || B.atp[g][1]) ? [5, 20, 50, 100].map(g => kortRad(`Mot ATP-topp ${g}`, A.atp[g], B.atp[g])) : []),
+        ...[5, 20, 50, 100].map(g => kortRad(`Mot Elo-topp ${g}`, A.rank[g], B.rank[g])),
+        kortRad('Mot spelare under 23 år', A.alder.u23, B.alder.u23), kortRad('Mot 23–30 år', A.alder.mellan, B.alder.mellan),
+        kortRad('Mot spelare över 30 år', A.alder.o30, B.alder.o30),
+      ]),
+      kortDel('Geografi (turneringens land)', m, [...new Set([...Object.keys(A.region), ...Object.keys(B.region)])]
+        .sort((x, y) => (x === c.region ? -1 : y === c.region ? 1 : ((B.region[y]?.[1] ?? 0) + (A.region[y]?.[1] ?? 0)) - ((B.region[x]?.[1] ?? 0) + (A.region[x]?.[1] ?? 0))))
+        .map(r => kortRad(r === c.region ? `${esc(r)} (här)` : esc(r), A.region[r], B.region[r]))),
+      kortDel('Spelartyp (härledd)', m, [
+        kortRad('Typ', A.typer.map(t => TYPNAMN[t]).join(', ') || 'för lite data', B.typer.map(t => TYPNAMN[t]).join(', ') || 'för lite data', 'text'),
+        ...Object.keys(TYPNAMN).map(t => kortRad(`Mot ${TYPNAMN[t].toLowerCase()}`, A.motTyp[t], B.motTyp[t])),
+      ]),
+    ] : []),
     kortDel('Motståndet', m, [
       kortRad('Inbördes', String(h2h.a), String(h2h.b), 'text'),
       kortRad('Mot motståndarens land', A.motstand.nation, B.motstand.nation).replace('<td>Mot motståndarens land', `<td>Mot ${esc(c.motLandA ?? '?')} / ${esc(c.motLandB ?? '?')}`),
@@ -411,7 +432,8 @@ function spelarkort(m) {
     ] .concat(h2h.moten.length ? [`<tr><td colspan="3"><div class="moten">${h2h.moten.map(x => `<span>${x.ar} ${esc(x.turnering ?? '')} ${esc(x.runda)} · <b>${esc(efternamn(x.vann === 'A' ? m.hemma : m.borta))}</b> ${esc(x.res)}</span>`).join('')}</div></td></tr>`] : [])),
   ];
   return `<div class="spelarkort" id="k${m.id}"><h3>Spelarkort</h3><div class="kortrutor">${delar.join('')}</div>
-    <p class="notis">Alla matcher i datan (ATP, Challenger och kval, utan walkover). Inom parentes: vunna/totalt, eller antal matcher (m). Grått = färre än ${SVAG} matcher bakom siffran. Fet = bättre av de två. Siffrorna är till för att läsa och ändrar inte modellens odds.</p></div>`;
+    <p class="notis">Alla matcher i datan (ATP, Challenger och kval, utan walkover). Inom parentes: vunna/totalt, eller antal matcher (m). Grått = färre än ${SVAG} matcher bakom siffran. Fet = bättre av de två. Siffrorna är till för att läsa och ändrar inte modellens odds.</p>
+    <p class="notis">ATP-rank: ATP:s officiella lista, hämtad varje måndag. "Mot ATP-topp" räknar bara matcher där vi har listan från samma vecka, så den historiken växer vecka för vecka från ${esc(c.atpForsta ?? 'första hämtningen')}. "Mot Elo-topp" täcker hela karriären: motståndarens plats på vår egen Elo-lista vid matchen (bland spelare med match senaste året). Ålder: motståndarens ålder vid matchen. Spelartyperna är våra egna etiketter ur statistiken, inte officiella: servespelare och returspelare = topp 20 % i vunna poäng på serve respektive retur, nätspelare = topp 15 % i andel poäng vid nät (nätdata finns bara från 2025), grusspecialist och snabbt underlag = minst 10 procentenheter bättre vinstandel på grus respektive övriga underlag, allround = ingen av dem. Spelstilar som slugger eller defensivspecialist går inte att läsa ut ur datan.</p></div>`;
 }
 function marknadsblock(m) {
   const ordning = ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
@@ -422,7 +444,7 @@ function marknadsblock(m) {
   return `<div class="marknader">${block.map(([namn, xs]) => {
     xs.sort((a, b) => (a.linje ?? 0) - (b.linje ?? 0) || (a.utfall === m.hemma || a.utfall === 'Over' ? -1 : 1));
     return `<div class="mgrupp"><h4>${esc(marknadsnamn(namn))}</h4><div class="rutor">${xs.map(x => ruta(x, m)).join('')}</div></div>`;
-  }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Stapeln och första procenttalet: modellens chans att utfallet går in. Strecket och andra procenttalet: Kambis chans med marginalen borträknad. Grön ruta: Kambis odds ger minst 5 % förväntad avkastning enligt modellen. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
+  }).join('')}<p class="notis">Stort tal: Kambis odds. Litet tal: modellens rättvisa odds, alltså 1 / modellens sannolikhet, utan marginal. Modell: modellens chans att utfallet går in (stapelns fyllning). Kambi: Kambis chans med marginalen borträknad (strecket). Går fyllningen förbi strecket tror modellen mer på utfallet än Kambi. Värde: förväntad avkastning per spelad krona om modellen har rätt (modellens chans × Kambis odds − 1). Grön ruta: minst +5 %. Ett grönt utfall med låg chans går oftast förlorat, men betalar tillräckligt när det går in.</p></div>`;
 }
 function ritaMatcher() {
   const urval = D.matcher.filter(m => stat.niva === 'Alla' || m.niva === stat.niva);

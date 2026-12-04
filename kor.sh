@@ -19,6 +19,7 @@ trap 'rmdir data/.las' EXIT
     nice node backtest.mjs > data/backtest-logg.txt 2>&1 && echo "$IDAG" > data/.backtest && echo "modellen omtrimmad: $(cat data/parametrar.json | tr -d '\n ')"
   fi
   node hamta-resultat.mjs
+  node hamta-ranking.mjs
   node kambi.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
   echo "$IDAG" > data/.korning
   # Publicera till GitHub Pages om koppla-github.sh har körts (en enda commit som skrivs över)
