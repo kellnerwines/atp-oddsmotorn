@@ -55,6 +55,9 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
   underlag och motstånd för båda spelarna. Varje andel sparas som [vunna, totalt] och visas som t.ex. 62 % (31/50);
   under 10 matcher gråas. Bara läsning – påverkar inte modellen.
+  Dessutom: motståndarens Elo-rank vid matchen (topp 5/20/50/100, egen Elo eftersom datan saknar ATP-ranking),
+  motståndarens ålder, region för turneringens land, ut i första matchen och härledda spelartyper (servespelare,
+  returspelare, nätspelare, grusspecialist, snabbt underlag, allround – egna etiketter ur statistiken).
 - Sidan döljer matcher som har startat eller försvunnit hos Kambi (kollar varje minut) och hämtar odds igen när
   fliken visas efter mer än 15 minuter.
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
