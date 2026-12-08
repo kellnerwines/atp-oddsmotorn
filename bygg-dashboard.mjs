@@ -25,7 +25,7 @@ const matcher = pred.matcher
   .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag) }));
 
 const data = {
-  byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param,
+  byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param, kalibrering: pred.kalibrering ?? null,
   matcher,
   spel: Object.values(bok.spel).sort((a, b) => (a.start < b.start ? 1 : -1)),
   backtest: backtest && { test: backtest.test, marknader: { ...backtest.marknader }, korning: backtest.korning, kalibMatch: backtest.kalibMatch, perioder: backtest.perioder, paramLive: backtest.paramLive },

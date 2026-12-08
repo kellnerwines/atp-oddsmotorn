@@ -32,7 +32,8 @@ for (const m of pred.matcher) {
       matchId: m.id, start: m.start, niva: m.niva, turnering: m.turnering, underlag: m.underlag,
       hemma: m.hemma, borta: m.borta, idA: m.idA, idB: m.idB,
       marknad: x.marknad, utfall: x.utfall, linje: x.linje,
-      odds: x.odds, modellP: x.modellP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade, favorit: favorit(m, x),
+      odds: x.odds, modellP: x.modellP, radP: x.radP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade, favorit: favorit(m, x),
+      tunt: (m.osakert?.length ?? 0) > 0,
       senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null,
     };
     nya++;
