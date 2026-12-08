@@ -10,10 +10,18 @@ const Q = 'lang=sv_SE&market=SE';
 const NIVAER = ['Grand Slam', 'ATP', 'Challenger'];
 const paus = ms => new Promise(r => setTimeout(r, ms));
 
+// Tre försök vid nätverksfel eller serverfel (5xx), med 10 och 20 sekunders paus. 4xx (t.ex. 429) försöks inte om.
 async function hamta(url) {
-  const svar = await fetch(url, { headers: { 'User-Agent': UA } });
-  if (!svar.ok) throw new Error(`${svar.status} ${url}`);
-  return svar.json();
+  for (let forsok = 1; ; forsok++) {
+    try {
+      const svar = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+      if (svar.ok) return svar.json();
+      if (svar.status < 500 || forsok === 3) throw Object.assign(new Error(`${svar.status} ${url}`), { slutgiltigt: true });
+    } catch (e) {
+      if (e.slutgiltigt || forsok === 3) throw e;
+    }
+    await paus(forsok * 10000);
+  }
 }
 
 const lista = await hamta(`${BAS}/listView/tennis.json?${Q}&useCombined=true`);
@@ -22,7 +30,9 @@ const matcher = lista.events.filter(({ event: e }) =>
 
 const ut = [];
 for (const { event: e } of matcher) {
-  const d = await hamta(`${BAS}/betoffer/event/${e.id}.json?${Q}&includeParticipants=true`);
+  // En match som inte går att hämta hoppas över i stället för att stoppa hela körningen
+  const d = await hamta(`${BAS}/betoffer/event/${e.id}.json?${Q}&includeParticipants=true`).catch(err => (console.error(`hoppar över ${e.name}: ${err.message}`), null));
+  if (!d) continue;
   ut.push({
     id: e.id, start: e.start, niva: e.path[1].englishName, turnering: e.path[2]?.englishName,
     hemma: e.homeName, borta: e.awayName,
