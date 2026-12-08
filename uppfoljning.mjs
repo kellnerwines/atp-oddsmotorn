@@ -1,7 +1,7 @@
 // Bokför flaggade spel (modellen ser ≥ 5 % värde, inga varningar) i data/spel.json, följer oddsen fram till
 // matchstart (senast sedda odds, dvs. dagens körning) och avgör spelen när resultatet finns i ManTennisData (uppdateras veckovis).
 // Pappersspel: 1 enhet per spel.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { lasAllaMatcher } from './lib/data.mjs';
 import { avgor } from './lib/avgor.mjs';
 
@@ -11,6 +11,14 @@ const bok = existsSync(fil('./data/spel.json')) ? JSON.parse(readFileSync(fil('.
 const pred = JSON.parse(readFileSync(fil('./data/prediktioner/latest.json')));
 const nu = new Date();
 const nyckel = (m, x) => `${m.id}|${x.marknad}|${x.utfall}|${x.linje ?? ''}`;
+// Favorit = utfallet med lägst odds i sin marknad (samma linje; handikapp −1,5 hör ihop med motståndarens +1,5). Lika odds → null.
+const favorit = (m, x) => {
+  const motLinje = /Handicap/.test(x.marknad) ? -(x.linje ?? 0) : (x.linje ?? 0);
+  const andra = m.marknader.filter(y => y.marknad === x.marknad && (y.linje ?? 0) === motLinje && !(y.utfall === x.utfall && y.linje === x.linje));
+  if (!andra.length) return null;
+  const minst = Math.min(...andra.map(y => y.odds));
+  return x.odds < minst ? true : x.odds > minst ? false : null;
+};
 
 // 1. Nya flaggor och uppdaterade odds
 let nya = 0;
@@ -24,10 +32,23 @@ for (const m of pred.matcher) {
       matchId: m.id, start: m.start, niva: m.niva, turnering: m.turnering, underlag: m.underlag,
       hemma: m.hemma, borta: m.borta, idA: m.idA, idB: m.idB,
       marknad: x.marknad, utfall: x.utfall, linje: x.linje,
-      odds: x.odds, modellP: x.modellP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade,
+      odds: x.odds, modellP: x.modellP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade, favorit: favorit(m, x),
       senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null,
     };
     nya++;
+  }
+}
+
+// Spel bokförda innan favorit sparades: hämta marknaden ur sparade prediktioner
+const saknarFav = Object.values(bok.spel).filter(s => !('favorit' in s));
+if (saknarFav.length) {
+  const mapp = fil('./data/prediktioner/');
+  const perMatch = new Map();
+  for (const f of readdirSync(mapp).filter(f => /^\d{4}-.*\.json$/.test(f)).sort())
+    for (const m of JSON.parse(readFileSync(new URL(f, mapp))).matcher) perMatch.set(m.id, m);
+  for (const s of saknarFav) {
+    const m = perMatch.get(s.matchId), x = m?.marknader.find(y => nyckel(m, y) === nyckel({ id: s.matchId }, s));
+    if (x) s.favorit = favorit(m, { ...x, odds: s.odds });
   }
 }
 
