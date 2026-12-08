@@ -6,6 +6,7 @@
 # Färska odds hämtas i övrigt bara i webbläsaren, när någon öppnar sidan eller trycker på knappen.
 # På måndagar trimmas modellen också om (ca 5 min). TVINGA=1 kör oavsett tid och om dagens körning redan är gjord.
 cd "$(dirname "$0")" || exit 1
+export PATH="$HOME/.local/node/bin:$PATH" # så att skriptet även går att köra från en vanlig terminal
 LOGG=data/logg.txt
 TIMME=$(date +%H)
 IDAG=$(date +%F)
