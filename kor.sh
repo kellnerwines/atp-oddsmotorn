@@ -21,7 +21,7 @@ trap 'rmdir data/.las' EXIT
 {
   echo "== $(date '+%F %T')$([ $KVALL = 1 ] && echo ' (kväll)')"
   if [ $KVALL = 1 ]; then
-    node kambi.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
+    node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
   else
   if [ "$(cat data/.historik 2>/dev/null)" != "$IDAG" ]; then
     node hamta-historik.mjs >/dev/null && node profiler.mjs && echo "$IDAG" > data/.historik
@@ -31,7 +31,7 @@ trap 'rmdir data/.las' EXIT
   fi
   node hamta-resultat.mjs
   node hamta-ranking.mjs
-  node kambi.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
+  node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
   echo "$IDAG" > data/.korning
   fi
   [ "$TIMME" -ge 19 ] && echo "$IDAG" > data/.kvall

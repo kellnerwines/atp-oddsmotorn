@@ -49,6 +49,10 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   Kör om install.sh efter kodändringar här; data i ~/atp-odds behålls.
 - `kor.sh`: odds → prediktioner → uppföljning → dashboard. Första körningen per dag hämtar ny matchhistorik
   och bygger om profilerna; måndagar trimmas modellen om (backtest). Logg: `~/atp-odds/data/logg.txt`.
+- `kalibrera.mjs` (före prediktera) jämför alla sparade prediktioner med resultat mot Kambi och skattar hur mycket
+  modellen ska vägas mot Kambis chans (`vag` i `lib/marknad.mjs`, logit-skala) → `data/kalibrering.json`. Fast vikt
+  0,5 tills 150 matcher har resultat (de första 49: Kambi logloss 0,626 mot modellens 0,650). Värdet räknas på den
+  vägda chansen; `radP` är modellens egen. Spelare med 10–19 matcher med statistik flaggas som "tunt underlag".
 - `uppfoljning.mjs` bokför flaggade spel (≥ 5 % värde, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
   Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,

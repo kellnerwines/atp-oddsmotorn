@@ -1,6 +1,6 @@
 // Räknar modellens sannolikheter för alla marknader i senaste Kambi-hämtningen och jämför med marknaden.
 // → data/prediktioner/ÅÅÅÅ-MM-DDTHH-MM.json och data/prediktioner/latest.json
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { lasAllaMatcher, lasTurneringar, underlag } from './lib/data.mjs';
 import { Rating } from './lib/rating.mjs';
 import { marknaderForm, justera } from './lib/modell.mjs';
@@ -12,6 +12,10 @@ const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('./data/parametrar.json')));
 const VARDE = 0.05; // flagga spel där modellen ger minst 5 % förväntad avkastning
 const MIN_HISTORIK = 10;
+const TUNT_UNDERLAG = 20; // under detta flaggas matchen som osäker men räknas ändå
+// Modellens vikt mot Kambi (kalibrera.mjs); 1 om kalibreringen inte körts
+const kalib = existsSync(fil('./data/kalibrering.json')) ? JSON.parse(readFileSync(fil('./data/kalibrering.json'))) : null;
+const VIKT = kalib?.vikt ?? 1;
 
 // Ratings fram till senaste spelade match
 const matcher = lasAllaMatcher();
@@ -48,12 +52,13 @@ const ut = [];
 for (const km of kambi) {
   const A = hitta(km.hemma), B = hitta(km.borta);
   const t = turnering(km.turnering ?? '');
-  const varningar = [];
+  const varningar = [], osakert = [];
   if (!t.hittad) varningar.push(`okänt underlag för "${km.turnering}", räknar som hard`);
   if (!A || !B) { ut.push({ ...km, varningar: [...varningar, `saknar historik: ${!A ? km.hemma : km.borta}`], marknader: [] }); continue; }
   for (const [id, namn] of [[A.id, km.hemma], [B.id, km.borta]]) {
     const s = r.spelare.get(id);
     if ((s?.statMatcher ?? 0) < MIN_HISTORIK) varningar.push(`${namn}: bara ${s?.statMatcher ?? 0} matcher med statistik`);
+    else if (s.statMatcher < TUNT_UNDERLAG) osakert.push(`${namn}: ${s.statMatcher} matcher med statistik`);
     if (s?.senast && idag - Date.UTC(+s.senast.slice(0, 4), +s.senast.slice(4, 6) - 1, +s.senast.slice(6, 8)) / 864e5 > 120) varningar.push(`${namn}: inte spelat sedan ${s.senast}`);
   }
   const f = r.forutsag(A.id, B.id, t.u, idag, t.bo5);
@@ -68,17 +73,17 @@ for (const km of kambi) {
     setResultat: avr(mk.setResultat), setDiff: avr(setDiff), antalSet: avr(mk.antalSet), totalGames: avr(mk.totalGames),
     gameDiff: avr(mk.gameDiff), gamesA: avr(mk.gamesA), gamesB: avr(mk.gamesB), set1Games: avr(mk.set1.games),
   };
-  const marknader = jamfor(fordelning, km.hemma, km.borta, km.marknader);
+  const marknader = jamfor(fordelning, km.hemma, km.borta, km.marknader, VIKT);
   ut.push({
     id: km.id, start: km.start, niva: km.niva, turnering: km.turnering, underlag: t.u, bo5: t.bo5,
     hemma: km.hemma, borta: km.borta, idA: A.id, idB: B.id,
     modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4) },
-    varningar, marknader, fordelning,
+    varningar, osakert, underlagMatcher: [r.spelare.get(A.id)?.statMatcher ?? 0, r.spelare.get(B.id)?.statMatcher ?? 0], marknader, fordelning,
     kort: kort({ idA: A.id, idB: B.id, tid: t.tid, u: t.u, atpNiva: km.niva !== 'Challenger' }),
   });
 }
 
-const resultat = { byggd: new Date().toISOString(), oddsHamtade: hamtad, param, matcher: ut };
+const resultat = { byggd: new Date().toISOString(), oddsHamtade: hamtad, param: { ...param, marknadsvikt: VIKT }, kalibrering: kalib && { ...kalib, kurva: undefined }, matcher: ut };
 mkdirSync(fil('./data/prediktioner/'), { recursive: true });
 writeFileSync(fil(`./data/prediktioner/${oddsfil}`), JSON.stringify(resultat, null, 1));
 writeFileSync(fil('./data/prediktioner/latest.json'), JSON.stringify(resultat, null, 1));
