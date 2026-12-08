@@ -159,6 +159,7 @@ table.lista th { text-align: left; font-weight: 600; font-size: .7rem; text-tran
 table.lista td { padding: 7px 10px; border-bottom: 1px solid var(--linje); vertical-align: top; }
 table.lista tr:last-child td { border-bottom: 0; }
 table.lista .h { text-align: right; }
+table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--svag); padding-top: 14px; background: var(--panel2); }
 .prosa { display: grid; gap: 10px; max-width: 70ch; }
 .prosa p { margin: 0; }
 .prosa b { color: var(--text); }
@@ -194,7 +195,10 @@ table.lista .h { text-align: right; }
     </div>
     <p class="intro">Utfall där Kambis odds är minst 5 % bättre än modellens rättvisa odds. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
     <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> Modell: modellens chans att utfallet går in</span><span><b></b> Kambi: Kambis chans (marginalen borträknad)</span><span>Fyllning förbi strecket = modellen tror mer på utfallet</span><span>Värde: förväntad avkastning mot Kambis odds enligt modellen</span></div>
-    <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
+    <div class="verktyg">
+      <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
+      <div class="filter"><button type="button" id="minst50" aria-pressed="false">Bara ≥ 50 % chans</button></div>
+    </div>
     <div id="fel" hidden class="fel"></div>
     <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
   </section>
@@ -213,11 +217,9 @@ table.lista .h { text-align: right; }
     <h2>Uppföljning av flaggade spel</h2>
     <p class="intro">Varje flaggat utfall bokförs som ett pappersspel på 1 enhet till det odds som gällde när det flaggades.</p>
     <div class="siffror" id="uppfSiffror"></div>
-    <div class="tva">
-      <div class="tabellram" id="uppfMarknad"></div>
-      <div class="tabellram" id="uppfSenaste"></div>
-    </div>
-    <p class="notis">Flaggorna sätts vid dagens körning på morgonen. Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
+    <div class="tabellram" id="uppfDelar"></div>
+    <div class="tabellram" id="uppfSenaste"></div>
+    <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera flaggade utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Flaggorna sätts vid morgon- och kvällskörningen. Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
   </section>
 
   <section>
@@ -306,7 +308,7 @@ $('hamta').onclick = hamtaOdds;
 const NIVAER = ['Alla', 'Grand Slam', 'ATP', 'Challenger'];
 const NIVAORDNING = { 'Grand Slam': 0, ATP: 1, Challenger: 2 };
 const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
-const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '' };
+const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '', minst50: false };
 try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}'), { sok: '' }); } catch {}
 // lista: värden eller [värde, antal]; antal 0 → knappen går inte att välja
 function knappar(el, lista, nyckel) {
@@ -319,7 +321,7 @@ function knappar(el, lista, nyckel) {
     // Vald turnering avväljs med ett klick till
     stat[nyckel] = nyckel === 'turn' && stat.turn === b.dataset.v ? 'Alla' : b.dataset.v;
     if (nyckel === 'niva') stat.turn = 'Alla';
-    try { localStorage.setItem('filter', JSON.stringify({ ...stat, sok: undefined })); } catch {}
+    sparaFilter();
     rita();
   };
 }
@@ -327,15 +329,18 @@ const normal = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const traffar = m => !stat.sok || normal(`${m.hemma} ${m.borta} ${m.turnering}`).includes(normal(stat.sok));
 const iUrval = m => (stat.niva === 'Alla' || m.niva === stat.niva) && (stat.turn === 'Alla' || m.turnering === stat.turn) && traffar(m);
 const turnOrdning = (a, b) => (NIVAORDNING[a.niva] ?? 9) - (NIVAORDNING[b.niva] ?? 9) || (a.turnering < b.turnering ? -1 : a.turnering > b.turnering ? 1 : 0);
+const sparaFilter = () => { try { localStorage.setItem('filter', JSON.stringify({ ...stat, sok: undefined })); } catch {} };
+$('minst50').onclick = () => { stat.minst50 = !stat.minst50; sparaFilter(); visaAlla = false; ritaVarde(); };
 $('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMatcher(); };
 
 // --- Spelvärde
 let visaAlla = false;
 function ritaVarde() {
   const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && iUrval(m))
-    .flatMap(m => m.marknader.filter(x => x.varde >= 0.05 && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp)).map(x => ({ m, x })))
+    .flatMap(m => m.marknader.filter(x => x.varde >= 0.05 && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp) && (!stat.minst50 || x.modellP >= 0.5)).map(x => ({ m, x })))
     .sort((a, b) => b.x.varde - a.x.varde);
-  if (!rader.length) { $('varde').innerHTML = '<div class="tomt">Inga utfall med minst 5 % värde i det här urvalet just nu.</div>'; return; }
+  $('minst50').setAttribute('aria-pressed', stat.minst50);
+  if (!rader.length) { $('varde').innerHTML = `<div class="tomt">Inga utfall med minst 5 % värde${stat.minst50 ? ' och minst 50 % chans' : ''} i det här urvalet just nu.</div>`; return; }
   const visas = visaAlla ? rader : rader.slice(0, 12);
   $('varde').innerHTML = `<div class="kupong">${visas.map(({ m, x }) => `<div class="rad">
       <span class="tidcell tal">${tid(m.start)}</span>
@@ -548,6 +553,44 @@ function matchRad(m, oppna) {
 }
 
 // --- Uppföljning
+// Rad i uppdelningen: träff mot vad modellen och Kambi väntade sig för just de avgjorda spelen
+function uppfRad(etikett, spel) {
+  const avg = spel.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
+  const v = avg.filter(s => s.resultat === 'vinst');
+  const medel = f => avg.length ? avg.reduce((t, s) => t + f(s), 0) / avg.length : null;
+  const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
+  const p = x => x == null ? '–' : pct(x);
+  const litet = avg.length < 10 ? ' class="h tal dov"' : ' class="h tal"';
+  return `<tr><td>${etikett}</td><td class="h tal">${spel.length}</td><td class="h tal">${avg.length}</td><td${litet}><b>${avg.length ? pct(v.length / avg.length) : '–'}</b></td>
+    <td${litet}>${p(medel(s => s.modellP))}</td><td${litet}>${p(medel(s => s.marknadP))}</td><td${litet}>${avg.length ? pct(netto / avg.length, 1) : '–'}</td></tr>`;
+}
+const RAKA = /^(\d)-0$|^0-(\d)$/;
+function uppdelning(S) {
+  const komma = x => String(x).replace('.', ',');
+  const tg = S.filter(s => s.marknad === 'Total Games');
+  const snittLinje = ut => { const l = tg.filter(s => s.utfall === ut).map(s => s.linje); return l.length ? ` (snittlinje ${komma((l.reduce((a, b) => a + b, 0) / l.length).toFixed(1))})` : ''; };
+  const ovrigaGames = S.filter(s => s.marknad === 'Total Games - Set 1' || s.marknad.startsWith('Total games won by'));
+  const raka = s => (s.marknad === 'Set Betting' && RAKA.test(s.utfall)) || (s.marknad === 'Total Sets' && s.utfall === 'Under');
+  const flerSet = s => (s.marknad === 'Set Betting' && !RAKA.test(s.utfall)) || (s.marknad === 'Total Sets' && s.utfall === 'Over');
+  const ODDS = [['under 1,60', 0, 1.6], ['1,60–2,19', 1.6, 2.2], ['2,20–3,49', 2.2, 3.5], ['3,50 och över', 3.5, 1e9]];
+  const delar = [
+    ['Tour', [...new Set(S.map(s => s.niva))].sort((a, b) => (NIVAORDNING[a] ?? 9) - (NIVAORDNING[b] ?? 9)).map(n => [esc(n), S.filter(s => s.niva === n)])],
+    ['Favorit eller underdog (lägst odds i marknaden)', [['Favorit', S.filter(s => s.favorit === true)], ['Underdog', S.filter(s => s.favorit === false)]]],
+    ['Matchvinnare', [['Favorit', S.filter(s => s.marknad === 'Match Odds' && s.favorit === true)], ['Underdog', S.filter(s => s.marknad === 'Match Odds' && s.favorit === false)]]],
+    ['Totalt antal games i matchen', [['Över' + snittLinje('Over'), tg.filter(s => s.utfall === 'Over')], ['Under' + snittLinje('Under'), tg.filter(s => s.utfall === 'Under')]]],
+    ['Övriga games-linjer (set 1, en spelares games)', [['Över', ovrigaGames.filter(s => s.utfall === 'Over')], ['Under', ovrigaGames.filter(s => s.utfall === 'Under')]]],
+    ['Antal set', [['Raka set (2-0, 3-0, under 2,5 set)', S.filter(raka)], ['Avgörande set (2-1, 3-1, 3-2, över 2,5 set)', S.filter(flerSet)]]],
+    ['Marknadstyp', ['Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'].map(g => [g, S.filter(s => grupp(s.marknad) === g)])],
+    ['Modellens chans', [['50 % eller mer', S.filter(s => s.modellP >= 0.5)], ['Under 50 %', S.filter(s => s.modellP < 0.5)]]],
+    ['Odds', ODDS.map(([e, a, b]) => [e, S.filter(s => s.odds >= a && s.odds < b)])],
+  ];
+  return `<table class="lista"><thead><tr><th>Uppdelning</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Modellen väntade</th><th class="h">Kambi väntade</th><th class="h">Avkastning</th></tr></thead><tbody>${
+    delar.map(([rubrik, rader]) => {
+      const med = rader.filter(([, sp]) => sp.length);
+      return med.length ? `<tr class="delrubrik"><td colspan="7">${rubrik}</td></tr>` + med.map(([e, sp]) => uppfRad(e, sp)).join('') : '';
+    }).join('') || '<tr><td colspan="7" class="dov">Inga spel ännu.</td></tr>'
+  }</tbody></table>`;
+}
 function ritaUppfoljning() {
   const S = D.spel;
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
@@ -559,15 +602,7 @@ function ritaUppfoljning() {
     ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
     ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
-  const perGrupp = {};
-  for (const s of S) {
-    const g = (perGrupp[grupp(s.marknad)] ??= { n: 0, avg: 0, vinst: 0, netto: 0 });
-    g.n++;
-    if (s.resultat === 'vinst' || s.resultat === 'forlust') { g.avg++; if (s.resultat === 'vinst') { g.vinst++; g.netto += s.odds - 1; } else g.netto -= 1; }
-  }
-  $('uppfMarknad').innerHTML = `<table class="lista"><thead><tr><th>Marknadstyp</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Avkastning</th></tr></thead><tbody>${
-    Object.entries(perGrupp).map(([k, g]) => `<tr><td>${k}</td><td class="h tal">${g.n}</td><td class="h tal">${g.avg}</td><td class="h tal">${g.avg ? pct(g.vinst / g.avg) : '–'}</td><td class="h tal">${g.avg ? pct(g.netto / g.avg, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="5" class="dov">Inga spel ännu.</td></tr>'
-  }</tbody></table>`;
+  $('uppfDelar').innerHTML = uppdelning(S);
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
   $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${

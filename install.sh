@@ -33,4 +33,4 @@ cat > "$PLIST" <<PL
 PL
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Installerat i $DEST. Körs en gång per dygn (07.30, eller vid inloggning/uppvaknande efter det). Dashboard: $DEST/dashboard/index.html"
+echo "Installerat i $DEST. Körs 07.30 (eller vid inloggning/uppvaknande efter det) och 19.30. Dashboard: $DEST/dashboard/index.html"

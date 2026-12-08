@@ -51,6 +51,9 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   och bygger om profilerna; måndagar trimmas modellen om (backtest). Logg: `~/atp-odds/data/logg.txt`.
 - `uppfoljning.mjs` bokför flaggade spel (≥ 5 % värde, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
+  Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,
+  över/under games, raka set mot avgörande set, marknadstyp, modellens chans och odds – med modellens och Kambis
+  väntade träff bredvid.
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
 - Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
