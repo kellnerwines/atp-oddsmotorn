@@ -215,12 +215,12 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   </section>
 
   <section>
-    <h2>Uppföljning av flaggade spel</h2>
-    <p class="intro">Varje flaggat utfall bokförs som ett pappersspel på 1 enhet till det odds som gällde när det flaggades.</p>
+    <h2>Uppföljning av gröna spel</h2>
+    <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller.</p>
     <div class="siffror" id="uppfSiffror"></div>
     <div class="tabellram" id="uppfDelar"></div>
     <div class="tabellram" id="uppfSenaste"></div>
-    <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera flaggade utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Flaggorna sätts vid morgon- och kvällskörningen. Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
+    <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera gröna utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Spel bokförda före 8 december kl 17.30 räknades på modellens egen chans, senare på den vägda chansen (se Så fungerar modellen). Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
   </section>
 
   <section>
@@ -602,7 +602,7 @@ function ritaUppfoljning() {
   const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
   const vantat = S.length ? S.reduce((t, s) => t + s.varde, 0) / S.length : null;
   $('uppfSiffror').innerHTML = [
-    ['Flaggade spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
+    ['Gröna spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
     ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
     ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
@@ -610,7 +610,7 @@ function ritaUppfoljning() {
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
   $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${
-    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar på resultat']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfallKort(s, s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="3" class="dov">Inga startade matcher med flaggade spel ännu.</td></tr>'
+    senaste.map(s => { const r = RES[s.resultat] ?? ['noll', 'Väntar på resultat']; return `<tr><td>${esc(s.hemma)} – ${esc(s.borta)}<br><span class="dov">${esc(marknadsnamn(s.marknad))}: ${esc(utfallKort(s, s))}${s.matchResultat ? ' · ' + esc(s.matchResultat) : ''}</span></td><td class="h tal">${odds(s.odds)}</td><td><span class="chip ${r[0]}">${r[1]}</span></td></tr>`; }).join('') || '<tr><td colspan="3" class="dov">Inga startade matcher med gröna spel ännu.</td></tr>'
   }</tbody></table>`;
 }
 
@@ -619,7 +619,7 @@ function kalibText() {
   const K = D.kalibrering, v = D.param.marknadsvikt;
   if (v == null || v >= 1) return '';
   const k = x => String(x).replace('.', ',');
-  return `<p><b>Vägd mot Kambi.</b> Modellens chans blandas med Kambis (i logit-skala): just nu ${Math.round(v * 100)} % modell och ${Math.round((1 - v) * 100)} % Kambi. Bakgrund: på de första ${K?.matcher ?? '?'} matcherna med resultat träffade Kambi bättre än modellen (logloss ${k(K?.loglossKambi ?? '–')} mot ${k(K?.loglossModell ?? '–')}), och modellen var för säker på stora favoriter. Vikten ${K?.skattad ? 'skattas om varje dag ur alla matcher med resultat' : `är fast tills det finns ${K?.minMatcher ?? 150} matcher med resultat och skattas sedan om varje dag`}. Ett utfall flaggas när den vägda chansen ger minst 5 % värde, så modellen måste vara tydligt säkrare än Kambi.</p>`;
+  return `<p><b>Vägd mot Kambi.</b> Modellens chans blandas med Kambis (i logit-skala): just nu ${Math.round(v * 100)} % modell och ${Math.round((1 - v) * 100)} % Kambi. Bakgrund: på de första ${K?.matcher ?? '?'} matcherna med resultat träffade Kambi bättre än modellen (logloss ${k(K?.loglossKambi ?? '–')} mot ${k(K?.loglossModell ?? '–')}), och modellen var för säker på stora favoriter. Vikten ${K?.skattad ? 'skattas om varje dag ur alla matcher med resultat' : `är fast tills det finns ${K?.minMatcher ?? 150} matcher med resultat och skattas sedan om varje dag`}. Ett utfall blir grönt när den vägda chansen ger minst 5 % värde, så modellen måste vara tydligt säkrare än Kambi.</p>`;
 }
 function ritaModell() {
   const B = D.backtest;
@@ -633,7 +633,7 @@ function ritaModell() {
     <p><b>Från poäng till odds.</b> Ur de två spelarnas chans att vinna en poäng på egen serve räknas exakta sannolikheter för game, tiebreak, set och match. Därför hänger alla marknader ihop, från matchvinnare till games i set 1. Matchvinnaren blandas med en Elo-rating, och dagsformen läggs på som en spridning.</p>
     <p><b>Lärande.</b> Varje match flyttar spelarnas styrka: resultaten kommer dagen efter från ATP:s lottningar, och serve- och returstatistiken kommer på söndagar. Varje måndag trimmas modellens vikter om på de senaste åtta åren (nu ${per(P.live)}), så nya matcher flyttar också vikterna, men långsamt.</p>
     ${kalibText()}
-    <p><b>Modellens odds</b> är rättvisa odds utan marginal. Kambis odds har ungefär 5–8 % marginal inbyggd, så för att ett utfall ska flaggas måste modellen vara tydligt säkrare än marknaden.</p>
+    <p><b>Modellens odds</b> är rättvisa odds utan marginal. Kambis odds har ungefär 5–8 % marginal inbyggd, så för att ett utfall ska bli grönt måste modellen vara tydligt säkrare än marknaden.</p>
     <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher från det senaste året (${per(P.test)}), med vikter trimmade på åren före (${per(P.trim)}). Ännu inte jämförd mot marknadens historiska odds. Det görs i uppföljningen ovan.</p>`;
   const r = (n, v) => `<tr><td>${n}</td><td class="h tal">${v}</td></tr>`;
   $('backtestTabell').innerHTML = `<table class="lista"><thead><tr><th>Backtest, ATP-nivå senaste året</th><th class="h">Värde</th></tr></thead><tbody>
