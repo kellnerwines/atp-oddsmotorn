@@ -31,7 +31,12 @@ const hitta = skapaUppslag(Object.fromEntries(Object.entries(profiler).map(([id,
 // Kambis turneringsnamn → underlag och bäst av 5 (senaste turneringen med samma ort eller namn)
 const turneringsregister = lasTurneringar();
 const turneringar = Object.values(turneringsregister).sort((a, b) => (a.start_dtm < b.start_dtm ? 1 : -1));
+// Turneringar med eget format (Next Gen Finals: korta set till 4 games, bäst av 5). Modellen räknar vanliga set,
+// så där jämförs bara matchvinnare – set- och games-marknaderna blir annars helt fel.
+const KORTA_SET = [{ monster: /next gen/i, u: 'hard' }];
 function turnering(namn) {
+  const kort = KORTA_SET.find(k => k.monster.test(namn));
+  if (kort) return { u: kort.u, bo5: false, namn, hittad: true, kortaSet: true };
   const n = normalisera(namn.replace(/qualification|qualifying|\d+/gi, ''));
   const t = turneringar.find(t => [t.location, t.name, t.slug].some(x => x && normalisera(x).includes(n)));
   return t ? { u: underlag(t), bo5: t.series_id === 'gs' && !/qualif/i.test(namn), namn: t.name, tid: t.id, hittad: true }
@@ -73,12 +78,14 @@ for (const km of kambi) {
     setResultat: avr(mk.setResultat), setDiff: avr(setDiff), antalSet: avr(mk.antalSet), totalGames: avr(mk.totalGames),
     gameDiff: avr(mk.gameDiff), gamesA: avr(mk.gamesA), gamesB: avr(mk.gamesB), set1Games: avr(mk.set1.games),
   };
-  const marknader = jamfor(fordelning, km.hemma, km.borta, km.marknader, VIKT);
+  const marknader = jamfor(fordelning, km.hemma, km.borta, km.marknader, VIKT).filter(x => !t.kortaSet || x.marknad === 'Match Odds');
+  // Varning (inga gröna spel bokförs): även matchvinnaren blir osäkrare med korta set
+  if (t.kortaSet) varningar.push('korta set till 4 games: bara matchvinnare visas, inga spel bokförs');
   ut.push({
     id: km.id, start: km.start, niva: km.niva, turnering: km.turnering, underlag: t.u, bo5: t.bo5,
     hemma: km.hemma, borta: km.borta, idA: A.id, idB: B.id,
     modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4) },
-    varningar, osakert, underlagMatcher: [r.spelare.get(A.id)?.statMatcher ?? 0, r.spelare.get(B.id)?.statMatcher ?? 0], marknader, fordelning,
+    baraMatchvinnare: t.kortaSet || undefined, varningar, osakert, underlagMatcher: [r.spelare.get(A.id)?.statMatcher ?? 0, r.spelare.get(B.id)?.statMatcher ?? 0], marknader, fordelning,
     kort: kort({ idA: A.id, idB: B.id, tid: t.tid, u: t.u, atpNiva: km.niva !== 'Challenger' }),
   });
 }
