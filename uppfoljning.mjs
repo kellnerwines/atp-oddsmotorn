@@ -1,11 +1,11 @@
-// Bokför flaggade spel (modellen ser ≥ 5 % värde, inga varningar) i data/spel.json, följer oddsen fram till
+// Bokför gröna spel (lib/marknad.mjs: gront – från 2026-12-09 ett per match, odds ≤ 3,5; inga varningar) i data/spel.json, följer oddsen fram till
 // matchstart (senast sedda odds, dvs. dagens körning) och avgör spelen när resultatet finns i ManTennisData (uppdateras veckovis).
 // Pappersspel: 1 enhet per spel.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { lasAllaMatcher } from './lib/data.mjs';
 import { avgor } from './lib/avgor.mjs';
+import { gront } from './lib/marknad.mjs';
 
-export const VARDE = 0.05;
 const fil = p => new URL(p, import.meta.url);
 const bok = existsSync(fil('./data/spel.json')) ? JSON.parse(readFileSync(fil('./data/spel.json'))) : { spel: {} };
 const pred = JSON.parse(readFileSync(fil('./data/prediktioner/latest.json')));
@@ -24,17 +24,20 @@ const favorit = (m, x) => {
 let nya = 0;
 for (const m of pred.matcher) {
   if (new Date(m.start) <= nu) continue;
+  // Regel 2: matchen har redan ett grönt spel bokfört → inget nytt även om ett annat utfall blivit bäst
+  const harSpel = Object.values(bok.spel).some(s => s.matchId === m.id && s.regel === 2);
+  const bast = gront(m.marknader);
   for (const x of m.marknader) {
     const k = nyckel(m, x), s = bok.spel[k];
     if (s) { s.senasteOdds = x.odds; s.senasteModellP = x.modellP; s.senastSedd = pred.oddsHamtade; continue; }
-    if (x.varde < VARDE || m.varningar.length) continue;
+    if (x !== bast || harSpel || m.varningar.length) continue;
     bok.spel[k] = {
       matchId: m.id, start: m.start, niva: m.niva, turnering: m.turnering, underlag: m.underlag,
       hemma: m.hemma, borta: m.borta, idA: m.idA, idB: m.idB,
       marknad: x.marknad, utfall: x.utfall, linje: x.linje,
       odds: x.odds, modellP: x.modellP, radP: x.radP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade, favorit: favorit(m, x),
       tunt: (m.osakert?.length ?? 0) > 0,
-      senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null,
+      senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null, regel: 2,
     };
     nya++;
   }

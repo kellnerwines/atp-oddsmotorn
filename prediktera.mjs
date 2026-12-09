@@ -4,13 +4,12 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { lasAllaMatcher, lasTurneringar, underlag } from './lib/data.mjs';
 import { Rating } from './lib/rating.mjs';
 import { marknaderForm, justera } from './lib/modell.mjs';
-import { jamfor } from './lib/marknad.mjs';
+import { jamfor, gront, GRON } from './lib/marknad.mjs';
 import { skapaUppslag, normalisera } from './lib/namn.mjs';
 import { skapaKort } from './lib/spelarkort.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('./data/parametrar.json')));
-const VARDE = 0.05; // flagga spel där modellen ger minst 5 % förväntad avkastning
 const MIN_HISTORIK = 10;
 const TUNT_UNDERLAG = 20; // under detta flaggas matchen som osäker men räknas ändå
 // Modellens vikt mot Kambi (kalibrera.mjs); 1 om kalibreringen inte körts
@@ -95,8 +94,8 @@ mkdirSync(fil('./data/prediktioner/'), { recursive: true });
 writeFileSync(fil(`./data/prediktioner/${oddsfil}`), JSON.stringify(resultat, null, 1));
 writeFileSync(fil('./data/prediktioner/latest.json'), JSON.stringify(resultat, null, 1));
 
-const varden = ut.flatMap(m => m.marknader.filter(x => x.varde >= VARDE && !m.varningar.length)
-  .map(x => ({ match: `${m.hemma} – ${m.borta}`, ...x })));
-console.log(`${ut.length} matcher, ${ut.reduce((s, m) => s + m.marknader.length, 0)} utfall jämförda, ${varden.length} med ≥ ${VARDE * 100} % värde (utan varningar)`);
+const varden = ut.filter(m => !m.varningar.length && gront(m.marknader))
+  .map(m => ({ match: `${m.hemma} – ${m.borta}`, ...gront(m.marknader) }));
+console.log(`${ut.length} matcher, ${ut.reduce((s, m) => s + m.marknader.length, 0)} utfall jämförda, ${varden.length} gröna spel (≥ ${GRON.varde * 100} % värde, odds ≤ ${GRON.maxOdds}, ett per match)`);
 for (const v of varden.sort((a, b) => b.varde - a.varde).slice(0, 15))
   console.log(`  ${(v.varde * 100).toFixed(1).padStart(5)} %  ${v.match} | ${v.marknad} ${v.utfall}${v.linje != null ? ' ' + v.linje : ''} @ ${v.odds} (modell ${v.modellOdds})`);
