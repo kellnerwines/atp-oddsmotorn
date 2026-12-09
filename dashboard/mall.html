@@ -218,6 +218,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
     <h2>Uppföljning av gröna spel</h2>
     <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5.</p>
     <div class="siffror" id="uppfSiffror"></div>
+    <p class="intro" id="uppfRorelse"></p>
     <div class="tabellram" id="uppfDelar"></div>
     <div class="tabellram" id="uppfSenaste"></div>
     <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera gröna utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Spel bokförda före 8 december kl 17.30 räknades på modellens egen chans, senare på den vägda chansen (se Så fungerar modellen). Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
@@ -336,6 +337,13 @@ $('minst50').onclick = () => { stat.minst50 = !stat.minst50; sparaFilter(); visa
 $('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMatcher(); };
 
 // --- Spelvärde
+// Har oddset rört sig sedan utfallet bokfördes som grönt? Sjunkande odds = marknaden närmar sig modellen.
+const pil = (m, x) => {
+  const s = D.spel.find(s => s.matchId === m.id && s.marknad === x.marknad && s.utfall === x.utfall && (s.linje ?? null) === (x.linje ?? null));
+  if (!s || Math.abs(x.odds - s.odds) < 0.005) return '';
+  const ner = x.odds < s.odds;
+  return `<br><span class="chip ${ner ? 'plus' : 'minus'}" title="Bokfört som grönt till ${odds(s.odds)}, nu ${odds(x.odds)}">${ner ? '↓' : '↑'} från ${odds(s.odds)}</span>`;
+};
 let visaAlla = false;
 function ritaVarde() {
   const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && iUrval(m))
@@ -349,7 +357,7 @@ function ritaVarde() {
       <span class="match"><a href="#m${m.id}" data-oppna="${m.id}">${esc(m.hemma)} – ${esc(m.borta)}</a><br><span class="dov" style="font-weight:400;font-size:.76rem">${esc(m.turnering)} · ${YTA[m.underlag]}</span>${m.osakert?.length ? ' <span class="osaker" title="Under 20 matcher med statistik för minst en spelare">tunt underlag</span>' : ''}</span>
       <span class="val">${esc(utfallKort(x, m))}<small>${esc(marknadsnamn(x.marknad))}</small></span>
       <span class="h">${ruta(x, m, 'Kambi')}</span>
-      <span class="h">${vchip(x.varde)}</span></div>`).join('')}</div>
+      <span class="h">${vchip(x.varde)}${pil(m, x)}</span></div>`).join('')}</div>
     ${rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : ''}`;
   if (rader.length > 12) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
 }
@@ -596,8 +604,22 @@ function uppdelning(S) {
     }).join('') || '<tr><td colspan="7" class="dov">Inga spel ännu.</td></tr>'
   }</tbody></table>`;
 }
+// Slutodds: oddset när spelet blev grönt jämfört med Kambis sista odds före start (slutodds.mjs).
+// Positivt = oddset sjönk = marknaden rörde sig åt modellens håll.
+function rorelse(S) {
+  const med = S.filter(s => s.slutOdds > 1);
+  const r = med.map(s => s.odds / s.slutOdds - 1);
+  return { n: med.length, snitt: r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0, ner: r.filter(x => x > 0.001).length, upp: r.filter(x => x < -0.001).length };
+}
+function rorelseText(R) {
+  const MIN = 30;
+  if (!R.n) return '<b>Oddsrörelse:</b> slutodds samlas in från 10 december. Varje grönt spel jämförs med Kambis sista odds före matchstart.';
+  const dom = R.n < MIN ? `för få spel för en slutsats än (${R.n} av minst ${MIN})` : R.snitt > 0.01 ? '<span class="chip plus">marknaden rör sig åt modellens håll</span>' : R.snitt < -0.01 ? '<span class="chip minus">marknaden rör sig bort från modellen</span>' : '<span class="chip noll">ingen tydlig rörelse</span>';
+  return `<b>Oddsrörelse:</b> ${R.n} gröna spel har slutodds. Oddset sjönk före start i ${R.ner}, steg i ${R.upp}, i snitt ${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)} (plus betyder att vi fick bättre odds än slutoddset): ${dom}.`;
+}
 function ritaUppfoljning() {
   const S = D.spel;
+  const R = rorelse(S);
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
   const vinst = avg.filter(s => s.resultat === 'vinst');
   const netto = avg.reduce((t, s) => t + (s.resultat === 'vinst' ? s.odds - 1 : -1), 0);
@@ -606,7 +628,9 @@ function ritaUppfoljning() {
     ['Gröna spel', S.length], ['Avgjorda', avg.length], ['Träffprocent', avg.length ? pct(vinst.length / avg.length) : '–'],
     ['Resultat', avg.length ? `${netto >= 0 ? '+' : ''}${netto.toFixed(1).replace('.', ',')} enh.` : '–'],
     ['Avkastning', avg.length ? pct(netto / avg.length, 1) : '–'], ['Modellens förväntan', vantat == null ? '–' : pct(vantat, 1)],
+    ['Oddsrörelse till start', R.n ? `${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)}` : '–'],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
+  $('uppfRorelse').innerHTML = rorelseText(R);
   $('uppfDelar').innerHTML = uppdelning(S);
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);

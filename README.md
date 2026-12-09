@@ -53,11 +53,15 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   modellen ska vägas mot Kambis chans (`vag` i `lib/marknad.mjs`, logit-skala) → `data/kalibrering.json`. Fast vikt
   0,5 tills 150 matcher har resultat (de första 49: Kambi logloss 0,626 mot modellens 0,650). Värdet räknas på den
   vägda chansen; `radP` är modellens egen. Spelare med 10–19 matcher med statistik flaggas som "tunt underlag".
-- `uppfoljning.mjs` bokför flaggade spel (≥ 5 % värde, inga varningar) i `data/spel.json`, följer oddset till
+- `uppfoljning.mjs` bokför gröna spel (`gront` i `lib/marknad.mjs`: ≥ 5 % värde, odds ≤ 3,5, ett per match från
+  2026-12-09, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
   Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,
   över/under games, raka set mot avgörande set, marknadstyp, modellens chans och odds – med modellens och Kambis
   väntade träff bredvid.
+- `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`) hämtar Kambis odds för öppna
+  gröna spel vars match börjar inom 40 minuter → `slutOdds`. Dashboarden visar oddsrörelsen till start (sjunkande odds
+  = marknaden rör sig åt modellens håll) och en pil i värdelistan när oddset ändrats sedan spelet bokfördes.
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
 - Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per

@@ -2,27 +2,10 @@
 // och sparar en ögonblicksbild i data/odds/ÅÅÅÅ-MM-DDTHH-MM.json. En förfrågan i taget, kort paus emellan.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { kambiMarknader } from './lib/marknad.mjs';
+import { BAS, Q, hamta, paus } from './lib/kambi.mjs';
 
-const UA = 'AtpOddsBot/0.1 (privat analys)';
-const BAS = 'https://eu-offering-api.kambicdn.com/offering/v2018/ubse';
-const Q = 'lang=sv_SE&market=SE';
 // Grand slam-turneringarna ligger i en egen grupp hos Kambi (herrarnas utan "Women" i namnet)
 const NIVAER = ['Grand Slam', 'ATP', 'Challenger'];
-const paus = ms => new Promise(r => setTimeout(r, ms));
-
-// Tre försök vid nätverksfel eller serverfel (5xx), med 10 och 20 sekunders paus. 4xx (t.ex. 429) försöks inte om.
-async function hamta(url) {
-  for (let forsok = 1; ; forsok++) {
-    try {
-      const svar = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
-      if (svar.ok) return svar.json();
-      if (svar.status < 500 || forsok === 3) throw Object.assign(new Error(`${svar.status} ${url}`), { slutgiltigt: true });
-    } catch (e) {
-      if (e.slutgiltigt || forsok === 3) throw e;
-    }
-    await paus(forsok * 10000);
-  }
-}
 
 const lista = await hamta(`${BAS}/listView/tennis.json?${Q}&useCombined=true`);
 const matcher = lista.events.filter(({ event: e }) =>

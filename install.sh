@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installerar ATP-oddsmotorn i ~/atp-odds (utanför ~/Documents, som macOS spärrar för bakgrundsjobb)
-# och schemalägger kor.sh kl 07.30 och 19.30 (lätt kvällskörning, bara Kambi) via launchd. Kan köras om efter kodändringar; data behålls.
+# och schemalägger kor.sh kl 07.30 och 19.30 (lätt kvällskörning, bara Kambi) via launchd, plus slutodds.mjs
+# var 30:e minut (hämtar bara när en match med grönt spel börjar inom 40 minuter). Kan köras om efter kodändringar; data behålls.
 set -e
 export PATH="$HOME/.local/node/bin:$PATH"
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -33,4 +34,20 @@ cat > "$PLIST" <<PL
 PL
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Installerat i $DEST. Körs 07.30 (eller vid inloggning/uppvaknande efter det) och 19.30. Dashboard: $DEST/dashboard/index.html"
+PLIST2="$HOME/Library/LaunchAgents/se.kellner.atp-odds-slutodds.plist"
+cat > "$PLIST2" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>se.kellner.atp-odds-slutodds</string>
+  <key>ProgramArguments</key><array><string>$NODE</string><string>$DEST/slutodds.mjs</string></array>
+  <key>WorkingDirectory</key><string>$DEST</string>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>LowPriorityIO</key><true/>
+  <key>StandardOutPath</key><string>$DEST/data/launchd.log</string>
+  <key>StandardErrorPath</key><string>$DEST/data/launchd.log</string>
+</dict></plist>
+PL
+launchctl bootout "gui/$(id -u)" "$PLIST2" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$PLIST2"
+echo "Installerat i $DEST. Körs 07.30 (eller vid inloggning/uppvaknande efter det) och 19.30, slutodds var 30:e minut. Dashboard: $DEST/dashboard/index.html"
