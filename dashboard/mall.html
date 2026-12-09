@@ -289,7 +289,8 @@ async function hamtaOdds() {
       const e = events.get(m.id);
       if (!e || e.state !== 'NOT_STARTED') { m.status = 'pagar'; continue; }
       m.status = null;
-      if (m.fordelning) m.marknader = jamfor(m.fordelning, m.hemma, m.borta, kambiMarknader(offers.get(m.id) ?? []), D.param.marknadsvikt ?? 1);
+      if (m.fordelning) m.marknader = jamfor(m.fordelning, m.hemma, m.borta, kambiMarknader(offers.get(m.id) ?? []), D.param.marknadsvikt ?? 1)
+        .filter(x => !m.baraMatchvinnare || x.marknad === 'Match Odds');
     }
     oddsTid = new Date().toISOString(); oddsLive = true;
     $('fel').hidden = true;
