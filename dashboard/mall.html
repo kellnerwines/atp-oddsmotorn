@@ -100,6 +100,13 @@ section > * { min-width: 0; }
 .kolla .svar { color: var(--dov); }
 .kolla .svar.ok { color: var(--plus); }
 .kolla .svar.varn { color: var(--varn); }
+.analyser { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kupong .analyser { grid-column: 1 / -1; padding-left: 82px; font-size: .78rem; }
+.analyser a { color: var(--text); }
+.analyser a:hover { color: var(--accent); }
+.analyser .dov { font-size: .74rem; }
+.analysblock { grid-column: 1 / -1; }
+.analysblock h4 { margin: 0 0 8px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
 .kupong .match { font-weight: 600; overflow-wrap: anywhere; }
 .kupong .match a { color: var(--text); }
 .kupong .match a:hover { color: var(--accent); }
@@ -177,7 +184,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   .kupong .rad > .tidcell { grid-column: 1 / -1; font-size: .76rem; color: var(--dov); }
   .kupong .rad > .match { grid-column: 1 / -1; }
   .kupong .rad > .vc { grid-column: 2; }
-  .kupong .kolla { padding-left: 0; }
+  .kupong .kolla, .kupong .analyser { padding-left: 0; }
   details.match > summary { grid-template-columns: 1fr; gap: 8px; }
   .tid { display: flex; gap: 10px; align-items: baseline; }
   .fler { text-align: left; }
@@ -350,6 +357,8 @@ $('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMat
 // --- Spelvärde
 // "Kolla match": ett anrop till Kambi per klick (ingen nyckel, inget sparas) – är matchen kvar, är spelet öppet och
 // hur har oddset rört sig sedan det blev grönt? Nyhetslänken söker skador/återbud för båda spelarna senaste veckan.
+// Förhandsanalyser och nyheter (hamta-analyser.mjs, Bing Nyheter): bara rubrik, källa, datum och länk till källan.
+const analysLista = (m, max) => m.analyser?.length ? `<ul class="analyser">${m.analyser.slice(0, max).map(a => `<li><a href="${esc(a.lank)}" target="_blank" rel="noopener">${esc(a.titel)}</a><br><span class="dov">${esc(a.kalla)} · ${klocka(a.datum).replace(/ \d\d:\d\d$/, '')}</span>${a.tips ? ' <span class="chip noll">förhandsanalys</span>' : ''}</li>`).join('')}</ul>` : '';
 const nyhetsLank = m => 'https://news.google.com/search?q=' + encodeURIComponent(`"${m.hemma}" OR "${m.borta}" (injury OR withdraw OR withdrawal OR retired OR illness OR surgery) when:7d`) + '&hl=en-US&gl=US&ceid=US:en';
 async function kollaMatch(id, knapp) {
   const m = D.matcher.find(m => m.id === id), x = m && gront(m.marknader), ut = $('kolla' + id);
@@ -394,7 +403,7 @@ function ritaVarde() {
       <span class="val">${esc(utfallKort(x, m))}<small>${esc(marknadsnamn(x.marknad))}</small></span>
       <span class="h">${ruta(x, m, 'Kambi')}</span>
       <span class="h vc">${vchip(x.varde)}${pil(m, x)}</span>
-      <div class="kolla"><button type="button" data-kolla="${m.id}">Kolla match</button><a href="${nyhetsLank(m)}" target="_blank" rel="noopener">Nyheter (Google News) ↗</a><span class="svar" id="kolla${m.id}"></span></div></div>`).join('')}</div>
+      <div class="kolla"><button type="button" data-kolla="${m.id}">Kolla match</button><a href="${nyhetsLank(m)}" target="_blank" rel="noopener">Nyheter (Google News) ↗</a><span class="svar" id="kolla${m.id}"></span></div>${analysLista(m, 2)}</div>`).join('')}</div>
     ${rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : ''}`;
   if (rader.length > 12) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
 }
@@ -598,7 +607,7 @@ function matchRad(m, oppna) {
       ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
     <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
     <span class="fler">${m.marknader.length} utfall ›</span></summary>
-    <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
+    <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${m.analyser?.length ? `<div class="analysblock"><h4>Förhandsanalyser och nyheter</h4>${analysLista(m, 4)}<p class="notis">Rubriker från Bing Nyheter vid senaste körningen. Länkarna öppnar källan – läs analysen där.</p></div>` : ''}${spelarkort(m)}</div></details>`;
 }
 
 // --- Uppföljning

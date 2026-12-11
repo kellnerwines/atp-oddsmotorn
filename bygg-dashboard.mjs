@@ -7,6 +7,7 @@ const pred = las('./data/prediktioner/latest.json');
 const { spelare } = las('./data/profiler.json');
 const backtest = las('./data/backtest.json');
 const bok = las('./data/spel.json') ?? { spel: {} };
+const analyser = las('./data/analyser.json')?.matcher ?? {};
 
 const NYCKELTAL = ['matcher', 'vinstAndel', 'hall', 'break', 'servepoang', 'returpoang', 'essPerServegame', 'dfPerServegame', 'tiebreakVinst', 'gamesPerMatch'];
 const plocka = (p, u) => {
@@ -22,7 +23,7 @@ const plocka = (p, u) => {
 const nu = Date.now();
 const matcher = pred.matcher
   .filter(m => new Date(m.start).getTime() > nu - 3 * 3600e3)
-  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag) }));
+  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag), analyser: analyser[m.id] ?? [] }));
 
 const data = {
   byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param, kalibrering: pred.kalibrering ?? null,

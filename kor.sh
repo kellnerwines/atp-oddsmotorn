@@ -4,6 +4,7 @@
 # Kambi, nya resultat och matchhistorik, räknar om modellen och publicerar dashboarden.
 # Kl 19.30 en lätt kvällskörning: bara Kambi, prediktioner och dashboard, så att morgondagens matcher (som Kambi
 # lägger ut ungefär ett dygn i förväg) syns redan kvällen innan. Inga anrop till ATP:s sajt då.
+# Varje körning hämtar också rubriker på förhandsanalyser/nyheter per match (hamta-analyser.mjs, Bing Nyheter).
 # Färska odds hämtas i övrigt bara i webbläsaren, när någon öppnar sidan eller trycker på knappen.
 # På måndagar trimmas modellen också om (ca 5 min). TVINGA=1 kör oavsett tid och om dagens körning redan är gjord.
 cd "$(dirname "$0")" || exit 1
@@ -23,7 +24,7 @@ trap 'rmdir data/.las' EXIT
 {
   echo "== $(date '+%F %T')$([ $KVALL = 1 ] && echo ' (kväll)')"
   if [ $KVALL = 1 ]; then
-    node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
+    node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && { node hamta-analyser.mjs || true; } && node bygg-dashboard.mjs || exit 1
   else
   if [ "$(cat data/.historik 2>/dev/null)" != "$IDAG" ]; then
     node hamta-historik.mjs >/dev/null && node profiler.mjs && echo "$IDAG" > data/.historik
@@ -33,7 +34,7 @@ trap 'rmdir data/.las' EXIT
   fi
   node hamta-resultat.mjs
   node hamta-ranking.mjs
-  node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && node bygg-dashboard.mjs || exit 1
+  node kambi.mjs && node kalibrera.mjs && node prediktera.mjs | head -1 && node uppfoljning.mjs && { node hamta-analyser.mjs || true; } && node bygg-dashboard.mjs || exit 1
   echo "$IDAG" > data/.korning
   fi
   [ "$TIMME" -ge 19 ] && echo "$IDAG" > data/.kvall
