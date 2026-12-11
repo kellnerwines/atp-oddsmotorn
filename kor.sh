@@ -1,5 +1,6 @@
 #!/bin/bash
-# Körs av launchd kl 07.30 (eller när datorn vaknar/loggas in efter det). Hämtar dagens matcher och odds från
+# Körs av launchd kl 07.30 (eller när datorn vaknar/loggas in efter det), och varje timme så att en körning som
+# misslyckats (t.ex. Kambi nere) görs om – avbryts direkt om dagens körning redan är gjord. Hämtar dagens matcher och odds från
 # Kambi, nya resultat och matchhistorik, räknar om modellen och publicerar dashboarden.
 # Kl 19.30 en lätt kvällskörning: bara Kambi, prediktioner och dashboard, så att morgondagens matcher (som Kambi
 # lägger ut ungefär ett dygn i förväg) syns redan kvällen innan. Inga anrop till ATP:s sajt då.
