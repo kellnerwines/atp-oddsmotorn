@@ -93,6 +93,13 @@ section > * { min-width: 0; }
 .kupong { background: var(--panel); border: 1px solid var(--linje); border-radius: 6px; overflow: hidden; }
 .kupong .rad { display: grid; grid-template-columns: 70px minmax(0, 1.4fr) minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--linje); }
 .kupong .rad:last-child { border-bottom: 0; }
+.kupong .kolla { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-left: 82px; font-size: .78rem; }
+.kolla button { background: var(--panel2); border: 1px solid var(--linje); border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+.kolla button:hover { border-color: var(--accent); }
+.kolla a { color: var(--accent); }
+.kolla .svar { color: var(--dov); }
+.kolla .svar.ok { color: var(--plus); }
+.kolla .svar.varn { color: var(--varn); }
 .kupong .match { font-weight: 600; overflow-wrap: anywhere; }
 .kupong .match a { color: var(--text); }
 .kupong .match a:hover { color: var(--accent); }
@@ -169,7 +176,8 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   .kupong .rad { grid-template-columns: 1fr auto; gap: 4px 10px; }
   .kupong .rad > .tidcell { grid-column: 1 / -1; font-size: .76rem; color: var(--dov); }
   .kupong .rad > .match { grid-column: 1 / -1; }
-  .kupong .rad > .h:last-child { grid-column: 2; }
+  .kupong .rad > .vc { grid-column: 2; }
+  .kupong .kolla { padding-left: 0; }
   details.match > summary { grid-template-columns: 1fr; gap: 8px; }
   .tid { display: flex; gap: 10px; align-items: baseline; }
   .fler { text-align: left; }
@@ -340,6 +348,31 @@ $('minst50').onclick = () => { stat.minst50 = !stat.minst50; sparaFilter(); visa
 $('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMatcher(); };
 
 // --- Spelvärde
+// "Kolla match": ett anrop till Kambi per klick (ingen nyckel, inget sparas) – är matchen kvar, är spelet öppet och
+// hur har oddset rört sig sedan det blev grönt? Nyhetslänken söker skador/återbud för båda spelarna senaste veckan.
+const nyhetsLank = m => 'https://news.google.com/search?q=' + encodeURIComponent(`"${m.hemma}" OR "${m.borta}" (injury OR withdraw OR withdrawal OR retired OR illness OR surgery) when:7d`) + '&hl=en-US&gl=US&ceid=US:en';
+async function kollaMatch(id, knapp) {
+  const m = D.matcher.find(m => m.id === id), x = m && gront(m.marknader), ut = $('kolla' + id);
+  if (!x || !ut) return;
+  knapp.disabled = true; ut.className = 'svar'; ut.textContent = 'Kollar…';
+  try {
+    const svar = await fetch(`${KAMBI}${id}.json?lang=sv_SE&market=SE`);
+    if (!svar.ok && svar.status !== 404) throw new Error(`Kambi svarade ${svar.status}`);
+    const j = svar.ok ? await svar.json() : null;
+    const e = j?.events?.find(e => e.id === id);
+    if (!j?.betOffers?.length || !e) { ut.className = 'svar varn'; ut.textContent = '⚠ borttagen hos Kambi – kan vara återbud, eller så har matchen startat'; return; }
+    if (e.state !== 'NOT_STARTED') { ut.className = 'svar varn'; ut.textContent = '⚠ matchen har startat'; return; }
+    const b = j.betOffers.find(b => b.criterion.englishLabel === x.marknad && b.outcomes.some(o => o.englishLabel === x.utfall && (o.line != null ? o.line / 1000 : null) === (x.linje ?? null)));
+    const o = b?.outcomes.find(o => o.englishLabel === x.utfall && (o.line != null ? o.line / 1000 : null) === (x.linje ?? null));
+    const s = D.spel.find(s => s.matchId === id && s.marknad === x.marknad && s.utfall === x.utfall && (s.linje ?? null) === (x.linje ?? null));
+    const var_ = s ? ` (var ${odds(s.odds)} när spelet blev grönt)` : ` (${odds(x.odds)} vid senaste körningen)`;
+    if (!o) { ut.className = 'svar varn'; ut.textContent = '⚠ spelet finns inte längre hos Kambi (linjen kan ha flyttats)'; return; }
+    if (b.suspended || (o.status && o.status !== 'OPEN')) { ut.className = 'svar varn'; ut.textContent = `⚠ avstängt hos Kambi${var_}`; return; }
+    ut.className = 'svar ok'; ut.textContent = `✓ öppen, odds ${odds(o.odds / 1000)}${var_} · ${klocka(new Date().toISOString())}`;
+  } catch (err) {
+    ut.className = 'svar varn'; ut.textContent = `Kunde inte nå Kambi (${err.message})`;
+  } finally { knapp.disabled = false; }
+}
 // Har oddset rört sig sedan utfallet bokfördes som grönt? Sjunkande odds = marknaden närmar sig modellen.
 const pil = (m, x) => {
   const s = D.spel.find(s => s.matchId === m.id && s.marknad === x.marknad && s.utfall === x.utfall && (s.linje ?? null) === (x.linje ?? null));
@@ -360,7 +393,8 @@ function ritaVarde() {
       <span class="match"><a href="#m${m.id}" data-oppna="${m.id}">${esc(m.hemma)} – ${esc(m.borta)}</a><br><span class="dov" style="font-weight:400;font-size:.76rem">${esc(m.turnering)} · ${YTA[m.underlag]}</span>${m.osakert?.length ? ' <span class="osaker" title="Under 20 matcher med statistik för minst en spelare">tunt underlag</span>' : ''}</span>
       <span class="val">${esc(utfallKort(x, m))}<small>${esc(marknadsnamn(x.marknad))}</small></span>
       <span class="h">${ruta(x, m, 'Kambi')}</span>
-      <span class="h">${vchip(x.varde)}${pil(m, x)}</span></div>`).join('')}</div>
+      <span class="h vc">${vchip(x.varde)}${pil(m, x)}</span>
+      <div class="kolla"><button type="button" data-kolla="${m.id}">Kolla match</button><a href="${nyhetsLank(m)}" target="_blank" rel="noopener">Nyheter (Google News) ↗</a><span class="svar" id="kolla${m.id}"></span></div></div>`).join('')}</div>
     ${rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : ''}`;
   if (rader.length > 12) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
 }
@@ -682,6 +716,8 @@ function rita() {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-oppna]');
   if (a) { const d = $('m' + a.dataset.oppna); if (d) d.open = true; }
+  const kb = e.target.closest('[data-kolla]');
+  if (kb) kollaMatch(+kb.dataset.kolla, kb);
   const k = e.target.closest('[data-kort]');
   if (k) { e.preventDefault(); $('k' + k.dataset.kort)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });

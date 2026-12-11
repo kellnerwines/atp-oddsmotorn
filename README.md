@@ -62,6 +62,9 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`) hämtar Kambis odds för öppna
   gröna spel vars match börjar inom 40 minuter → `slutOdds`. Dashboarden visar oddsrörelsen till start (sjunkande odds
   = marknaden rör sig åt modellens håll) och en pil i värdelistan när oddset ändrats sedan spelet bokfördes.
+- Dashboarden: "Kolla match" vid varje grönt spel gör ett anrop till Kambi från webbläsaren (matchen kvar? spelet
+  öppet? odds nu mot när det blev grönt) och en länk öppnar en Google News-sökning på båda spelarna + skada/återbud
+  senaste veckan. Ingen nyckel, inget sparas.
 - `bygg-dashboard.mjs` → `dashboard/index.html` (fristående) och `dashboard/artefakt.html` (för Claude-artefakt).
   Mallen är `dashboard/mall.html`.
 - Spelarkort (`lib/spelarkort.mjs`, räknas i prediktera.mjs): form, underlag, set och tiebreak, turneringen, facit per
