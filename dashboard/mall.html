@@ -281,6 +281,7 @@ async function hamtaOdds() {
     const events = new Map(), offers = new Map();
     for (let i = 0; i < ids.length; i += 20) {
       const svar = await fetch(`${KAMBI}${ids.slice(i, i + 20).join(',')}.json?lang=sv_SE&market=SE`);
+      if (svar.status === 404) continue; // Kambi svarar 404 när inga av matcherna finns kvar (alla har startat)
       if (!svar.ok) throw new Error(`Kambi svarade ${svar.status}`);
       const j = await svar.json();
       for (const e of j.events ?? []) events.set(e.id, e);
@@ -294,7 +295,9 @@ async function hamtaOdds() {
         .filter(x => !m.baraMatchvinnare || x.marknad === 'Match Odds');
     }
     oddsTid = new Date().toISOString(); oddsLive = true;
-    $('fel').hidden = true;
+    const kvar = D.matcher.some(m => !m.status);
+    $('fel').hidden = kvar;
+    if (!kvar) $('fel').textContent = `Alla matcher från senaste körningen (${klocka(D.byggd)}) har startat. Nya matcher kommer med nästa körning, kl 07.30 eller 19.30.`;
     rita();
   } catch (err) {
     $('fel').hidden = false;
