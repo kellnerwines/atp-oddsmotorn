@@ -6,7 +6,7 @@
 # lägger ut ungefär ett dygn i förväg) syns redan kvällen innan. Inga anrop till ATP:s sajt då.
 # Varje körning hämtar också rubriker på förhandsanalyser/nyheter per match (hamta-analyser.mjs, Bing Nyheter).
 # Färska odds hämtas i övrigt bara i webbläsaren, när någon öppnar sidan eller trycker på knappen.
-# På måndagar trimmas modellen också om (ca 5 min). TVINGA=1 kör oavsett tid och om dagens körning redan är gjord.
+# På måndagar trimmas modellen också om (ca 7 min), följt av efterkalibreringen av matchvinnaren. TVINGA=1 kör oavsett tid och om dagens körning redan är gjord.
 cd "$(dirname "$0")" || exit 1
 export PATH="$HOME/.local/node/bin:$PATH" # så att skriptet även går att köra från en vanlig terminal
 LOGG=data/logg.txt
@@ -31,6 +31,7 @@ trap 'rmdir data/.las' EXIT
   fi
   if [ "$(date +%u)" = 1 ] && [ "$(cat data/.backtest 2>/dev/null)" != "$IDAG" ]; then
     nice node backtest.mjs > data/backtest-logg.txt 2>&1 && echo "$IDAG" > data/.backtest && echo "modellen omtrimmad: $(cat data/parametrar.json | tr -d '\n ')"
+    nice node efterkalibrering.mjs | head -1
   fi
   node hamta-resultat.mjs
   node hamta-ranking.mjs
