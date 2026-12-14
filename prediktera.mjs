@@ -96,6 +96,6 @@ writeFileSync(fil('./data/prediktioner/latest.json'), JSON.stringify(resultat, n
 
 const varden = ut.filter(m => !m.varningar.length && gront(m.marknader))
   .map(m => ({ match: `${m.hemma} – ${m.borta}`, ...gront(m.marknader) }));
-console.log(`${ut.length} matcher, ${ut.reduce((s, m) => s + m.marknader.length, 0)} utfall jämförda, ${varden.length} gröna spel (≥ ${GRON.varde * 100} % värde, odds ≤ ${GRON.maxOdds}, ett per match)`);
+console.log(`${ut.length} matcher, ${ut.reduce((s, m) => s + m.marknader.length, 0)} utfall jämförda, ${varden.length} gröna spel (≥ ${GRON.varde * 100} % värde, odds ≤ ${GRON.maxOdds}, bara set, ett per match)`);
 for (const v of varden.sort((a, b) => b.varde - a.varde).slice(0, 15))
   console.log(`  ${(v.varde * 100).toFixed(1).padStart(5)} %  ${v.match} | ${v.marknad} ${v.utfall}${v.linje != null ? ' ' + v.linje : ''} @ ${v.odds} (modell ${v.modellOdds})`);
