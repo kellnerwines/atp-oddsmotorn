@@ -25,7 +25,7 @@ let nya = 0;
 for (const m of pred.matcher) {
   if (new Date(m.start) <= nu) continue;
   // Regel 2: matchen har redan ett grönt spel bokfört → inget nytt även om ett annat utfall blivit bäst
-  const harSpel = Object.values(bok.spel).some(s => s.matchId === m.id && s.regel === 2);
+  const harSpel = Object.values(bok.spel).some(s => s.matchId === m.id && s.regel === 3);
   const bast = gront(m.marknader);
   for (const x of m.marknader) {
     const k = nyckel(m, x), s = bok.spel[k];
@@ -37,7 +37,7 @@ for (const m of pred.matcher) {
       marknad: x.marknad, utfall: x.utfall, linje: x.linje,
       odds: x.odds, modellP: x.modellP, radP: x.radP, marknadP: x.marknadP, varde: x.varde, flaggad: pred.oddsHamtade, favorit: favorit(m, x),
       tunt: (m.osakert?.length ?? 0) > 0,
-      senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null, regel: 2,
+      senasteOdds: x.odds, senasteModellP: x.modellP, senastSedd: pred.oddsHamtade, resultat: null, regel: 3,
     };
     nya++;
   }

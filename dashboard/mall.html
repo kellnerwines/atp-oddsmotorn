@@ -210,7 +210,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
       <h2>Spelvärde just nu</h2>
       <div class="filter" id="filterNiva" role="group" aria-label="Nivå"></div>
     </div>
-    <p class="intro">Högst ett spel per match: det utfall där Kambis odds är mest över modellens rättvisa odds, med minst 5 % värde och odds högst 3,5. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
+    <p class="intro"><span class="chip noll">test</span> Bara set handicap och antal set, högst ett spel per match: det utfall där Kambis odds är mest över modellens rättvisa odds, med minst 5 % värde och odds högst 3,5. På matchvinnare och games har modellen hittills varit sämre än Kambi, så där blir inget grönt. Se det som ett test tills ungefär 100 set-spel är avgjorda. Alla marknader och spelarkortet finns under varje match längre ner. Grönt betyder att oddset är för högt, inte att utfallet är troligt: titta på chansen innan du spelar.</p>
     <div class="forklaring"><span><b style="width:auto;height:auto;background:none;color:var(--text);font:600 .9rem var(--display)">6,75</b> Kambis odds</span><span><span class="tal" style="color:var(--svag)">5,91</span> modellens rättvisa odds</span><span><i></i> Modell: modellens chans att utfallet går in, vägd mot Kambis</span><span><b></b> Kambi: Kambis chans (marginalen borträknad)</span><span>Fyllning förbi strecket = modellen tror mer på utfallet</span><span>Värde: förväntad avkastning mot Kambis odds enligt modellen</span></div>
     <div class="verktyg">
       <div class="filter" id="filterMarknad" role="group" aria-label="Marknad"></div>
@@ -232,7 +232,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
 
   <section>
     <h2>Uppföljning av gröna spel</h2>
-    <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5.</p>
+    <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5, och från 15 december bara set handicap och antal set. Raden Regel nedan visar varje regel för sig.</p>
     <div class="siffror" id="uppfSiffror"></div>
     <p class="intro" id="uppfRorelse"></p>
     <div class="tabellram" id="uppfDelar"></div>
@@ -397,7 +397,7 @@ function ritaVarde() {
     .map(m => ({ m, x: gront(m.marknader) })).filter(({ x }) => x && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp) && (!stat.minst50 || x.modellP >= 0.5))
     .sort((a, b) => b.x.varde - a.x.varde);
   $('minst50').setAttribute('aria-pressed', stat.minst50);
-  if (!rader.length) { $('varde').innerHTML = `<div class="tomt">Inga gröna spel (minst 5 % värde, odds högst 3,5)${stat.minst50 ? ' och minst 50 % chans' : ''} i det här urvalet just nu.</div>`; return; }
+  if (!rader.length) { $('varde').innerHTML = `<div class="tomt">Inga gröna spel (set handicap eller antal set, minst 5 % värde, odds högst 3,5)${stat.minst50 ? ' och minst 50 % chans' : ''} i det här urvalet just nu.</div>`; return; }
   const visas = visaAlla ? rader : rader.slice(0, 12);
   $('varde').innerHTML = `<div class="kupong">${visas.map(({ m, x }) => `<div class="rad">
       <span class="tidcell tal">${tid(m.start)}</span>
@@ -634,6 +634,7 @@ function uppdelning(S) {
   const flerSet = s => (s.marknad === 'Set Betting' && !RAKA.test(s.utfall)) || (s.marknad === 'Total Sets' && s.utfall === 'Over');
   const ODDS = [['under 1,60', 0, 1.6], ['1,60–2,19', 1.6, 2.2], ['2,20–3,49', 2.2, 3.5], ['3,50 och över', 3.5, 1e9]];
   const delar = [
+    ['Regel', [['Alla utfall ≥ 5 % (t.o.m. 8/12)', S.filter(s => !s.regel)], ['Ett per match, odds ≤ 3,5 (9–14/12)', S.filter(s => s.regel === 2)], ['Bara set, test (från 15/12)', S.filter(s => s.regel === 3)]]],
     ['Tour', [...new Set(S.map(s => s.niva))].sort((a, b) => (NIVAORDNING[a] ?? 9) - (NIVAORDNING[b] ?? 9)).map(n => [esc(n), S.filter(s => s.niva === n)])],
     ['Favorit eller underdog (lägst odds i marknaden)', [['Favorit', S.filter(s => s.favorit === true)], ['Underdog', S.filter(s => s.favorit === false)]]],
     ['Matchvinnare', [['Favorit', S.filter(s => s.marknad === 'Match Odds' && s.favorit === true)], ['Underdog', S.filter(s => s.marknad === 'Match Odds' && s.favorit === false)]]],
@@ -692,7 +693,7 @@ function kalibText() {
   const K = D.kalibrering, v = D.param.marknadsvikt;
   if (v == null || v >= 1) return '';
   const k = x => String(x).replace('.', ',');
-  return `<p><b>Vägd mot Kambi.</b> Modellens chans blandas med Kambis (i logit-skala): just nu ${Math.round(v * 100)} % modell och ${Math.round((1 - v) * 100)} % Kambi. Bakgrund: på de första ${K?.matcher ?? '?'} matcherna med resultat träffade Kambi bättre än modellen (logloss ${k(K?.loglossKambi ?? '–')} mot ${k(K?.loglossModell ?? '–')}), och modellen var för säker på stora favoriter. Vikten ${K?.skattad ? 'skattas om varje dag ur alla matcher med resultat' : `är fast tills det finns ${K?.minMatcher ?? 150} matcher med resultat och skattas sedan om varje dag`}. Ett utfall blir grönt när den vägda chansen ger minst 5 % värde, så modellen måste vara tydligt säkrare än Kambi. Bara utfallet med högst värde i varje match blir grönt, och bara med odds högst 3,5: i en backtest på de första 70 matcherna gick både långa odds och flera spel i samma match klart sämst.</p>`;
+  return `<p><b>Vägd mot Kambi.</b> Modellens chans blandas med Kambis (i logit-skala): just nu ${Math.round(v * 100)} % modell och ${Math.round((1 - v) * 100)} % Kambi. Bakgrund: på de första ${K?.matcher ?? '?'} matcherna med resultat träffade Kambi bättre än modellen (logloss ${k(K?.loglossKambi ?? '–')} mot ${k(K?.loglossModell ?? '–')}), och modellen var för säker på stora favoriter. Vikten ${K?.skattad ? 'skattas om varje dag ur alla matcher med resultat' : `är fast tills det finns ${K?.minMatcher ?? 150} matcher med resultat och skattas sedan om varje dag`}. Ett utfall blir grönt när den vägda chansen ger minst 5 % värde, så modellen måste vara tydligt säkrare än Kambi. Bara utfallet med högst värde i varje match blir grönt, och bara med odds högst 3,5: i en backtest på de första 70 matcherna gick både långa odds och flera spel i samma match klart sämst. Från 15 december bara set handicap och antal set: på 128 matcher var modellen sämre än Kambi på matchvinnare och games, men lite bättre på set-marknaderna.</p>`;
 }
 function ritaModell() {
   const B = D.backtest;

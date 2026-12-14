@@ -41,7 +41,10 @@ trap 'rmdir data/.las' EXIT
   # Publicera till GitHub Pages om koppla-github.sh har körts (en enda commit som skrivs över)
   if [ -d pages/.git ]; then
     cp dashboard/index.html pages/index.html
-    git -C pages add -A && git -C pages commit -q --amend -m "Dashboard $(date '+%F %H:%M')" \
-      && git -C pages push -q -f origin gh-pages && echo "publicerad på GitHub Pages"
+    git -C pages add -A && git -C pages commit -q --amend -m "Dashboard $(date '+%F %H:%M')"
+    # Tre försök med en minuts paus (pushen 14/12 kväll föll på "Connection reset by peer")
+    OK=0
+    for F in 1 2 3; do git -C pages push -q -f origin gh-pages && { OK=1; break; }; [ $F -lt 3 ] && sleep 60; done
+    [ $OK = 1 ] && echo "publicerad på GitHub Pages" || echo "publicering misslyckades"
   fi
 } >> "$LOGG" 2>&1

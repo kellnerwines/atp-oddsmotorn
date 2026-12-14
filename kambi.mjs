@@ -2,17 +2,12 @@
 // och sparar en ögonblicksbild i data/odds/ÅÅÅÅ-MM-DDTHH-MM.json. En förfrågan i taget, kort paus emellan.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { kambiMarknader } from './lib/marknad.mjs';
-import { BAS, Q, hamta, paus } from './lib/kambi.mjs';
+import { BAS, Q, hamta, paus, kommandeMatcher } from './lib/kambi.mjs';
 
-// Grand slam-turneringarna ligger i en egen grupp hos Kambi (herrarnas utan "Women" i namnet)
-const NIVAER = ['Grand Slam', 'ATP', 'Challenger'];
-
-const lista = await hamta(`${BAS}/listView/tennis.json?${Q}&useCombined=true`);
-const matcher = lista.events.filter(({ event: e }) =>
-  e.awayName && !e.name.includes('/') && NIVAER.includes(e.path[1]?.englishName) && !/women/i.test(e.path[2]?.englishName ?? '') && e.state === 'NOT_STARTED');
+const matcher = await kommandeMatcher();
 
 const ut = [];
-for (const { event: e } of matcher) {
+for (const e of matcher) {
   // En match som inte går att hämta hoppas över i stället för att stoppa hela körningen
   const d = await hamta(`${BAS}/betoffer/event/${e.id}.json?${Q}&includeParticipants=true`).catch(err => (console.error(`hoppar över ${e.name}: ${err.message}`), null));
   if (!d) continue;
