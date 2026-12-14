@@ -1,5 +1,6 @@
 // Bygger dashboard/index.html: mallen dashboard/mall.html + data från prediktioner, profiler, uppföljning och backtest.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { normalisera } from './lib/namn.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const las = p => (existsSync(fil(p)) ? JSON.parse(readFileSync(fil(p))) : null);
@@ -8,6 +9,16 @@ const { spelare } = las('./data/profiler.json');
 const backtest = las('./data/backtest.json');
 const bok = las('./data/spel.json') ?? { spel: {} };
 const analyser = las('./data/analyser.json')?.matcher ?? {};
+// Brutna matcher/walkovers senaste 14 dagarna (hamta-skador.mjs). Tennis Explorer skriver "Efternamn F.":
+// spelaren matchar om hela namnet slutar på efternamnet och förnamnet börjar på initialen.
+const skador = las('./data/skador.json')?.rader ?? [];
+const skadorFor = namn => {
+  const n = normalisera(namn);
+  return skador.filter(r => {
+    const delar = normalisera(r.namn).split(' '), init = delar.pop(), efter = delar.join(' ');
+    return efter && n.endsWith(' ' + efter) && n.startsWith(init) && Date.now() - new Date(r.datum) <= 14 * 864e5;
+  });
+};
 // Öppningsodds ur slutodds.mjs (data/oddshistorik): kompakt, nyckel marknad|utfall|linje → odds
 const oppning = id => {
   const h = las(`./data/oddshistorik/${id}.json`);
@@ -28,7 +39,7 @@ const plocka = (p, u) => {
 const nu = Date.now();
 const matcher = pred.matcher
   .filter(m => new Date(m.start).getTime() > nu - 3 * 3600e3)
-  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag), analyser: analyser[m.id] ?? [], oppning: oppning(m.id) }));
+  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag), analyser: analyser[m.id] ?? [], oppning: oppning(m.id), skadorA: skadorFor(m.hemma), skadorB: skadorFor(m.borta) }));
 
 const data = {
   byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param, kalibrering: pred.kalibrering ?? null,

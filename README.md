@@ -66,6 +66,9 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - `hamta-analyser.mjs` (i varje körning) söker Bing Nyheters RSS per kommande match (båda namnen, och efternamnen +
   "prediction") och sparar högst fyra rubriker med källa, datum och länk → `data/analyser.json`. Matchens egen
   förhandsanalys (t.ex. Tennis Tonic "A vs B") först. Texterna hämtas aldrig; prediktionsmarknader sorteras bort.
+- `hamta-skador.mjs` (i varje körning) läser Tennis Explorers lista över brutna matcher och walkovers (ett anrop,
+  robots.txt tillåter den), bara herrar på ATP/Challenger, 21 dagar → `data/skador.json`. Visas som varning i
+  matchhuvudet och i sammanfattningen (namn matchas på efternamn + initial, senaste 14 dagarna).
 - Dashboarden: "Kolla match" vid varje grönt spel gör ett anrop till Kambi från webbläsaren (matchen kvar? spelet
   öppet? odds nu mot när det blev grönt) och en länk öppnar en Google News-sökning på båda spelarna + skada/återbud
   senaste veckan. Ingen nyckel, inget sparas.
