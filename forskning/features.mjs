@@ -64,7 +64,9 @@ const dagAv = ds => Date.UTC(+ds.slice(0, 4), +ds.slice(4, 6) - 1, +ds.slice(6, 
 for (const mt of matcher) {
   const t = turn[mt.t] ?? {};
   const A = r.spelare.get(mt.a), B = r.spelare.get(mt.b);
-  if (mt.ds >= FRAN && !mt.ret && A?.statMatcher >= MIN_HISTORIK && B?.statMatcher >= MIN_HISTORIK) {
+  // Matcher på ATP-nivå (huvudlottning) sparas även med tunt underlag, för jämförelsen mot historiska odds (tunn: 1)
+  const tunn = !(A?.statMatcher >= MIN_HISTORIK && B?.statMatcher >= MIN_HISTORIK);
+  if (mt.ds >= FRAN && !mt.ret && (!tunn || (A && B && ['atp', '1000', 'gs', 'og'].includes(mt.niva) && mt.r > 2))) {
     const f = r.forutsag(mt.a, mt.b, mt.u, mt.d, mt.bo5);
     const vand = (mt.d * 7 + mt.a.charCodeAt(1) + mt.b.charCodeAt(2)) % 2 === 1;
     const [a, b] = vand ? [mt.b, mt.a] : [mt.a, mt.b];
@@ -96,7 +98,8 @@ for (const mt of matcher) {
     const pp = x => (vand ? 1 - x : x);
     ut.push({
       ds: mt.ds, d: mt.d, niva: mt.niva, kval: mt.r <= 2 ? 1 : 0, u: mt.u, bo5: mt.bo5, t: mt.t, a, b, y: vand ? 0 : 1,
-      daglig: mt.daglig ? 1 : 0,
+      daglig: mt.daglig ? 1 : 0, tunn: tunn ? 1 : 0, nStat: [r.spelare.get(a)?.statMatcher ?? 0, r.spelare.get(b)?.statMatcher ?? 0],
+      nYta: [eloStd.get(a, mt.u)?.n ?? 0, eloStd.get(b, mt.u)?.n ?? 0],
       base: pp(f.blandad), poang: pp(f.poang), elo: pp(f.elo), pA: vand ? f.pB : f.pA, pB: vand ? f.pA : f.pB,
       eloNiva: eloNiva.p(a, b, 'alla'), eloMov: eloMov.p(a, b, 'alla'), eloStart: eloStart.p(a, b, 'alla'), eloSnabb: eloSnabb.p(a, b, 'alla'),
       eloMovYta: eloMov.p(a, b, mt.u), eloStartYta: eloStart.p(a, b, mt.u),

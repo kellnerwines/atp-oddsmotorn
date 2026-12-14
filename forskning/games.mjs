@@ -12,7 +12,7 @@ const ll = (p, y) => -Math.log(Math.max(1e-9, y ? p : 1 - p));
 const kl = p => Math.min(0.97, Math.max(0.25, p));
 
 // Kompletta matcher (inga uppgivna), bäst av 3, var n:te för att hålla nere tiden
-const alla = JSON.parse(readFileSync(fil('./ut/features.json'))).filter(r => r.ds >= TEST && !r.bo5 && r.set.length >= 2);
+const alla = JSON.parse(readFileSync(fil('./ut/features.json'))).filter(r => !r.tunn).filter(r => r.ds >= TEST && !r.bo5 && r.set.length >= 2);
 const steg = Math.max(1, Math.floor(alla.length / N));
 const test = alla.filter((_, i) => i % steg === 0);
 
