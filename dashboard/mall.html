@@ -111,6 +111,7 @@ section > * { min-width: 0; }
 .sf { display: grid; gap: 8px; font-size: .84rem; background: var(--panel2); border: 1px solid var(--linje); border-radius: 4px; padding: 10px 12px; }
 .sf p { margin: 0; }
 .sf-rubrik { font-size: .95rem; }
+.sf-varn { color: var(--varn); font-weight: 600; }
 .sf-for { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; }
 .sf-for h5 { margin: 0 0 4px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
 .sf-for ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
@@ -428,6 +429,9 @@ function sammanfattning(m, x) {
     rader.push(`<p>Grönt spel: <b>${esc(utfallKort(x, m))}</b> (${esc(marknadsnamn(x.marknad))}) på ${odds(x.odds)} · Kambi ${pct(x.marknadP)} · modellen ${pct(x.modellP)}</p>`);
     const ot = oppningText(m, x); if (ot) rader.push(`<p class="dov">${ot}</p>`);
   }
+  // Brutna matcher/walkovers senaste 14 dagarna (Tennis Explorer)
+  for (const [namn, l] of [[m.hemma, m.skadorA], [m.borta, m.skadorB]]) for (const r of l ?? [])
+    rader.push(`<p class="sf-varn">⚠ ${esc(namn)} ${r.orsak === 'walkover' ? 'lämnade walkover' : `bröt match${r.stallning ? ` vid ${esc(r.stallning)}` : ''}`} ${klocka(r.datum).replace(/ \d\d:\d\d$/, '')} (${esc(r.turnering)})</p>`);
   const fe = forEmot(m);
   const lista = (namn, l) => `<div><h5>För ${esc(namn)}</h5>${l.length ? `<ul>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="dov">Inget tydligt övertag i vår data.</p>'}</div>`;
   rader.push(`<div class="sf-for">${lista(m.hemma, fe.A)}${lista(m.borta, fe.B)}</div>`);
@@ -677,6 +681,7 @@ function matchRad(m, oppna) {
   const basta = gront(m.marknader)?.varde;
   const chips = [
     ...m.varningar.map(v => `<span class="varning">${esc(v)}</span>`),
+    ...[...(m.skadorA ?? []), ...(m.skadorB ?? [])].map(r => `<span class="varning" title="${esc(r.turnering)} ${esc(r.stallning)}">${esc(r.namn)} ${r.orsak === 'walkover' ? 'walkover' : 'bröt match'} ${klocka(r.datum).replace(/ \d\d:\d\d$/, '')}</span>`),
     ...(m.osakert ?? []).map(v => `<span class="osaker" title="Under 20 matcher med statistik: modellen är osäkrare">tunt underlag · ${esc(v)}</span>`),
     !m.varningar.length && basta ? `<span class="chip plus">grönt spel +${(basta * 100).toFixed(1).replace('.', ',')} %</span>` : '',
   ].join('');
