@@ -59,9 +59,10 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,
   över/under games, raka set mot avgörande set, marknadstyp, modellens chans och odds – med modellens och Kambis
   väntade träff bredvid.
-- `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`) hämtar Kambis odds för öppna
-  gröna spel vars match börjar inom 40 minuter → `slutOdds`. Dashboarden visar oddsrörelsen till start (sjunkande odds
-  = marknaden rör sig åt modellens håll) och en pil i värdelistan när oddset ändrats sedan spelet bokfördes.
+- `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`): ett anrop till Kambis tennislista;
+  nya matcher sparas med alla marknader som öppningsodds och matcher som börjar inom 40 minuter som slutodds →
+  `data/oddshistorik/<matchId>.json` (för att mäta om Kambi rör sig mot modellen från utläggning till start). Öppna
+  gröna spel i samma matcher får `slutOdds`; dashboarden visar oddsrörelsen till start och en pil i värdelistan.
 - `hamta-analyser.mjs` (i varje körning) söker Bing Nyheters RSS per kommande match (båda namnen, och efternamnen +
   "prediction") och sparar högst fyra rubriker med källa, datum och länk → `data/analyser.json`. Matchens egen
   förhandsanalys (t.ex. Tennis Tonic "A vs B") först. Texterna hämtas aldrig; prediktionsmarknader sorteras bort.
