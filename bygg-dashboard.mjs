@@ -8,6 +8,11 @@ const { spelare } = las('./data/profiler.json');
 const backtest = las('./data/backtest.json');
 const bok = las('./data/spel.json') ?? { spel: {} };
 const analyser = las('./data/analyser.json')?.matcher ?? {};
+// Öppningsodds ur slutodds.mjs (data/oddshistorik): kompakt, nyckel marknad|utfall|linje → odds
+const oppning = id => {
+  const h = las(`./data/oddshistorik/${id}.json`);
+  return h && { tid: h.oppnad, redanUte: !!h.redanUte, odds: Object.fromEntries(h.oppning.flatMap(mk => mk.utfall.map(u => [`${mk.marknad}|${u.namn}|${u.linje ?? ''}`, u.odds]))) };
+};
 
 const NYCKELTAL = ['matcher', 'vinstAndel', 'hall', 'break', 'servepoang', 'returpoang', 'essPerServegame', 'dfPerServegame', 'tiebreakVinst', 'gamesPerMatch'];
 const plocka = (p, u) => {
@@ -23,7 +28,7 @@ const plocka = (p, u) => {
 const nu = Date.now();
 const matcher = pred.matcher
   .filter(m => new Date(m.start).getTime() > nu - 3 * 3600e3)
-  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag), analyser: analyser[m.id] ?? [] }));
+  .map(m => ({ ...m, profilA: plocka(spelare[m.idA], m.underlag), profilB: plocka(spelare[m.idB], m.underlag), analyser: analyser[m.id] ?? [], oppning: oppning(m.id) }));
 
 const data = {
   byggd: new Date().toISOString(), oddsHamtade: pred.oddsHamtade, param: pred.param, kalibrering: pred.kalibrering ?? null,

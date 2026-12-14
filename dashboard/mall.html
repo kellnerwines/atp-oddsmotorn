@@ -107,6 +107,15 @@ section > * { min-width: 0; }
 .analyser .lasmer { color: var(--accent); justify-self: start; }
 .analyser .dov { font-size: .74rem; }
 .analysblock { grid-column: 1 / -1; }
+.kupong .sammanf { grid-column: 1 / -1; padding-left: 82px; }
+.sf { display: grid; gap: 8px; font-size: .84rem; background: var(--panel2); border: 1px solid var(--linje); border-radius: 4px; padding: 10px 12px; }
+.sf p { margin: 0; }
+.sf-rubrik { font-size: .95rem; }
+.sf-for { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; }
+.sf-for h5 { margin: 0 0 4px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
+.sf-for ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.sf-lankar { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.sf-lankar a { color: var(--accent); }
 .analysblock h4 { margin: 0 0 8px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dov); }
 .kupong .match { font-weight: 600; overflow-wrap: anywhere; }
 .kupong .match a { color: var(--text); }
@@ -185,7 +194,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   .kupong .rad > .tidcell { grid-column: 1 / -1; font-size: .76rem; color: var(--dov); }
   .kupong .rad > .match { grid-column: 1 / -1; }
   .kupong .rad > .vc { grid-column: 2; }
-  .kupong .kolla, .kupong .analyser { padding-left: 0; }
+  .kupong .kolla, .kupong .analyser, .kupong .sammanf { padding-left: 0; }
   details.match > summary { grid-template-columns: 1fr; gap: 8px; }
   .tid { display: flex; gap: 10px; align-items: baseline; }
   .fler { text-align: left; }
@@ -356,15 +365,85 @@ $('minst50').onclick = () => { stat.minst50 = !stat.minst50; sparaFilter(); visa
 $('sok').oninput = e => { stat.sok = e.target.value.trim(); ritaVarde(); ritaMatcher(); };
 
 // --- Spelvärde
+// --- Sammanfattning per match: vem som är favorit (Kambi och modellen) och för/emot varje spelare ur vår egen data
+// (spelarkortet, ranking, Elo, odds sedan matchen lades ut). Expertanalysernas texter får inte hämtas, så de länkas.
+const nyckelX = x => `${x.marknad}|${x.utfall}|${x.linje ?? ''}`;
+const kvot = a => (a && a[1] ? a[0] / a[1] : null);
+function forEmot(m) {
+  const K = m.kort, A = K?.A, B = K?.B, c = K?.ctx, ut = { A: [], B: [], obs: [] };
+  const ge = (sida, t) => ut[sida].push(t);
+  const yta = YTA[m.underlag]?.toLowerCase() ?? 'underlaget';
+  // ATP-ranking (lägre är bättre)
+  if (c?.atpA && c?.atpB) { if (Math.min(c.atpA, c.atpB) * 1.25 < Math.max(c.atpA, c.atpB)) ge(c.atpA < c.atpB ? 'A' : 'B', `Högre ranking (ATP ${Math.min(c.atpA, c.atpB)} mot ${Math.max(c.atpA, c.atpB)})`); }
+  else if (c?.atpA || c?.atpB) ge(c.atpA ? 'A' : 'B', `Rankad ATP ${c.atpA || c.atpB}, motståndaren finns inte på listan`);
+  const eA = m.profilA?.eloYta, eB = m.profilB?.eloYta;
+  if (eA && eB && Math.abs(eA - eB) >= 40) ge(eA > eB ? 'A' : 'B', `Högre Elo på ${yta} (${Math.max(eA, eB)} mot ${Math.min(eA, eB)})`);
+  if (!A || !B) return ut;
+  // Andelsjämförelse: [vunna, antal] per spelare, minsta antal och minsta skillnad
+  const jmf = (a, b, minN, minD, text) => {
+    const pa = a?.[1] >= minN ? kvot(a) : null, pb = b?.[1] >= minN ? kvot(b) : null;
+    if (pa == null || pb == null || Math.abs(pa - pb) < minD) return;
+    const [s, h, l, hv] = pa > pb ? ['A', pa, pb, a] : ['B', pb, pa, b];
+    ge(s, text(pct(h), pct(l), hv));
+  };
+  jmf(A.form.iAr, B.form.iAr, 8, 0.08, (h, l, v) => `Vunnit ${h} av matcherna i år (${v[0]}–${v[1] - v[0]}) mot ${l}`);
+  const v10 = s => (s ?? '').split('').filter(t => t === 'V').length;
+  const fA = A.form.senaste ?? '', fB = B.form.senaste ?? '';
+  if (fA.length >= 5 && fB.length >= 5 && Math.abs(v10(fA) - v10(fB)) >= 3) { const [s, x, y] = v10(fA) > v10(fB) ? ['A', fA, fB] : ['B', fB, fA]; ge(s, `${v10(x)} vinster av senaste ${x.length} mot ${v10(y)} av ${y.length}`); }
+  jmf(A.yta.m12, B.yta.m12, 5, 0.1, (h, l, v) => `Vunnit ${h} på ${yta} senaste 12 mån (${v[0]}–${v[1] - v[0]}) mot ${l}`);
+  jmf(A.yta.serve, B.yta.serve, 200, 0.025, (h, l) => `Vinner ${h} av servepoängen på ${yta} mot ${l}`);
+  jmf(A.yta.retur, B.yta.retur, 200, 0.025, (h, l) => `Vinner ${h} av returpoängen på ${yta} mot ${l}`);
+  jmf(A.set.avgorande, B.set.avgorande, 4, 0.2, (h, l, v) => `Vunnit ${v[0]} av ${v[1]} avgörande set (${h} mot ${l})`);
+  jmf(A.set.tiebreak, B.set.tiebreak, 4, 0.2, (h, l, v) => `Vunnit ${v[0]} av ${v[1]} tiebreaks (${h} mot ${l})`);
+  if (K.h2h && K.h2h.a !== K.h2h.b) ge(K.h2h.a > K.h2h.b ? 'A' : 'B', `Leder inbördes ${Math.max(K.h2h.a, K.h2h.b)}–${Math.min(K.h2h.a, K.h2h.b)}`);
+  // Trötthet: färre matcher/minuter den här veckan är en fördel
+  const lA = A.fysik?.lage, lB = B.fysik?.lage;
+  if (lA && lB) {
+    if (Math.abs((lA.matcherNu ?? 0) - (lB.matcherNu ?? 0)) >= 2) { const s = lA.matcherNu < lB.matcherNu ? 'A' : 'B'; ge(s, `Färre matcher i benen den här veckan (${Math.min(lA.matcherNu, lB.matcherNu)} mot ${Math.max(lA.matcherNu, lB.matcherNu)})`); }
+    else if (lA.minuterNu && lB.minuterNu && Math.abs(lA.minuterNu - lB.minuterNu) >= 60) { const s = lA.minuterNu < lB.minuterNu ? 'A' : 'B'; ge(s, `Färre minuter på banan den här veckan (${Math.min(lA.minuterNu, lB.minuterNu)} mot ${Math.max(lA.minuterNu, lB.minuterNu)} min)`); }
+  }
+  jmf(A.turnering?.tidigare, B.turnering?.tidigare, 2, 0.3, (h, l, v) => `Vunnit ${v[0]} av ${v[1]} matcher i turneringen tidigare år`);
+  for (const n of m.osakert ?? []) ut.obs.push(`Lite statistik för ${n} – modellen är osäkrare`);
+  return ut;
+}
+// Oddset för ett utfall nu jämfört med när matchen först sågs hos Kambi
+function oppningText(m, x) {
+  const o = m.oppning?.odds[nyckelX(x)];
+  if (!o) return '';
+  const nar = `${m.oppning.redanUte ? 'först sedd' : 'utlagd'} ${klocka(m.oppning.tid)}`;
+  if (Math.abs(o - x.odds) < 0.005) return `Oddset oförändrat sedan matchen ${nar} (${odds(o)})`;
+  return `Oddset ${odds(o)} när matchen ${nar}, nu ${odds(x.odds)} – ${x.odds < o ? 'marknaden har rört sig åt det här hållet' : 'marknaden har rört sig emot'}`;
+}
+function sammanfattning(m, x) {
+  const mo = m.marknader.filter(y => y.marknad === 'Match Odds');
+  const xA = mo.find(y => y.utfall === m.hemma), xB = mo.find(y => y.utfall === m.borta);
+  const rader = [];
+  if (xA && xB) {
+    const [fav, fx] = xA.marknadP >= xB.marknadP ? [m.hemma, xA] : [m.borta, xB];
+    const modFav = xA.modellP >= xB.modellP ? [m.hemma, xA] : [m.borta, xB];
+    rader.push(`<p class="sf-rubrik">Favorit: <b>${esc(fav)}</b> · Kambi ${pct(fx.marknadP)} · modellen ${pct(fx.modellP)}${modFav[0] !== fav ? ` <span class="chip minus">modellen tror på ${esc(modFav[0])} (${pct(modFav[1].modellP)})</span>` : ''}</p>`);
+    const ot = oppningText(m, fx); if (ot) rader.push(`<p class="dov">${esc(fav)}: ${ot}</p>`);
+  }
+  if (x && x.marknad !== 'Match Odds') {
+    rader.push(`<p>Grönt spel: <b>${esc(utfallKort(x, m))}</b> (${esc(marknadsnamn(x.marknad))}) på ${odds(x.odds)} · Kambi ${pct(x.marknadP)} · modellen ${pct(x.modellP)}</p>`);
+    const ot = oppningText(m, x); if (ot) rader.push(`<p class="dov">${ot}</p>`);
+  }
+  const fe = forEmot(m);
+  const lista = (namn, l) => `<div><h5>För ${esc(namn)}</h5>${l.length ? `<ul>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="dov">Inget tydligt övertag i vår data.</p>'}</div>`;
+  rader.push(`<div class="sf-for">${lista(m.hemma, fe.A)}${lista(m.borta, fe.B)}</div>`);
+  if (fe.obs.length) rader.push(`<p class="dov">${fe.obs.map(esc).join(' · ')}</p>`);
+  const tips = (m.analyser ?? []).filter(a => a.tips).slice(0, 2);
+  rader.push(`<p class="sf-lankar">${tips.map(a => `<a href="${esc(a.lank)}" target="_blank" rel="noopener">Expertanalys: ${esc(a.kalla)} ↗</a>`).join('')}<a href="${nyhetsLank(m)}" target="_blank" rel="noopener">Skador och återbud (Google News) ↗</a></p>`);
+  if (tips.length) rader.push(`<p class="notis">Expertens tips står i analysen hos källan; deras villkor tillåter inte att vi hämtar eller sammanfattar texten.</p>`);
+  return `<div class="sf">${rader.join('')}</div>`;
+}
 // "Kolla match": ett anrop till Kambi per klick (ingen nyckel, inget sparas) – är matchen kvar, är spelet öppet och
 // hur har oddset rört sig sedan det blev grönt? Nyhetslänken söker skador/återbud för båda spelarna senaste veckan.
-// Förhandsanalyser och nyheter (hamta-analyser.mjs, Bing Nyheter): bara rubrik, källa, datum och länk till källan.
-// Utdraget är Bings korta sammandrag (källorna tillåter länk + utdrag, inte att texten hämtas eller AI-läses).
-const analysLista = (m, max) => m.analyser?.length ? `<ul class="analyser">${m.analyser.slice(0, max).map(a => `<li><b>${esc(a.titel)}</b><span><span class="dov">${esc(a.kalla)} · ${klocka(a.datum).replace(/ \d\d:\d\d$/, '')}</span>${a.tips ? ' <span class="chip noll">förhandsanalys</span>' : ''}</span>${a.utdrag ? `<span class="utdrag">${esc(a.utdrag)}</span>` : ''}<a class="lasmer" href="${esc(a.lank)}" target="_blank" rel="noopener">Läs mer hos ${esc(a.kalla || 'källan')} ↗</a></li>`).join('')}</ul>` : '';
 const nyhetsLank = m => 'https://news.google.com/search?q=' + encodeURIComponent(`"${m.hemma}" OR "${m.borta}" (injury OR withdraw OR withdrawal OR retired OR illness OR surgery) when:7d`) + '&hl=en-US&gl=US&ceid=US:en';
 async function kollaMatch(id, knapp) {
   const m = D.matcher.find(m => m.id === id), x = m && gront(m.marknader), ut = $('kolla' + id);
   if (!x || !ut) return;
+  const sf = $('sf' + id); if (sf) { sf.innerHTML = sammanfattning(m, x); sf.hidden = false; }
   knapp.disabled = true; ut.className = 'svar'; ut.textContent = 'Kollar…';
   try {
     const svar = await fetch(`${KAMBI}${id}.json?lang=sv_SE&market=SE`);
@@ -405,7 +484,7 @@ function ritaVarde() {
       <span class="val">${esc(utfallKort(x, m))}<small>${esc(marknadsnamn(x.marknad))}</small></span>
       <span class="h">${ruta(x, m, 'Kambi')}</span>
       <span class="h vc">${vchip(x.varde)}${pil(m, x)}</span>
-      <div class="kolla"><button type="button" data-kolla="${m.id}">Kolla match</button><a href="${nyhetsLank(m)}" target="_blank" rel="noopener">Nyheter (Google News) ↗</a><span class="svar" id="kolla${m.id}"></span></div>${analysLista(m, 2)}</div>`).join('')}</div>
+      <div class="kolla"><button type="button" data-kolla="${m.id}">Kolla match</button><span class="svar" id="kolla${m.id}"></span></div><div class="sammanf" id="sf${m.id}" hidden></div></div>`).join('')}</div>
     ${rader.length > 12 ? `<button type="button" class="visaalla" id="visaAlla">${visaAlla ? 'Visa de 12 bästa' : `Visa alla ${rader.length}`}</button>` : ''}`;
   if (rader.length > 12) $('visaAlla').onclick = () => { visaAlla = !visaAlla; ritaVarde(); };
 }
@@ -609,7 +688,7 @@ function matchRad(m, oppna) {
       ${chips ? `<span class="rad2">${chips}</span>` : ''}</div>
     <div class="tvaRutor">${ruta(xA, m, '1')}${ruta(xB, m, '2')}</div>
     <span class="fler">${m.marknader.length} utfall ›</span></summary>
-    <div class="matchkropp">${statskort(m)}${marknadsblock(m)}${m.analyser?.length ? `<div class="analysblock"><h4>Förhandsanalyser och nyheter</h4>${analysLista(m, 4)}<p class="notis">Rubrik och kort utdrag från Bing Nyheter vid senaste körningen. Själva tipset står oftast i analysen – "Läs mer" öppnar den hos källan.</p></div>` : ''}${spelarkort(m)}</div></details>`;
+    <div class="matchkropp"><div class="analysblock"><h4>Sammanfattning</h4>${sammanfattning(m, gront(m.marknader))}</div>${statskort(m)}${marknadsblock(m)}${spelarkort(m)}</div></details>`;
 }
 
 // --- Uppföljning
