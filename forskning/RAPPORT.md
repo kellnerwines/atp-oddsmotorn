@@ -42,6 +42,25 @@ Mellanskiktet 101–300 ser ut som resten: modellen är ungefär 0,014 sämre ä
 **Per datamängd (spelaren med minst antal matcher med statistik), Pinnacle:**
 Med 80–199 matcher är logloss 0,616 mot 0,598 och avkastningen −5,1 % ±2,6. Med 200 eller fler är det 0,595 mot 0,581 och −4,7 % ±1,6. Grupperna under 80 matcher är få (94–789) och spretiga. Underläget krymper inte med mer data, vilket stämmer med Kambi-jämförelsen på Challenger.
 
+### Spela där andra bolag avviker från Pinnacle (utan vår modell)
+
+`TD=… node forskning/avvikelse.mjs`. Pinnacles odds utan marginal räknas som sann chans, för 32 406 ATP-matcher 2013–2026.
+
+| Spela på | Värde mot Pinnacle | Spel | Avkastning |
+|---|---|---|---|
+| Bet365 | ≥2 % | 2 212 | −1,6 % ±3,5 |
+| Bet365 | ≥3 % | 1 631 | −7,0 % ±4,0 |
+| Bet365 | ≥5 % | 909 | −17,4 % ±5,5 |
+| Bästa odds (Oddsportal max) | ≥2 % | 15 121 | +2,8 % ±1,5 |
+| Bästa odds (Oddsportal max) | ≥3 % | 11 688 | +3,5 % ±1,9 |
+| Bästa odds (Oddsportal max) | ≥5 % | 7 257 | +4,4 % ±2,7 |
+
+- **Bet365:** ju större avvikelsen från Pinnacle är, desto sämre går det. När ett enskilt mjukt bolag avviker är det alltså oftast bolaget som har rätt, eller som redan har flyttat sig, inte ett fel att spela på.
+- **Bet365 per ranking (≥3 %):** topp 50 +1 % ±9, 51–100 −1 % ±6, 101–300 −12 % ±7, över 300 −29 % ±17. Mellanskiktet är inte bättre.
+- **Bästa odds:** ger plus på alla nivåer, men inte varje år (2015 −17 till −22 %, 2023 −4 till −16 %). Max hos Oddsportal är det högsta oddset hos något bolag under hela tiden matchen låg ute. Det är ofta gamla eller kortlivade odds, odds hos bolag som begränsar vinnare, och ibland börsodds före kommission. Avkastningen går därför inte att få i praktiken, och plusset ska inte räknas som belägg.
+- **Vår modell vägd mot Pinnacle:** bästa vikt för modellen är 0. Pinnacle ensam är lika bra eller bättre (se ovan).
+- **Slutsats för Kambi:** historiskt ger en avvikelse hos ett vanligt bolag mot Pinnacle inget att spela på vid slutodds. Idén kan bara fungera om man kommer in innan bolaget hinner flytta oddset, alltså när den mjuka linjen just har blivit gammal. Det kräver levande odds från en skarp källa med tidsstämpel, och det går inte att testa med den här datan.
+
 ### Källor för öppnings-/slutodds och Challenger-odds
 
 - **tennis-data.co.uk:** bara ATP-touren och ett odds per match, ungefär slutodds. Inga öppningsodds. robots.txt tillåter vår bot. Villkoren säger att filerna är för privatpersoner, inte för kommersiellt bruk. Därför ligger filerna bara lokalt och checkas inte in. Om ATG-bruk räknas som kommersiellt behöver du avgöra. Rättelse: jag skrev tidigare att fillänkarna gav 404. De ligger under en annan sökväg och fungerar.
