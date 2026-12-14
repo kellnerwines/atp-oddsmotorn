@@ -7,6 +7,7 @@ import { marknaderForm, justera } from './lib/modell.mjs';
 import { jamfor, gront, GRON } from './lib/marknad.mjs';
 import { skapaUppslag, normalisera } from './lib/namn.mjs';
 import { skapaKort } from './lib/spelarkort.mjs';
+import { Efter, justeraChans } from './lib/efter.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('./data/parametrar.json')));
@@ -15,11 +16,13 @@ const TUNT_UNDERLAG = 20; // under detta flaggas matchen som osäker men räknas
 // Modellens vikt mot Kambi (kalibrera.mjs); 1 om kalibreringen inte körts
 const kalib = existsSync(fil('./data/kalibrering.json')) ? JSON.parse(readFileSync(fil('./data/kalibrering.json'))) : null;
 const VIKT = kalib?.vikt ?? 1;
+// Efterkalibrering av matchvinnaren (ålder, vila, matcher senaste 30 d, hemmaplan, inbördes möten); utan fil oförändrad
+const efter = existsSync(fil('./data/efterkalibrering.json')) ? JSON.parse(readFileSync(fil('./data/efterkalibrering.json'))) : null;
 
 // Ratings fram till senaste spelade match
 const matcher = lasAllaMatcher();
-const r = new Rating(param);
-for (const mt of matcher) r.uppdatera(mt);
+const r = new Rating(param), e = new Efter();
+for (const mt of matcher) { r.uppdatera(mt); e.uppdatera(mt); }
 const idag = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) / 864e5;
 
 // Kambis spelarnamn → id (bara spelare med matcher, senast spelade vinner)
@@ -66,8 +69,15 @@ for (const km of kambi) {
     if (s?.senast && idag - Date.UTC(+s.senast.slice(0, 4), +s.senast.slice(4, 6) - 1, +s.senast.slice(6, 8)) / 864e5 > 120) varningar.push(`${namn}: inte spelat sedan ${s.senast}`);
   }
   const f = r.forutsag(A.id, B.id, t.u, idag, t.bo5);
-  const [pA, pB] = justera(f.pA, f.pB, f.blandad, t.bo5, param.sd);
-  const mk = marknaderForm(pA, pB, t.bo5, param.sd);
+  // Dagsformens spridning: egen för Challenger (backtest.mjs), annars ATP-nivåns
+  const sd = km.niva === 'Challenger' ? (param.sdChallenger ?? param.sd) : param.sd;
+  // Turneringen räknas som pågående bara om registrets upplaga startar högst 10 dagar före idag (annars fjolårets)
+  const tr = t.tid && turneringsregister[t.tid];
+  const dTurn = tr?.start_dtm ? Date.UTC(+tr.start_dtm.slice(0, 4), +tr.start_dtm.slice(4, 6) - 1, +tr.start_dtm.slice(6, 8)) / 864e5 : null;
+  const aktuell = dTurn != null && dTurn >= idag - 10 && dTurn <= idag + 3;
+  const chans = justeraChans(f.blandad, e.varden(A.id, B.id, aktuell ? { d: dTurn, tid: t.tid, land: tr.country_code } : { d: idag, land: tr?.country_code }), efter?.vikter);
+  const [pA, pB] = justera(f.pA, f.pB, chans, t.bo5, sd);
+  const mk = marknaderForm(pA, pB, t.bo5, sd);
   const setDiff = {};
   for (const [k, p] of Object.entries(mk.setResultat)) { const [a, b] = k.split('-').map(Number); setDiff[a - b] = (setDiff[a - b] ?? 0) + p; }
   // Fördelningarna sparas så att dashboarden kan räkna om värdet mot färska odds (även flyttade linjer)
@@ -83,13 +93,13 @@ for (const km of kambi) {
   ut.push({
     id: km.id, start: km.start, niva: km.niva, turnering: km.turnering, underlag: t.u, bo5: t.bo5,
     hemma: km.hemma, borta: km.borta, idA: A.id, idB: B.id,
-    modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4) },
+    modell: { pA: +pA.toFixed(4), pB: +pB.toFixed(4), poang: +f.poang.toFixed(4), elo: +f.elo.toFixed(4), blandad: +f.blandad.toFixed(4), efter: +chans.toFixed(4) },
     baraMatchvinnare: t.kortaSet || undefined, varningar, osakert, underlagMatcher: [r.spelare.get(A.id)?.statMatcher ?? 0, r.spelare.get(B.id)?.statMatcher ?? 0], marknader, fordelning,
     kort: kort({ idA: A.id, idB: B.id, tid: t.tid, u: t.u, atpNiva: km.niva !== 'Challenger' }),
   });
 }
 
-const resultat = { byggd: new Date().toISOString(), oddsHamtade: hamtad, param: { ...param, marknadsvikt: VIKT }, kalibrering: kalib && { ...kalib, kurva: undefined }, matcher: ut };
+const resultat = { byggd: new Date().toISOString(), oddsHamtade: hamtad, param: { ...param, marknadsvikt: VIKT }, efterkalibrering: efter && { variabler: efter.variabler, test: efter.test, skattad: efter.skattad }, kalibrering: kalib && { ...kalib, kurva: undefined }, matcher: ut };
 mkdirSync(fil('./data/prediktioner/'), { recursive: true });
 writeFileSync(fil(`./data/prediktioner/${oddsfil}`), JSON.stringify(resultat, null, 1));
 writeFileSync(fil('./data/prediktioner/latest.json'), JSON.stringify(resultat, null, 1));
