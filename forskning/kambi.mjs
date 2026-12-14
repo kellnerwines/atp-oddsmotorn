@@ -12,7 +12,7 @@ import { lg, sig, KOMBO, KAND } from './kandidater.mjs';
 const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('../data/parametrar.json')));
 const { kombination, basVikt } = JSON.parse(readFileSync(fil('./ut/matchvinnare.json')));
-const rader = JSON.parse(readFileSync(fil('./ut/features.json'))).filter(r => r.ds >= '20261101');
+const rader = JSON.parse(readFileSync(fil('./ut/features.json'))).filter(r => !r.tunn).filter(r => r.ds >= '20261101');
 
 const sista = new Map();
 const mapp = fil('../data/prediktioner/');

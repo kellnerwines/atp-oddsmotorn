@@ -4,7 +4,7 @@
 // Kör: node forskning/matchvinnare.mjs  (kräver forskning/ut/features.json)
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const rader = JSON.parse(readFileSync(new URL('./ut/features.json', import.meta.url)));
+const rader = JSON.parse(readFileSync(new URL('./ut/features.json', import.meta.url))).filter(r => !r.tunn);
 const TEST = process.env.TEST ?? '20241201', SLUT = process.env.SLUT ?? '9';
 import { lg, sig, atp, KAND, KOMBO } from './kandidater.mjs';
 
