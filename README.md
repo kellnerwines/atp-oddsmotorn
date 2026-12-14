@@ -34,6 +34,12 @@
 - `node backtest.mjs` (~5 min) – rullande fönster: trimmar på åtta år som slutar för ett år sedan och redovisar på
   det senaste året (orört); parametrarna som används live trimmas på de senaste åtta åren inklusive det året. Skriver
   `data/parametrar.json` och `data/backtest.json`.
+- `node efterkalibrering.mjs` (måndagar efter backtest) – efterkalibrering av matchvinnaren (`lib/efter.mjs`): ålder, vila och
+  uppehåll (>60/>180 d), matcher senaste 30 dagarna, hemmaplan och inbördes möten, ovanpå modellens chans (logistisk regression,
+  `lib/logistisk.mjs`). Samma fönster som backtest → `data/efterkalibrering.json`. Testår dec 2025–dec 2026: logloss 0,6167 → 0,6119
+  (ATP-nivå 0,6116 → 0,6036). Saknas filen används modellens chans oförändrad. Underlag: `forskning/RAPPORT.md`.
+- Challenger har egen dagsformsspridning (`sdChallenger` i parametrar.json, trimmas i backtest.mjs på var fjärde komplett
+  Challengermatch): med ATP-nivåns sd räknade modellen ca 0,6 games för mycket per Challengermatch.
 - `node prediktera.mjs` – modellens sannolikhet och fair odds för varje utfall i senaste Kambi-hämtningen,
   marknadens sannolikhet (marginal borträknad) och förväntat värde → `data/prediktioner/latest.json`.
 
@@ -53,6 +59,8 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   modellen ska vägas mot Kambis chans (`vag` i `lib/marknad.mjs`, logit-skala) → `data/kalibrering.json`. Fast vikt
   0,5 tills 150 matcher har resultat (de första 49: Kambi logloss 0,626 mot modellens 0,650). Värdet räknas på den
   vägda chansen; `radP` är modellens egen. Spelare med 10–19 matcher med statistik flaggas som "tunt underlag".
+- Varningsregel för set-testet (`testlage` i `lib/marknad.mjs`): när minst 300 set-spel från 2026-12-15 är avgjorda och
+  avkastningen ligger mer än två medelfel under noll visar dashboarden en tydlig varning. Spelen visas och bokförs ändå.
 - `uppfoljning.mjs` bokför gröna spel (`gront` i `lib/marknad.mjs`: ≥ 5 % värde, odds ≤ 3,5, ett per match från
   2026-12-09, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).

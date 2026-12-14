@@ -226,6 +226,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
       <div class="filter"><button type="button" id="minst50" aria-pressed="false">Bara ≥ 50 % chans</button></div>
     </div>
     <div id="fel" hidden class="fel"></div>
+    <p class="intro" id="testlage"></p>
     <div id="varde" style="display: grid; gap: 10px; min-width: 0;"></div>
   </section>
 
@@ -243,6 +244,7 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
     <h2>Uppföljning av gröna spel</h2>
     <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5, och från 15 december bara set handicap och antal set. Raden Regel nedan visar varje regel för sig.</p>
     <div class="siffror" id="uppfSiffror"></div>
+    <p class="intro" id="uppfTest"></p>
     <p class="intro" id="uppfRorelse"></p>
     <div class="tabellram" id="uppfDelar"></div>
     <div class="tabellram" id="uppfSenaste"></div>
@@ -470,8 +472,17 @@ const pil = (m, x) => {
   const ner = x.odds < s.odds;
   return `<br><span class="chip ${ner ? 'plus' : 'minus'}" title="Bokfört som grönt till ${odds(s.odds)}, nu ${odds(x.odds)}">${ner ? '↓' : '↑'} från ${odds(s.odds)}</span>`;
 };
+// Läget i testet med set-marknaderna (lib/marknad.mjs: testlage). Varnar tydligt när spelen går klart back efter 300 avgjorda.
+function testText() {
+  const T = testlage(D.spel), pc = x => `${x > 0 ? '+' : ''}${(x * 100).toFixed(1).replace('.', ',')} %`;
+  if (!T.n) return 'Set-testet (från 15 december): inga avgjorda spel ännu.';
+  const bas = `Set-testet (från 15 december): ${T.n} avgjorda spel, avkastning ${pc(T.roi)} ± ${(T.se * 100).toFixed(1).replace('.', ',')}.`;
+  if (T.varning) return `<span class="varning">Varning</span> ${bas} Efter minst ${T.minSpel} spel ligger avkastningen mer än två medelfel under noll – spelen har tydligt gått back. Fundera på att pausa.`;
+  return T.n < T.minSpel ? `${bas} Säger lite förrän ${T.minSpel} spel är avgjorda.` : `${bas} Inte tydligt negativt.`;
+}
 let visaAlla = false;
 function ritaVarde() {
+  $('testlage').innerHTML = testText();
   const rader = D.matcher.filter(m => !m.varningar.length && kommande(m) && iUrval(m))
     .map(m => ({ m, x: gront(m.marknader) })).filter(({ x }) => x && (stat.grupp === 'Alla' || grupp(x.marknad) === stat.grupp) && (!stat.minst50 || x.modellP >= 0.5))
     .sort((a, b) => b.x.varde - a.x.varde);
@@ -747,6 +758,7 @@ function rorelseText(R) {
 }
 function ritaUppfoljning() {
   const S = D.spel;
+  $('uppfTest').innerHTML = testText();
   const R = rorelse(S);
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
   const vinst = avg.filter(s => s.resultat === 'vinst');
@@ -768,6 +780,13 @@ function ritaUppfoljning() {
 }
 
 // --- Modellen
+function efterText() {
+  const E = D.efterkalibrering, k = x => String(x).replace('.', ',');
+  const sdCh = D.param.sdChallenger ? ` Challenger har egen dagsformsspridning (${k(D.param.sdChallenger)} mot ${k(D.param.sd)} på ATP-nivå): med samma spridning räknade modellen ungefär 0,6 games för mycket per Challengermatch.` : '';
+  if (!E?.test) return sdCh ? `<p>${sdCh.trim()}</p>` : '';
+  const t = E.test;
+  return `<p><b>Efterkalibrering.</b> Matchvinnarchansen justeras för ålder, vila och långa uppehåll, antal matcher senaste 30 dagarna, hemmaplan och inbördes möten – sådant som serve-/returstyrkan och Elo inte fångar. På det senaste året (${t.period[0].slice(0, 7)} – ${t.period[1].slice(0, 7)}), med vikter från åren före, sjönk logloss från ${k(t.alla.fore)} till ${k(t.alla.efter)} (ATP-nivå ${k(t.atp.fore)} → ${k(t.atp.efter)}, Challenger ${k(t.challenger.fore)} → ${k(t.challenger.efter)}). Vikterna skattas om varje måndag.${sdCh}</p>`;
+}
 function kalibText() {
   const K = D.kalibrering, v = D.param.marknadsvikt;
   if (v == null || v >= 1) return '';
@@ -785,9 +804,11 @@ function ritaModell() {
     <p><b>Spelarstyrka.</b> För varje spelare och underlag räknas ut hur många fler eller färre poäng hen vinner på serve och retur än väntat, med hänsyn till hur bra motståndarna var. Nyare matcher väger tyngre: en match från för ett halvår sedan räknas hälften.</p>
     <p><b>Från poäng till odds.</b> Ur de två spelarnas chans att vinna en poäng på egen serve räknas exakta sannolikheter för game, tiebreak, set och match. Därför hänger alla marknader ihop, från matchvinnare till games i set 1. Matchvinnaren blandas med en Elo-rating, och dagsformen läggs på som en spridning.</p>
     <p><b>Lärande.</b> Varje match flyttar spelarnas styrka: resultaten kommer dagen efter från ATP:s lottningar, och serve- och returstatistiken kommer på söndagar. Varje måndag trimmas modellens vikter om på de senaste åtta åren (nu ${per(P.live)}), så nya matcher flyttar också vikterna, men långsamt.</p>
+    ${efterText()}
     ${kalibText()}
     <p><b>Modellens odds</b> är rättvisa odds utan marginal. Kambis odds har ungefär 5–8 % marginal inbyggd, så för att ett utfall ska bli grönt måste modellen vara tydligt säkrare än marknaden.</p>
-    <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher från det senaste året (${per(P.test)}), med vikter trimmade på åren före (${per(P.trim)}). Ännu inte jämförd mot marknadens historiska odds. Det görs i uppföljningen ovan.</p>`;
+    <p class="dov">Testad på ${t.atp.blandad.n.toLocaleString('sv-SE')} ATP-matcher från det senaste året (${per(P.test)}), med vikter trimmade på åren före (${per(P.trim)}). </p>
+    <p class="dov"><b>Mot marknaden.</b> På 23 000 ATP-matcher 2016–2026 (historiska slutodds, tennis-data.co.uk; ingen Challenger) var modellen sämre än Pinnacle varje år: logloss 0,597 mot 0,582. Spel vid minst 5 % värde gav −4,7 % mot Pinnacle och −9,4 % mot Bet365, ungefär lika på alla rankingnivåer. Vägd ihop med Pinnacle tillförde modellen inget. Därför vägs den här mot Kambi, och de gröna spelen är ett test, inte ett belägg för att modellen slår marknaden (backtest 14 december).</p>`;
   const r = (n, v) => `<tr><td>${n}</td><td class="h tal">${v}</td></tr>`;
   $('backtestTabell').innerHTML = `<table class="lista"><thead><tr><th>Backtest, ATP-nivå senaste året</th><th class="h">Värde</th></tr></thead><tbody>
     ${r('Rätt vinnare, modellen', pct(t.atp.blandad.traff, 1))}${r('Rätt vinnare, bara Elo', pct(t.atp.elo.traff, 1))}

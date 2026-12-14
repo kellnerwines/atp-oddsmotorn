@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { lasAllaMatcher } from './lib/data.mjs';
 import { avgor } from './lib/avgor.mjs';
-import { gront } from './lib/marknad.mjs';
+import { gront, testlage } from './lib/marknad.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const bok = existsSync(fil('./data/spel.json')) ? JSON.parse(readFileSync(fil('./data/spel.json'))) : { spel: {} };
@@ -76,7 +76,8 @@ if (oavgjorda.length) {
   }
 }
 
+bok.testlage = testlage(Object.values(bok.spel));
 bok.uppdaterad = nu.toISOString();
 writeFileSync(fil('./data/spel.json'), JSON.stringify(bok, null, 1));
 const alla = Object.values(bok.spel);
-console.log(`${nya} nya flaggade spel, ${avgjorda} avgjorda, totalt ${alla.length} (${alla.filter(s => !s.resultat).length} öppna)`);
+console.log(`${nya} nya flaggade spel, ${avgjorda} avgjorda, totalt ${alla.length} (${alla.filter(s => !s.resultat).length} öppna)${bok.testlage.varning ? ' – VARNING: set-testet går tydligt back' : ''}`);

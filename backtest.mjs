@@ -136,6 +136,21 @@ for (const sd of [0, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05, 0.06]) {
 param.sd = bastSd.sd;
 console.log('Bäst sd:', param.sd);
 
+// Challenger får egen spridning: med ATP-nivåns sd räknade modellen ca 0,6 games för mycket per match (forskning, 2026-12-14).
+// Var fjärde kompletta Challenger-match från samma två år, för att hålla nere tiden.
+const kompletCh = x => !x.atp && komplett({ ...x, atp: true });
+const trimCh = sparade.filter(x => i(x, [TRIM[1] - 2 * AR, TRIM[1]]) && kompletCh(x)).filter((_, j) => j % 4 === 0);
+let bastCh = null;
+const sokningCh = [];
+for (const sd of [0.035, 0.04, 0.045, 0.05, 0.055]) {
+  const r = utvardera(trimCh, sd);
+  sokningCh.push({ sd, games: r.gamesLogloss, overUnder: r.overLogloss, set: r.setLogloss, medelGames: r.medelGames.bo3 });
+  console.log(`Challenger sd ${sd}: games-logloss ${r.gamesLogloss}, över/under ${r.overLogloss}, set ${r.setLogloss}, medel ${JSON.stringify(r.medelGames.bo3)}`);
+  if (!bastCh || samlad(r) < samlad(bastCh)) bastCh = r;
+}
+param.sdChallenger = bastCh.sd;
+console.log('Bäst sd Challenger:', param.sdChallenger, `(${trimCh.length} matcher)`);
+
 const test = utvardera(alla.filter(komplett), param.sd);
 const o = test.rader;
 const frekv = (f) => { const d = {}; for (const r of o) d[f(r)] = (d[f(r)] ?? 0) + 1 / o.length; return d; };
@@ -157,6 +172,7 @@ console.log('Kalibrering matchvinnare:', JSON.stringify(kalibMatch));
 
 // Live: vikterna från de senaste åtta åren; dagsformens spridning från testen (stabil, kräver kompletta setresultat)
 paramLive.sd = param.sd;
+paramLive.sdChallenger = param.sdChallenger;
 const perioder = { trim: period(TRIM), test: period(TEST), live: period(LIVE) };
 writeFileSync(new URL('./data/parametrar.json', import.meta.url), JSON.stringify({ ...paramLive, trimmad: new Date().toISOString(), trimperiod: perioder.live }, null, 1));
-writeFileSync(new URL('./data/backtest.json', import.meta.url), JSON.stringify({ korning: new Date().toISOString(), param, paramLive, perioder, sokning: resultat, test: rapport, kalibMatch, marknader: marknadsrapport }, null, 1));
+writeFileSync(new URL('./data/backtest.json', import.meta.url), JSON.stringify({ korning: new Date().toISOString(), param, paramLive, perioder, sokning: resultat, test: rapport, kalibMatch, marknader: marknadsrapport, sokningSdChallenger: sokningCh }, null, 1));
