@@ -431,7 +431,7 @@ function sammanfattning(m, x) {
     rader.push(`<p>Grönt spel: <b>${esc(utfallKort(x, m))}</b> (${esc(marknadsnamn(x.marknad))}) på ${odds(x.odds)} · Kambi ${pct(x.marknadP)} · modellen ${pct(x.modellP)}</p>`);
     const ot = oppningText(m, x); if (ot) rader.push(`<p class="dov">${ot}</p>`);
   }
-  // Brutna matcher/walkovers senaste 14 dagarna (Tennis Explorer)
+  // Brutna matcher/walkovers senaste 14 dagarna (ATP:s data)
   for (const [namn, l] of [[m.hemma, m.skadorA], [m.borta, m.skadorB]]) for (const r of l ?? [])
     rader.push(`<p class="sf-varn">⚠ ${esc(namn)} ${r.orsak === 'walkover' ? 'lämnade walkover' : `bröt match${r.stallning ? ` vid ${esc(r.stallning)}` : ''}`} ${klocka(r.datum).replace(/ \d\d:\d\d$/, '')} (${esc(r.turnering)})</p>`);
   const fe = forEmot(m);

@@ -9,14 +9,14 @@ const { spelare } = las('./data/profiler.json');
 const backtest = las('./data/backtest.json');
 const bok = las('./data/spel.json') ?? { spel: {} };
 const analyser = las('./data/analyser.json')?.matcher ?? {};
-// Brutna matcher/walkovers senaste 14 dagarna (hamta-skador.mjs). Tennis Explorer skriver "Efternamn F.":
-// spelaren matchar om hela namnet slutar på efternamnet och förnamnet börjar på initialen.
+// Brutna matcher/walkovers senaste 14 dagarna (hamta-skador.mjs, fullständiga namn ur ATP:s data). Matchar på
+// hela namnet, annars på efternamn + förnamnets initial (Kambi och ATP stavar ibland förnamn olika).
 const skador = las('./data/skador.json')?.rader ?? [];
 const skadorFor = namn => {
-  const n = normalisera(namn);
+  const n = normalisera(namn), nd = n.split(' ');
   return skador.filter(r => {
-    const delar = normalisera(r.namn).split(' '), init = delar.pop(), efter = delar.join(' ');
-    return efter && n.endsWith(' ' + efter) && n.startsWith(init) && Date.now() - new Date(r.datum) <= 14 * 864e5;
+    const s = normalisera(r.namn), sd = s.split(' ');
+    return (s === n || (sd.at(-1) === nd.at(-1) && sd[0][0] === nd[0][0])) && Date.now() - new Date(r.datum) <= 14 * 864e5;
   });
 };
 // Öppningsodds ur slutodds.mjs (data/oddshistorik): kompakt, nyckel marknad|utfall|linje → odds
