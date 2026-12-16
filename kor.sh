@@ -45,7 +45,9 @@ trap 'rmdir data/.las' EXIT
     git -C pages add -A && git -C pages commit -q --amend -m "Dashboard $(date '+%F %H:%M')"
     # Tre försök med en minuts paus (pushen 14/12 kväll föll på "Connection reset by peer")
     OK=0
-    for F in 1 2 3; do git -C pages push -q -f origin gh-pages && { OK=1; break; }; [ $F -lt 3 ] && sleep 60; done
+    # Tidsgränser på ssh: pushen 15/12 kväll hängde i 16 timmar på en död anslutning, och då startar launchd inga nya körningar
+    SSHCMD="$(git -C pages config core.sshCommand || echo ssh) -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+    for F in 1 2 3; do git -C pages -c core.sshCommand="$SSHCMD" push -q -f origin gh-pages && { OK=1; break; }; [ $F -lt 3 ] && sleep 60; done
     [ $OK = 1 ] && echo "publicerad på GitHub Pages" || echo "publicering misslyckades"
   fi
 } >> "$LOGG" 2>&1
