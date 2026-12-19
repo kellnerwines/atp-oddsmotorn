@@ -67,6 +67,12 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,
   över/under games, raka set mot avgörande set, marknadstyp, modellens chans och odds – med modellens och Kambis
   väntade träff bredvid.
+- `backtest-grona.mjs` (i varje körning, efter uppfoljning) spelar upp alla sparade prediktioner (`data/prediktioner/`) i
+  tidsordning och bokför spel som om varje regel för gröna spel hade gällt hela tiden: regel 1 (alla ≥ 5 %), regel 2 (ett per
+  match, odds ≤ 3,5) och regel 3 (som 2 men bara set handicap och antal set). Odds och vägd chans tas som de var i varje bygge,
+  så ingen efterhandskunskap – men regel 3 valdes på matcherna före bytet 14/12 kväll, så bara spelen efter är ett ärligt test.
+  → `data/grona-backtest.json`. Återskapar de faktiskt bokförda spelen (alla 19 med regel 2, alla med regel 3). Dashboarden visar
+  en jämförelsetabell och låter uppföljningen växla mellan ny regel bakåt, gamla regeln bakåt och faktiskt bokförda.
 - `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`): ett anrop till Kambis tennislista;
   nya matcher sparas med alla marknader som öppningsodds och matcher som börjar inom 40 minuter som slutodds →
   `data/oddshistorik/<matchId>.json` (för att mäta om Kambi rör sig mot modellen från utläggning till start). Öppna

@@ -244,6 +244,9 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   <section>
     <h2>Uppföljning av gröna spel</h2>
     <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5, och från 15 december bara set handicap och antal set. Raden Regel nedan visar varje regel för sig.</p>
+    <p class="intro" id="uppfBacktest"></p>
+    <div class="tabellram" id="uppfJamfor"></div>
+    <div class="filter" id="filterUppf" role="group" aria-label="Visa spel enligt"></div>
     <div class="siffror" id="uppfSiffror"></div>
     <p class="intro" id="uppfTest"></p>
     <p class="intro" id="uppfRorelse"></p>
@@ -342,7 +345,8 @@ $('hamta').onclick = hamtaOdds;
 const NIVAER = ['Alla', 'Grand Slam', 'ATP', 'Challenger'];
 const NIVAORDNING = { 'Grand Slam': 0, ATP: 1, Challenger: 2 };
 const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
-const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '', minst50: false };
+const UPPF = ['Ny regel bakåt', 'Gamla regeln bakåt', 'Faktiskt bokförda'];
+const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '', minst50: false, uppf: UPPF[0] };
 try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}'), { sok: '' }); } catch {}
 // lista: värden eller [värde, antal]; antal 0 → knappen går inte att välja
 function knappar(el, lista, nyckel) {
@@ -720,7 +724,7 @@ function uppfRad(etikett, spel) {
     <td${litet}>${p(medel(s => s.modellP))}</td><td${litet}>${p(medel(s => s.marknadP))}</td><td${litet}>${avg.length ? pct(netto / avg.length, 1) : '–'}</td></tr>`;
 }
 const RAKA = /^(\d)-0$|^0-(\d)$/;
-function uppdelning(S) {
+function uppdelning(S, bakat) {
   const komma = x => String(x).replace('.', ',');
   const tg = S.filter(s => s.marknad === 'Total Games');
   const snittLinje = ut => { const l = tg.filter(s => s.utfall === ut).map(s => s.linje); return l.length ? ` (snittlinje ${komma((l.reduce((a, b) => a + b, 0) / l.length).toFixed(1))})` : ''; };
@@ -729,7 +733,9 @@ function uppdelning(S) {
   const flerSet = s => (s.marknad === 'Set Betting' && !RAKA.test(s.utfall)) || (s.marknad === 'Total Sets' && s.utfall === 'Over');
   const ODDS = [['under 1,60', 0, 1.6], ['1,60–2,19', 1.6, 2.2], ['2,20–3,49', 2.2, 3.5], ['3,50 och över', 3.5, 1e9]];
   const delar = [
-    ['Regel', [['Alla utfall ≥ 5 % (t.o.m. 8/12)', S.filter(s => !s.regel)], ['Ett per match, odds ≤ 3,5 (9–14/12)', S.filter(s => s.regel === 2)], ['Bara set, test (från 15/12)', S.filter(s => s.regel === 3)]]],
+    bakat ? ['Period', [['Före bytet (regel 3 valdes på de här matcherna)', S.filter(s => s.flaggad < D.gronaBacktest.byte)], ['Efter bytet 14/12 kväll (orört)', S.filter(s => s.flaggad >= D.gronaBacktest.byte)]]]
+      : ['Regel', [['Alla utfall ≥ 5 % (t.o.m. 8/12)', S.filter(s => !s.regel)], ['Ett per match, odds ≤ 3,5 (9–14/12)', S.filter(s => s.regel === 2)], ['Bara set, test (från 15/12)', S.filter(s => s.regel === 3)]]],
+    ['Set handicap', [['−1,5 (vinner i raka set)', S.filter(s => s.marknad === 'Set Handicap' && s.linje < 0)], ['+1,5 (tar minst ett set)', S.filter(s => s.marknad === 'Set Handicap' && s.linje > 0)]]],
     ['Tour', [...new Set(S.map(s => s.niva))].sort((a, b) => (NIVAORDNING[a] ?? 9) - (NIVAORDNING[b] ?? 9)).map(n => [esc(n), S.filter(s => s.niva === n)])],
     ['Favorit eller underdog (lägst odds i marknaden)', [['Favorit', S.filter(s => s.favorit === true)], ['Underdog', S.filter(s => s.favorit === false)]]],
     ['Matchvinnare', [['Favorit', S.filter(s => s.marknad === 'Match Odds' && s.favorit === true)], ['Underdog', S.filter(s => s.marknad === 'Match Odds' && s.favorit === false)]]],
@@ -761,8 +767,31 @@ function rorelseText(R) {
   const dom = R.n < MIN ? `för få spel för en slutsats än (${R.n} av minst ${MIN})` : R.snitt > 0.01 ? '<span class="chip plus">marknaden rör sig åt modellens håll</span>' : R.snitt < -0.01 ? '<span class="chip minus">marknaden rör sig bort från modellen</span>' : '<span class="chip noll">ingen tydlig rörelse</span>';
   return `<b>Oddsrörelse:</b> ${R.n} gröna spel har slutodds. Oddset sjönk före start i ${R.ner}, steg i ${R.upp}, i snitt ${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)} (plus betyder att vi fick bättre odds än slutoddset): ${dom}.`;
 }
+// Backtest av reglerna (backtest-grona.mjs): varje regel tillämpad på alla sparade byggen, med odds och vägd chans
+// som de var då. Regel 3 valdes 14/12 på matcherna före – bara spelen efter bytet är orörda.
+const se = x => (x * 100).toFixed(1).replace('.', ',');
+function jamforTabell() {
+  const G = D.gronaBacktest;
+  if (!G) return '';
+  const rad = (e, x) => { const litet = x.avgjorda < 10 ? ' class="h tal dov"' : ' class="h tal"'; return `<tr><td>${e}</td><td class="h tal">${x.spel}</td><td class="h tal">${x.avgjorda}</td><td${litet}><b>${x.avgjorda ? pct(x.vinster / x.avgjorda) : '–'}</b></td><td${litet}>${x.avgjorda ? pct(x.modellVantade) : '–'}</td><td${litet}>${x.avgjorda ? pct(x.kambiVantade) : '–'}</td><td${litet}>${x.roi == null ? '–' : `${pct(x.roi, 1)} <span class="dov">± ${se(x.se ?? 0)}</span>`}</td></tr>`; };
+  const P = [['alla', 'Hela perioden'], ['fore', 'Före bytet'], ['efter', 'Efter bytet (orört)']];
+  return `<table class="lista"><thead><tr><th>Regel, bakåt i tiden</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Modellen väntade</th><th class="h">Kambi väntade</th><th class="h">Avkastning ± medelfel</th></tr></thead><tbody>${
+    [['3', 'Ny: bara set handicap och antal set'], ['2', 'Gammal: ett per match, odds ≤ 3,5'], ['1', 'Äldst: alla utfall ≥ 5 %']].map(([r, namn]) => `<tr class="delrubrik"><td colspan="7">${namn}</td></tr>` + P.map(([p, e]) => rad(e, G.regler[r].sammanfattning[p])).join('')).join('')
+  }</tbody></table>`;
+}
+function backtestText() {
+  const G = D.gronaBacktest;
+  if (!G) return '';
+  const N = G.regler['3'].sammanfattning.alla, O = G.regler['2'].sammanfattning.alla;
+  return `<b>Reglerna bakåt i tiden.</b> Varje regel tillämpad på alla sparade byggen ${G.forsta?.slice(8, 10).replace(/^0/, '')}/${G.forsta?.slice(5, 7).replace(/^0/, '')}–${G.sista?.slice(8, 10).replace(/^0/, '')}/${G.sista?.slice(5, 7).replace(/^0/, '')}, med Kambis odds och modellens vägda chans som de var just då (ingen efterhandskunskap). Den nya regeln hade gett ${N.avgjorda} avgjorda spel med ${N.avgjorda ? pct(N.vinster / N.avgjorda) : '–'} träff och ${N.roi == null ? '–' : pct(N.roi, 1)} avkastning, den gamla ${O.avgjorda} spel med ${O.avgjorda ? pct(O.vinster / O.avgjorda) : '–'} och ${O.roi == null ? '–' : pct(O.roi, 1)}. Medelfelen är stora: skillnaden mellan reglerna går inte att skilja från slumpen än. Regel 3 valdes på matcherna före bytet, så bara raden Efter bytet är ett ärligt test.`;
+}
 function ritaUppfoljning() {
-  const S = D.spel;
+  const G = D.gronaBacktest, bakat = G && stat.uppf !== UPPF[2];
+  if (!G) stat.uppf = UPPF[2];
+  $('uppfBacktest').innerHTML = backtestText();
+  $('uppfJamfor').innerHTML = jamforTabell();
+  knappar($('filterUppf'), G ? UPPF : [UPPF[2]], 'uppf');
+  const S = bakat ? G.regler[stat.uppf === UPPF[0] ? '3' : '2'].spel : D.spel;
   $('uppfTest').innerHTML = testText();
   const R = rorelse(S);
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
@@ -776,7 +805,7 @@ function ritaUppfoljning() {
     ['Oddsrörelse till start', R.n ? `${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)}` : '–'],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
   $('uppfRorelse').innerHTML = rorelseText(R);
-  $('uppfDelar').innerHTML = uppdelning(S);
+  $('uppfDelar').innerHTML = uppdelning(S, bakat);
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
   $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${
