@@ -12,6 +12,8 @@ const bok = las('./data/spel.json') ?? { spel: {} };
 const gb = las('./data/grona-backtest.json');
 const kort = s => ({ start: s.start, niva: s.niva, hemma: s.hemma, borta: s.borta, marknad: s.marknad, utfall: s.utfall, linje: s.linje, odds: s.odds, modellP: s.modellP, marknadP: s.marknadP, varde: s.varde, flaggad: s.flaggad, resultat: s.resultat, slutOdds: s.slutOdds });
 const gronaBacktest = gb && { byggd: gb.byggd, byte: gb.byte, forsta: gb.forsta, sista: gb.sista, regler: Object.fromEntries(Object.entries(gb.regler).map(([r, R]) => [r, { namn: R.namn, sammanfattning: R.sammanfattning, ...(r !== '1' && { spel: R.spel.map(kort) }) }])) };
+// Modell mot Kambi per marknad och period, och oddsrörelser (modell-mot-kambi.mjs)
+const modellMotKambi = las('./data/modell-mot-kambi.json');
 const analyser = las('./data/analyser.json')?.matcher ?? {};
 // Brutna matcher/walkovers senaste 14 dagarna (hamta-skador.mjs, fullständiga namn ur ATP:s data). Matchar på
 // hela namnet, annars på efternamn + förnamnets initial (Kambi och ATP stavar ibland förnamn olika).
@@ -50,6 +52,7 @@ const data = {
   matcher,
   spel: Object.values(bok.spel).sort((a, b) => (a.start < b.start ? 1 : -1)),
   gronaBacktest,
+  modellMotKambi,
   backtest: backtest && { test: backtest.test, marknader: { ...backtest.marknader }, korning: backtest.korning, kalibMatch: backtest.kalibMatch, perioder: backtest.perioder, paramLive: backtest.paramLive },
 };
 const mall = readFileSync(fil('./dashboard/mall.html'), 'utf8');

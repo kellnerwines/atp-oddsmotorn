@@ -82,6 +82,7 @@ section > * { min-width: 0; }
 .chip { display: inline-block; font: 600 .72rem var(--mono); padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
 .chip.plus { background: var(--plusbg); color: var(--plus); }
 .chip.minus { background: var(--minusbg); color: var(--minus); }
+.lista b.plus { color: var(--plus); } .lista b.minus { color: var(--minus); }
 .chip.noll { background: var(--panel2); color: var(--dov); }
 .yta { display: inline-block; font: 600 .66rem var(--brod); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 3px; color: #fff; }
 .yta.hard { background: var(--hard); } .yta.grus { background: var(--grus); } .yta.gras { background: var(--gras); } .yta.inomhus { background: var(--inomhus); }
@@ -253,6 +254,14 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
     <div class="tabellram" id="uppfDelar"></div>
     <div class="tabellram" id="uppfSenaste"></div>
     <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera gröna utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Spel bokförda före 8 december kl 17.30 räknades på modellens egen chans, senare på den vägda chansen (se Så fungerar modellen). Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
+  </section>
+
+  <section>
+    <h2>Modell mot Kambi</h2>
+    <p class="intro" id="mkText"></p>
+    <div class="tabellram" id="mkTabell"></div>
+    <p class="intro" id="mkRorelse"></p>
+    <p class="notis">Logloss: hur väl chanserna stämde med utfallen – lägre är bättre, och 0,69 är vad en ren gissning på 50 % ger. Varje utfall i varje marknad räknas för sig, med den senaste prediktionen före start. Modellen: modellens egen chans. Kambi: Kambis chans med marginalen borträknad. Vägd: modellen vägd mot Kambi med dagens vikt. Skillnad: modellen minus Kambi, minus betyder att modellen träffade bättre. Medelfelet räknas med matchen som enhet, eftersom utfallen i samma match hänger ihop. En skillnad mindre än två medelfel kan vara slump.</p>
   </section>
 
   <section>
@@ -785,6 +794,28 @@ function backtestText() {
   const N = G.regler['3'].sammanfattning.alla, O = G.regler['2'].sammanfattning.alla;
   return `<b>Reglerna bakåt i tiden.</b> Varje regel tillämpad på alla sparade byggen ${G.forsta?.slice(8, 10).replace(/^0/, '')}/${G.forsta?.slice(5, 7).replace(/^0/, '')}–${G.sista?.slice(8, 10).replace(/^0/, '')}/${G.sista?.slice(5, 7).replace(/^0/, '')}, med Kambis odds och modellens vägda chans som de var just då (ingen efterhandskunskap). Den nya regeln hade gett ${N.avgjorda} avgjorda spel med ${N.avgjorda ? pct(N.vinster / N.avgjorda) : '–'} träff och ${N.roi == null ? '–' : pct(N.roi, 1)} avkastning, den gamla ${O.avgjorda} spel med ${O.avgjorda ? pct(O.vinster / O.avgjorda) : '–'} och ${O.roi == null ? '–' : pct(O.roi, 1)}. Medelfelen är stora: skillnaden mellan reglerna går inte att skilja från slumpen än. Regel 3 valdes på matcherna före bytet, så bara raden Efter bytet är ett ärligt test.`;
 }
+// --- Modell mot Kambi (modell-mot-kambi.mjs)
+function ritaModellMotKambi() {
+  const M = D.modellMotKambi;
+  if (!M) { $('mkText').textContent = 'Ingen jämförelse ännu.'; return; }
+  const k = (x, d = 3) => x == null ? '–' : x.toFixed(d).replace('.', ',');
+  const tecken = x => `${x > 0 ? '+' : ''}${k(x)}`;
+  const G = [['alla', 'Alla marknader'], ['matchvinnare', 'Matchvinnare'], ['set', 'Set-marknader'], ['games', 'Games-marknader']];
+  const byte = `${M.byte.slice(8, 10).replace(/^0/, '')}/${M.byte.slice(5, 7).replace(/^0/, '')}`;
+  const P = [['efter', `Från ${byte} (efterkalibrering)`], ['fore', 'Före'], ['alla', 'Hela perioden']];
+  const rad = (namn, x) => !x?.matcher ? `<tr><td>${namn}</td><td class="h tal dov" colspan="5">inga matcher</td></tr>`
+    : `<tr><td>${namn}</td><td class="h tal">${x.matcher}</td><td class="h tal">${k(x.modell)}</td><td class="h tal">${k(x.kambi)}</td><td class="h tal">${k(x.vagd)}</td><td class="h tal"><b class="${Math.abs(x.diff) >= 2 * x.se ? (x.diff < 0 ? 'plus' : 'minus') : ''}">${tecken(x.diff)}</b> <span class="dov">± ${k(x.se)}</span></td></tr>`;
+  $('mkTabell').innerHTML = `<table class="lista"><thead><tr><th>Logloss</th><th class="h">Matcher</th><th class="h">Modellen</th><th class="h">Kambi</th><th class="h">Vägd</th><th class="h">Skillnad ± medelfel</th></tr></thead><tbody>${
+    P.map(([p, namn]) => `<tr class="delrubrik"><td colspan="6">${namn}</td></tr>` + G.map(([g, gn]) => rad(gn, M.tabell[p][g])).join('')).join('')
+  }</tbody></table>`;
+  const e = M.tabell.efter.alla, a = M.tabell.alla.alla;
+  const bedom = x => !x?.matcher ? 'inga matcher ännu' : Math.abs(x.diff) < 2 * x.se ? `skillnaden ${tecken(x.diff)} är mindre än två medelfel, alltså inom slumpen` : x.diff < 0 ? `modellen träffar tydligt bättre (${tecken(x.diff)}, mer än två medelfel)` : `Kambi träffar tydligt bättre (${tecken(x.diff)}, mer än två medelfel)`;
+  $('mkText').innerHTML = `Hur modellens chanser stämt mot utfallen jämfört med Kambis, på ${a.matcher} matcher med sparade odds och resultat. Från ${byte}: ${bedom(e)}. Hela perioden: ${bedom(a)}. Den vägda chansen består just nu av ${Math.round(M.vikt * 100)} % modell och ${Math.round((1 - M.vikt) * 100)} % Kambi.`;
+  const R = M.rorelse, sum = g => R[g].mot + R[g].bort;
+  const del = (g, namn) => sum(g) ? `${namn} ${R[g].mot} mot och ${R[g].bort} bort` : null;
+  const delar = [del('matchvinnare', 'matchvinnare'), del('set', 'set'), del('games', 'games')].filter(Boolean);
+  $('mkRorelse').innerHTML = R.matcher ? `<b>Oddsrörelse till start.</b> I ${R.matcher} matcher där Kambis första odds sparats: när modellen avvek minst 3 procentenheter och oddset sedan rörde sig, rörde det sig mot modellen respektive bort från den: ${delar.join(', ')}. Rör sig oddsen oftast mot modellen har den sett något före Kambi. Rör de sig bort lönar det sig att vänta med spelen till nära start.` : '';
+}
 function ritaUppfoljning() {
   const G = D.gronaBacktest, bakat = G && stat.uppf !== UPPF[2];
   if (!G) stat.uppf = UPPF[2];
@@ -857,7 +888,7 @@ function ritaModell() {
 function rita() {
   knappar($('filterNiva'), NIVAER.map(v => [v, D.matcher.filter(m => kommande(m) && (v === 'Alla' || m.niva === v)).length]), 'niva');
   knappar($('filterMarknad'), grupper, 'grupp');
-  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModell();
+  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModellMotKambi(); ritaModell();
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-oppna]');
