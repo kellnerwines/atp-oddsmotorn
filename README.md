@@ -61,12 +61,22 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   vägda chansen; `radP` är modellens egen. Spelare med 10–19 matcher med statistik flaggas som "tunt underlag".
 - Varningsregel för set-testet (`testlage` i `lib/marknad.mjs`): när minst 300 set-spel från 2026-12-15 är avgjorda och
   avkastningen ligger mer än två medelfel under noll visar dashboarden en tydlig varning. Spelen visas och bokförs ändå.
+- `modell-mot-kambi.mjs` (varje körning, efter uppföljningen): logloss för modellens chans, Kambis och den vägda per
+  marknadsgrupp (matchvinnare, set, games) och period (före/från 15/12, då efterkalibreringen kom in), med medelfel där
+  matchen är enheten. Dessutom om Kambis odds rör sig mot eller bort från modellen från första odds till start
+  (data/oddshistorik). → `data/modell-mot-kambi.json`, panelen "Modell mot Kambi" på dashboarden.
 - `uppfoljning.mjs` bokför gröna spel (`gront` i `lib/marknad.mjs`: ≥ 5 % värde, odds ≤ 3,5, ett per match från
   2026-12-09, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
   Varje spel får `favorit` (lägst odds i sin marknad). Dashboarden delar upp träffen per tour, favorit/underdog,
   över/under games, raka set mot avgörande set, marknadstyp, modellens chans och odds – med modellens och Kambis
   väntade träff bredvid.
+- `backtest-grona.mjs` (i varje körning, efter uppfoljning) spelar upp alla sparade prediktioner (`data/prediktioner/`) i
+  tidsordning och bokför spel som om varje regel för gröna spel hade gällt hela tiden: regel 1 (alla ≥ 5 %), regel 2 (ett per
+  match, odds ≤ 3,5) och regel 3 (som 2 men bara set handicap och antal set). Odds och vägd chans tas som de var i varje bygge,
+  så ingen efterhandskunskap – men regel 3 valdes på matcherna före bytet 14/12 kväll, så bara spelen efter är ett ärligt test.
+  → `data/grona-backtest.json`. Återskapar de faktiskt bokförda spelen (alla 19 med regel 2, alla med regel 3). Dashboarden visar
+  en jämförelsetabell och låter uppföljningen växla mellan ny regel bakåt, gamla regeln bakåt och faktiskt bokförda.
 - `slutodds.mjs` (launchd var 30:e minut, egen plist `se.kellner.atp-odds-slutodds`): ett anrop till Kambis tennislista;
   nya matcher sparas med alla marknader som öppningsodds och matcher som börjar inom 40 minuter som slutodds →
   `data/oddshistorik/<matchId>.json` (för att mäta om Kambi rör sig mot modellen från utläggning till start). Öppna
@@ -74,9 +84,11 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - `hamta-analyser.mjs` (i varje körning) söker Bing Nyheters RSS per kommande match (båda namnen, och efternamnen +
   "prediction") och sparar högst fyra rubriker med källa, datum och länk → `data/analyser.json`. Matchens egen
   förhandsanalys (t.ex. Tennis Tonic "A vs B") först. Texterna hämtas aldrig; prediktionsmarknader sorteras bort.
-- `hamta-skador.mjs` (i varje körning) läser Tennis Explorers lista över brutna matcher och walkovers (ett anrop,
-  robots.txt tillåter den), bara herrar på ATP/Challenger, 21 dagar → `data/skador.json`. Visas som varning i
-  matchhuvudet och i sammanfattningen (namn matchas på efternamn + initial, senaste 14 dagarna).
+- `hamta-skador.mjs` (i varje körning) plockar brutna matcher och walkovers ur data vi redan har: ATP:s dagliga
+  lottningar (`data/dagliga.json`, dagen efter) och veckodatan (även walkovers, daterade till turneringens start).
+  Inga externa anrop. ATP/Challenger, 21 dagar → `data/skador.json`. Visas som varning i matchhuvudet och i
+  sammanfattningen (hela namnet eller efternamn + initial, senaste 14 dagarna). Tennis Explorers lista, som
+  användes förut, försvann i december 2026 (sajten skickar vidare till Flashscore).
 - Dashboarden: "Kolla match" vid varje grönt spel gör ett anrop till Kambi från webbläsaren (matchen kvar? spelet
   öppet? odds nu mot när det blev grönt) och en länk öppnar en Google News-sökning på båda spelarna + skada/återbud
   senaste veckan. Ingen nyckel, inget sparas.
@@ -96,10 +108,13 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
 
 ## GitHub Pages
-`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn.git` (en gång) skapar
+Sidan publiceras från ett eget publikt repo, kellnerwines/atp-oddsmotorn-sida
+(https://kellnerwines.github.io/atp-oddsmotorn-sida/), så att det här kodrepot kan vara privat. Sidan har
+`noindex` men är öppen för den som har länken.
+`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn-sida.git` (en gång) skapar
 `~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
 gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
-`~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
+`~/.ssh/atp_odds_sida`, som bara har skrivrätt i sidrepot.
 
 ## ATP-ranking
 `hamta-ranking.mjs` hämtar ATP:s officiella singelranking (PDF på protennislive.com) högst en gång i veckan och

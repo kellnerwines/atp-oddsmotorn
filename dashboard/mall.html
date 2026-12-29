@@ -1,4 +1,5 @@
 <title>ATP-oddsmotorn</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -82,6 +83,7 @@ section > * { min-width: 0; }
 .chip { display: inline-block; font: 600 .72rem var(--mono); padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
 .chip.plus { background: var(--plusbg); color: var(--plus); }
 .chip.minus { background: var(--minusbg); color: var(--minus); }
+.lista b.plus { color: var(--plus); } .lista b.minus { color: var(--minus); }
 .chip.noll { background: var(--panel2); color: var(--dov); }
 .yta { display: inline-block; font: 600 .66rem var(--brod); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 3px; color: #fff; }
 .yta.hard { background: var(--hard); } .yta.grus { background: var(--grus); } .yta.gras { background: var(--gras); } .yta.inomhus { background: var(--inomhus); }
@@ -244,12 +246,23 @@ table.lista tr.delrubrik td { font: 600 .72rem var(--display); text-transform: u
   <section>
     <h2>Uppföljning av gröna spel</h2>
     <p class="intro">Här följs alla utfall som var gröna (minst +5 % värde) när sidan byggdes på morgonen eller kvällen. Varje grönt utfall räknas som ett spel på 1 enhet till Kambis odds just då. Matcher med gul varning räknas inte, och utfall som blir gröna först när du hämtar nya odds på sidan räknas inte heller. Till och med 8 december räknades alla utfall med minst 5 % värde, även flera i samma match och långa odds. Från 9 december räknas bara ett spel per match, med odds högst 3,5, och från 15 december bara set handicap och antal set. Raden Regel nedan visar varje regel för sig.</p>
+    <p class="intro" id="uppfBacktest"></p>
+    <div class="tabellram" id="uppfJamfor"></div>
+    <div class="filter" id="filterUppf" role="group" aria-label="Visa spel enligt"></div>
     <div class="siffror" id="uppfSiffror"></div>
     <p class="intro" id="uppfTest"></p>
     <p class="intro" id="uppfRorelse"></p>
     <div class="tabellram" id="uppfDelar"></div>
     <div class="tabellram" id="uppfSenaste"></div>
     <p class="notis">Träff: andel avgjorda spel som gick in. Modellen väntade / Kambi väntade: genomsnittlig chans enligt modellen respektive Kambi (marginalen borträknad) för samma spel – ligger träffen närmare Kambis siffra än modellens är modellen för optimistisk i den gruppen. Grå siffror: färre än 10 avgjorda spel. Flera gröna utfall i samma match räknas som egna spel, så en enda match kan svänga en grupp. Spel bokförda före 8 december kl 17.30 räknades på modellens egen chans, senare på den vägda chansen (se Så fungerar modellen). Resultaten kommer från ATP:s lottningar dagen efter. Räkna med några hundra avgjorda spel innan träffprocent och avkastning säger något om modellen.</p>
+  </section>
+
+  <section>
+    <h2>Modell mot Kambi</h2>
+    <p class="intro" id="mkText"></p>
+    <div class="tabellram" id="mkTabell"></div>
+    <p class="intro" id="mkRorelse"></p>
+    <p class="notis">Logloss: hur väl chanserna stämde med utfallen – lägre är bättre, och 0,69 är vad en ren gissning på 50 % ger. Varje utfall i varje marknad räknas för sig, med den senaste prediktionen före start. Modellen: modellens egen chans. Kambi: Kambis chans med marginalen borträknad. Vägd: modellen vägd mot Kambi med dagens vikt. Skillnad: modellen minus Kambi, minus betyder att modellen träffade bättre. Medelfelet räknas med matchen som enhet, eftersom utfallen i samma match hänger ihop. En skillnad mindre än två medelfel kan vara slump.</p>
   </section>
 
   <section>
@@ -342,7 +355,8 @@ $('hamta').onclick = hamtaOdds;
 const NIVAER = ['Alla', 'Grand Slam', 'ATP', 'Challenger'];
 const NIVAORDNING = { 'Grand Slam': 0, ATP: 1, Challenger: 2 };
 const grupper = ['Alla', 'Matchvinnare', 'Set', 'Games', 'Handikapp', 'Servegame'];
-const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '', minst50: false };
+const UPPF = ['Ny regel bakåt', 'Gamla regeln bakåt', 'Faktiskt bokförda'];
+const stat = { niva: 'Alla', grupp: 'Alla', turn: 'Alla', sort: 'Tid', sok: '', minst50: false, uppf: UPPF[0] };
 try { Object.assign(stat, JSON.parse(localStorage.getItem('filter') || '{}'), { sok: '' }); } catch {}
 // lista: värden eller [värde, antal]; antal 0 → knappen går inte att välja
 function knappar(el, lista, nyckel) {
@@ -431,7 +445,7 @@ function sammanfattning(m, x) {
     rader.push(`<p>Grönt spel: <b>${esc(utfallKort(x, m))}</b> (${esc(marknadsnamn(x.marknad))}) på ${odds(x.odds)} · Kambi ${pct(x.marknadP)} · modellen ${pct(x.modellP)}</p>`);
     const ot = oppningText(m, x); if (ot) rader.push(`<p class="dov">${ot}</p>`);
   }
-  // Brutna matcher/walkovers senaste 14 dagarna (Tennis Explorer)
+  // Brutna matcher/walkovers senaste 14 dagarna (ATP:s data)
   for (const [namn, l] of [[m.hemma, m.skadorA], [m.borta, m.skadorB]]) for (const r of l ?? [])
     rader.push(`<p class="sf-varn">⚠ ${esc(namn)} ${r.orsak === 'walkover' ? 'lämnade walkover' : `bröt match${r.stallning ? ` vid ${esc(r.stallning)}` : ''}`} ${klocka(r.datum).replace(/ \d\d:\d\d$/, '')} (${esc(r.turnering)})</p>`);
   const fe = forEmot(m);
@@ -720,7 +734,7 @@ function uppfRad(etikett, spel) {
     <td${litet}>${p(medel(s => s.modellP))}</td><td${litet}>${p(medel(s => s.marknadP))}</td><td${litet}>${avg.length ? pct(netto / avg.length, 1) : '–'}</td></tr>`;
 }
 const RAKA = /^(\d)-0$|^0-(\d)$/;
-function uppdelning(S) {
+function uppdelning(S, bakat) {
   const komma = x => String(x).replace('.', ',');
   const tg = S.filter(s => s.marknad === 'Total Games');
   const snittLinje = ut => { const l = tg.filter(s => s.utfall === ut).map(s => s.linje); return l.length ? ` (snittlinje ${komma((l.reduce((a, b) => a + b, 0) / l.length).toFixed(1))})` : ''; };
@@ -729,7 +743,9 @@ function uppdelning(S) {
   const flerSet = s => (s.marknad === 'Set Betting' && !RAKA.test(s.utfall)) || (s.marknad === 'Total Sets' && s.utfall === 'Over');
   const ODDS = [['under 1,60', 0, 1.6], ['1,60–2,19', 1.6, 2.2], ['2,20–3,49', 2.2, 3.5], ['3,50 och över', 3.5, 1e9]];
   const delar = [
-    ['Regel', [['Alla utfall ≥ 5 % (t.o.m. 8/12)', S.filter(s => !s.regel)], ['Ett per match, odds ≤ 3,5 (9–14/12)', S.filter(s => s.regel === 2)], ['Bara set, test (från 15/12)', S.filter(s => s.regel === 3)]]],
+    bakat ? ['Period', [['Före bytet (regel 3 valdes på de här matcherna)', S.filter(s => s.flaggad < D.gronaBacktest.byte)], ['Efter bytet 14/12 kväll (orört)', S.filter(s => s.flaggad >= D.gronaBacktest.byte)]]]
+      : ['Regel', [['Alla utfall ≥ 5 % (t.o.m. 8/12)', S.filter(s => !s.regel)], ['Ett per match, odds ≤ 3,5 (9–14/12)', S.filter(s => s.regel === 2)], ['Bara set, test (från 15/12)', S.filter(s => s.regel === 3)]]],
+    ['Set handicap', [['−1,5 (vinner i raka set)', S.filter(s => s.marknad === 'Set Handicap' && s.linje < 0)], ['+1,5 (tar minst ett set)', S.filter(s => s.marknad === 'Set Handicap' && s.linje > 0)]]],
     ['Tour', [...new Set(S.map(s => s.niva))].sort((a, b) => (NIVAORDNING[a] ?? 9) - (NIVAORDNING[b] ?? 9)).map(n => [esc(n), S.filter(s => s.niva === n)])],
     ['Favorit eller underdog (lägst odds i marknaden)', [['Favorit', S.filter(s => s.favorit === true)], ['Underdog', S.filter(s => s.favorit === false)]]],
     ['Matchvinnare', [['Favorit', S.filter(s => s.marknad === 'Match Odds' && s.favorit === true)], ['Underdog', S.filter(s => s.marknad === 'Match Odds' && s.favorit === false)]]],
@@ -761,8 +777,53 @@ function rorelseText(R) {
   const dom = R.n < MIN ? `för få spel för en slutsats än (${R.n} av minst ${MIN})` : R.snitt > 0.01 ? '<span class="chip plus">marknaden rör sig åt modellens håll</span>' : R.snitt < -0.01 ? '<span class="chip minus">marknaden rör sig bort från modellen</span>' : '<span class="chip noll">ingen tydlig rörelse</span>';
   return `<b>Oddsrörelse:</b> ${R.n} gröna spel har slutodds. Oddset sjönk före start i ${R.ner}, steg i ${R.upp}, i snitt ${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)} (plus betyder att vi fick bättre odds än slutoddset): ${dom}.`;
 }
+// Backtest av reglerna (backtest-grona.mjs): varje regel tillämpad på alla sparade byggen, med odds och vägd chans
+// som de var då. Regel 3 valdes 14/12 på matcherna före – bara spelen efter bytet är orörda.
+const se = x => (x * 100).toFixed(1).replace('.', ',');
+function jamforTabell() {
+  const G = D.gronaBacktest;
+  if (!G) return '';
+  const rad = (e, x) => { const litet = x.avgjorda < 10 ? ' class="h tal dov"' : ' class="h tal"'; return `<tr><td>${e}</td><td class="h tal">${x.spel}</td><td class="h tal">${x.avgjorda}</td><td${litet}><b>${x.avgjorda ? pct(x.vinster / x.avgjorda) : '–'}</b></td><td${litet}>${x.avgjorda ? pct(x.modellVantade) : '–'}</td><td${litet}>${x.avgjorda ? pct(x.kambiVantade) : '–'}</td><td${litet}>${x.roi == null ? '–' : `${pct(x.roi, 1)} <span class="dov">± ${se(x.se ?? 0)}</span>`}</td></tr>`; };
+  const P = [['alla', 'Hela perioden'], ['fore', 'Före bytet'], ['efter', 'Efter bytet (orört)']];
+  return `<table class="lista"><thead><tr><th>Regel, bakåt i tiden</th><th class="h">Spel</th><th class="h">Avgjorda</th><th class="h">Träff</th><th class="h">Modellen väntade</th><th class="h">Kambi väntade</th><th class="h">Avkastning ± medelfel</th></tr></thead><tbody>${
+    [['3', 'Ny: bara set handicap och antal set'], ['2', 'Gammal: ett per match, odds ≤ 3,5'], ['1', 'Äldst: alla utfall ≥ 5 %']].map(([r, namn]) => `<tr class="delrubrik"><td colspan="7">${namn}</td></tr>` + P.map(([p, e]) => rad(e, G.regler[r].sammanfattning[p])).join('')).join('')
+  }</tbody></table>`;
+}
+function backtestText() {
+  const G = D.gronaBacktest;
+  if (!G) return '';
+  const N = G.regler['3'].sammanfattning.alla, O = G.regler['2'].sammanfattning.alla;
+  return `<b>Reglerna bakåt i tiden.</b> Varje regel tillämpad på alla sparade byggen ${G.forsta?.slice(8, 10).replace(/^0/, '')}/${G.forsta?.slice(5, 7).replace(/^0/, '')}–${G.sista?.slice(8, 10).replace(/^0/, '')}/${G.sista?.slice(5, 7).replace(/^0/, '')}, med Kambis odds och modellens vägda chans som de var just då (ingen efterhandskunskap). Den nya regeln hade gett ${N.avgjorda} avgjorda spel med ${N.avgjorda ? pct(N.vinster / N.avgjorda) : '–'} träff och ${N.roi == null ? '–' : pct(N.roi, 1)} avkastning, den gamla ${O.avgjorda} spel med ${O.avgjorda ? pct(O.vinster / O.avgjorda) : '–'} och ${O.roi == null ? '–' : pct(O.roi, 1)}. Medelfelen är stora: skillnaden mellan reglerna går inte att skilja från slumpen än. Regel 3 valdes på matcherna före bytet, så bara raden Efter bytet är ett ärligt test.`;
+}
+// --- Modell mot Kambi (modell-mot-kambi.mjs)
+function ritaModellMotKambi() {
+  const M = D.modellMotKambi;
+  if (!M) { $('mkText').textContent = 'Ingen jämförelse ännu.'; return; }
+  const k = (x, d = 3) => x == null ? '–' : x.toFixed(d).replace('.', ',');
+  const tecken = x => `${x > 0 ? '+' : ''}${k(x)}`;
+  const G = [['alla', 'Alla marknader'], ['matchvinnare', 'Matchvinnare'], ['set', 'Set-marknader'], ['games', 'Games-marknader']];
+  const byte = `${M.byte.slice(8, 10).replace(/^0/, '')}/${M.byte.slice(5, 7).replace(/^0/, '')}`;
+  const P = [['efter', `Från ${byte} (efterkalibrering)`], ['fore', 'Före'], ['alla', 'Hela perioden']];
+  const rad = (namn, x) => !x?.matcher ? `<tr><td>${namn}</td><td class="h tal dov" colspan="5">inga matcher</td></tr>`
+    : `<tr><td>${namn}</td><td class="h tal">${x.matcher}</td><td class="h tal">${k(x.modell)}</td><td class="h tal">${k(x.kambi)}</td><td class="h tal">${k(x.vagd)}</td><td class="h tal"><b class="${Math.abs(x.diff) >= 2 * x.se ? (x.diff < 0 ? 'plus' : 'minus') : ''}">${tecken(x.diff)}</b> <span class="dov">± ${k(x.se)}</span></td></tr>`;
+  $('mkTabell').innerHTML = `<table class="lista"><thead><tr><th>Logloss</th><th class="h">Matcher</th><th class="h">Modellen</th><th class="h">Kambi</th><th class="h">Vägd</th><th class="h">Skillnad ± medelfel</th></tr></thead><tbody>${
+    P.map(([p, namn]) => `<tr class="delrubrik"><td colspan="6">${namn}</td></tr>` + G.map(([g, gn]) => rad(gn, M.tabell[p][g])).join('')).join('')
+  }</tbody></table>`;
+  const e = M.tabell.efter.alla, a = M.tabell.alla.alla;
+  const bedom = x => !x?.matcher ? 'inga matcher ännu' : Math.abs(x.diff) < 2 * x.se ? `skillnaden ${tecken(x.diff)} är mindre än två medelfel, alltså inom slumpen` : x.diff < 0 ? `modellen träffar tydligt bättre (${tecken(x.diff)}, mer än två medelfel)` : `Kambi träffar tydligt bättre (${tecken(x.diff)}, mer än två medelfel)`;
+  $('mkText').innerHTML = `Hur modellens chanser stämt mot utfallen jämfört med Kambis, på ${a.matcher} matcher med sparade odds och resultat. Från ${byte}: ${bedom(e)}. Hela perioden: ${bedom(a)}. Den vägda chansen består just nu av ${Math.round(M.vikt * 100)} % modell och ${Math.round((1 - M.vikt) * 100)} % Kambi.`;
+  const R = M.rorelse, sum = g => R[g].mot + R[g].bort;
+  const del = (g, namn) => sum(g) ? `${namn} ${R[g].mot} mot och ${R[g].bort} bort` : null;
+  const delar = [del('matchvinnare', 'matchvinnare'), del('set', 'set'), del('games', 'games')].filter(Boolean);
+  $('mkRorelse').innerHTML = R.matcher ? `<b>Oddsrörelse till start.</b> I ${R.matcher} matcher där Kambis första odds sparats: när modellen avvek minst 3 procentenheter och oddset sedan rörde sig, rörde det sig mot modellen respektive bort från den: ${delar.join(', ')}. Rör sig oddsen oftast mot modellen har den sett något före Kambi. Rör de sig bort lönar det sig att vänta med spelen till nära start.` : '';
+}
 function ritaUppfoljning() {
-  const S = D.spel;
+  const G = D.gronaBacktest, bakat = G && stat.uppf !== UPPF[2];
+  if (!G) stat.uppf = UPPF[2];
+  $('uppfBacktest').innerHTML = backtestText();
+  $('uppfJamfor').innerHTML = jamforTabell();
+  knappar($('filterUppf'), G ? UPPF : [UPPF[2]], 'uppf');
+  const S = bakat ? G.regler[stat.uppf === UPPF[0] ? '3' : '2'].spel : D.spel;
   $('uppfTest').innerHTML = testText();
   const R = rorelse(S);
   const avg = S.filter(s => s.resultat === 'vinst' || s.resultat === 'forlust');
@@ -776,7 +837,7 @@ function ritaUppfoljning() {
     ['Oddsrörelse till start', R.n ? `${R.snitt >= 0 ? '+' : ''}${pct(R.snitt, 1)}` : '–'],
   ].map(([k, v]) => `<div><span class="etikett">${k}</span><b>${v}</b></div>`).join('');
   $('uppfRorelse').innerHTML = rorelseText(R);
-  $('uppfDelar').innerHTML = uppdelning(S);
+  $('uppfDelar').innerHTML = uppdelning(S, bakat);
   const RES = { vinst: ['plus', 'Vinst'], forlust: ['minus', 'Förlust'], ogiltigt: ['noll', 'Ogiltigt'], saknas: ['noll', 'Resultat saknas'], 'kan inte avgöras': ['noll', 'Kan ej avgöras'] };
   const senaste = S.filter(s => new Date(s.start) < Date.now()).slice(0, 25);
   $('uppfSenaste').innerHTML = `<table class="lista"><thead><tr><th>Spel</th><th class="h">Odds</th><th>Utfall</th></tr></thead><tbody>${
@@ -828,7 +889,7 @@ function ritaModell() {
 function rita() {
   knappar($('filterNiva'), NIVAER.map(v => [v, D.matcher.filter(m => kommande(m) && (v === 'Alla' || m.niva === v)).length]), 'niva');
   knappar($('filterMarknad'), grupper, 'grupp');
-  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModell();
+  ritaVarde(); ritaMatcher(); ritaUppfoljning(); ritaModellMotKambi(); ritaModell();
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-oppna]');
