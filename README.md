@@ -61,6 +61,10 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
   vägda chansen; `radP` är modellens egen. Spelare med 10–19 matcher med statistik flaggas som "tunt underlag".
 - Varningsregel för set-testet (`testlage` i `lib/marknad.mjs`): när minst 300 set-spel från 2026-12-15 är avgjorda och
   avkastningen ligger mer än två medelfel under noll visar dashboarden en tydlig varning. Spelen visas och bokförs ändå.
+- `modell-mot-kambi.mjs` (varje körning, efter uppföljningen): logloss för modellens chans, Kambis och den vägda per
+  marknadsgrupp (matchvinnare, set, games) och period (före/från 15/12, då efterkalibreringen kom in), med medelfel där
+  matchen är enheten. Dessutom om Kambis odds rör sig mot eller bort från modellen från första odds till start
+  (data/oddshistorik). → `data/modell-mot-kambi.json`, panelen "Modell mot Kambi" på dashboarden.
 - `uppfoljning.mjs` bokför gröna spel (`gront` i `lib/marknad.mjs`: ≥ 5 % värde, odds ≤ 3,5, ett per match från
   2026-12-09, inga varningar) i `data/spel.json`, följer oddset till
   matchstart (senast sedda odds) och avgör spelen när resultatet finns i ManTennisData (`lib/avgor.mjs`).
