@@ -108,10 +108,13 @@ Inte jämfört mot marknadens historiska odds (saknas) – det görs framåt med
 - Kör en gång direkt: `TVINGA=1 bash ~/atp-odds/kor.sh`
 
 ## GitHub Pages
-`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn.git` (en gång) skapar
+Sidan publiceras från ett eget publikt repo, kellnerwines/atp-oddsmotorn-sida
+(https://kellnerwines.github.io/atp-oddsmotorn-sida/), så att det här kodrepot kan vara privat. Sidan har
+`noindex` men är öppen för den som har länken.
+`bash ~/atp-odds/koppla-github.sh git@github.com:kellnerwines/atp-oddsmotorn-sida.git` (en gång) skapar
 `~/atp-odds/pages` och pushar dashboarden till grenen `gh-pages`. Sedan publicerar `kor.sh` efter varje körning.
 gh-pages skrivs över (force push) så att den bara har en commit. Push sker med deploy-nyckeln
-`~/.ssh/atp_odds_deploy`, som bara har skrivrätt i det här repot.
+`~/.ssh/atp_odds_sida`, som bara har skrivrätt i sidrepot.
 
 ## ATP-ranking
 `hamta-ranking.mjs` hämtar ATP:s officiella singelranking (PDF på protennislive.com) högst en gång i veckan och
