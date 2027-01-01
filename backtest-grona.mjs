@@ -35,10 +35,12 @@ for (const f of filer) {
     if (new Date(m.start) <= t) continue;
     for (const x of m.marknader) senast.set(nyckel(m.id, x), x.odds);
     if (m.varningar?.length) continue;
+    // Utfall där Kambi bara hade ena sidan öppen (Kambis chans 100 %) räknas inte, se jamfor i lib/marknad.mjs
+    const ok = { ...m, marknader: m.marknader.filter(x => x.marknadP > 0 && x.marknadP < 1) };
     for (const [r, R] of Object.entries(REGLER)) {
       const B = bok[r];
       if (R.perMatch && [...B.values()].some(s => s.matchId === m.id)) continue;
-      for (const x of R.valj(m)) {
+      for (const x of R.valj(ok)) {
         const k = nyckel(m.id, x);
         if (B.has(k)) continue;
         B.set(k, {

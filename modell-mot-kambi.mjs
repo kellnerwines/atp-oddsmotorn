@@ -31,6 +31,7 @@ for (const m of sista.values()) {
   const r = resultat.find(x => ((x.a === m.idA && x.b === m.idB) || (x.a === m.idB && x.b === m.idA)) && d - x.d >= -1 && d - x.d <= 16);
   if (!r || r.ret) continue;
   for (const x of m.marknader) {
+    if (!(x.marknadP > 0 && x.marknadP < 1)) continue; // bara ett öppet utfall, se jamfor i lib/marknad.mjs
     const u = avgor({ ...x, hemma: m.hemma, borta: m.borta, idA: m.idA, idB: m.idB }, r);
     if (u !== 'vinst' && u !== 'forlust') continue;
     rader.push({ id: m.id, efter: m.start >= BYTE, g: grupp(x.marknad), y: u === 'vinst', p: x.radP ?? x.modellP, k: x.marknadP });
