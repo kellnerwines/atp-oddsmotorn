@@ -63,8 +63,12 @@ for (const grupp of ['atp', 'challenger']) {
   v3.h = prova('V3.halveringstid', [0, 1, 2], x => ({ varians: { ...v3, h: x } }));
   v3.K = prova('V3.K', [10, 30, 100], x => ({ varians: { ...v3, K: x } }));
   v3.kappa = prova('V3.kappa', [0.75, 1, 1.25, 1.5, 2], x => ({ varians: { ...v3, kappa: x } }));
+  // Håll mot förväntat: krympning, sedan styrka
+  const kl = { K: 200, faktor: 1 };
+  kl.K = prova('klutch.K', [50, 200, 500, 1500], x => ({ klutch: { ...kl, K: x } }));
+  kl.faktor = prova('klutch.faktor', [0.25, 0.5, 1, 1.5, 2], x => ({ klutch: { ...kl, faktor: x } }));
   const bastV = [v1, v2, v3].map(v => [v, mal(vu, { varians: v }, bas)]).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
-  valer[grupp] = { h, hd, v1, v2, v3, bastV, valMatcher: vu.length };
+  valer[grupp] = { h, hd, v1, v2, v3, kl, bastV, valMatcher: vu.length };
 }
 
 const VARIANTER = {
@@ -76,6 +80,8 @@ const VARIANTER = {
   M3C_V3: g => ({ varians: valer[g].v3 }),
   M3: g => ({ varians: valer[g].bastV }),
   M6: g => ({ hastighet: valer[g].h, varians: valer[g].bastV }),
+  M7_hall: g => ({ klutch: valer[g].kl }),
+  M8_hall_hast: g => ({ klutch: valer[g].kl, hastighet: valer[g].h }),
 };
 const urval = LIMIT ? delurval(test, LIMIT) : test;
 const rader = urval.map(r => {

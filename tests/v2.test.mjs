@@ -5,6 +5,8 @@ import { vag, jamfor } from '../lib/marknad.mjs';
 import { marknaderForm, justera } from '../lib/modell.mjs';
 import { fordelning, integrera, forankra, punkter, kovarians } from '../lib/v2/fordelning.mjs';
 import { rps, bootstrap, over } from '../lib/v2/matt.mjs';
+import { hall } from '../lib/modell.mjs';
+import { klutchMatch, hallInv, klutchJustera } from '../lib/v2/klutch.mjs';
 
 const nara = (a, b, tol, txt) => assert.ok(Math.abs(a - b) <= tol, `${txt}: ${a} ≠ ${b}`);
 const summa = d => Object.values(d).reduce((a, b) => a + b, 0);
@@ -77,4 +79,18 @@ test('RPS och bootstrap', () => {
   const a = bootstrap([0.1, -0.2, 0.05, 0.3], null, 2000, 3), b = bootstrap([0.1, -0.2, 0.05, 0.3], null, 2000, 3);
   assert.deepEqual(a, b);
   nara(a.medel, 0.0625, 1e-12, 'medel');
+});
+
+test('håll mot förväntat: statistiken måste gå ihop med setsiffrorna, och hallInv inverterar hall', () => {
+  // 6–4 6–3: A håller 9 av 10, bryter 3 av B:s 9 (B håller 6)
+  const mt = { a: 'A', b: 'B', ga: 12, gb: 7, set: [[6, 4], [6, 3]],
+    sA: { svpt: 60, svptW: 42, svGms: 10, bpF: 3, bpS: 2 }, sB: { svpt: 58, svptW: 33, svGms: 9, bpF: 6, bpS: 3 } };
+  const x = klutchMatch(mt);
+  assert.ok(x);
+  nara(x[0].res, 9 - 10 * hall(0.7), 1e-12, 'A:s överskott');
+  assert.equal(klutchMatch({ ...mt, ga: 11 }), null);
+  for (const p of [0.5, 0.62, 0.75]) nara(hallInv(hall(p)), p, 1e-9, 'hallInv');
+  const j = klutchJustera(0.64, 0.6, { A: [5, 500, 0, 500], B: [0, 500, 0, 500], tour: [0, 1e5] }, { K: 500, faktor: 1 });
+  nara(hall(j.pA) - hall(0.64), 0.005, 1e-9, 'A håller 0,5 %-enheter oftare');
+  nara(j.pB, 0.6, 1e-9, 'B oförändrad');
 });
