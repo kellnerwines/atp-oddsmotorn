@@ -1,0 +1,16 @@
+{
+  "modelVersion": "M1C_FROZEN_2027_V1",
+  "skapad": "2027-01-01",
+  "grundCommit": "e8bdb3b",
+  "start": "2027-01-02T00:00:00Z",
+  "beskrivning": "Matchchans = sigmoid(0,8·logit(Kambi) + 0,2·logit(egen efterkalibrerad)), servenivån från den egna ratingen, dagsform V0 (sd 0,035 ATP / 0,04 Challenger), alla marknader ur poängmodellen. Jämförs med Kambi (proportionell marginaljustering), M0 och M1A.",
+  "vikter": { "M1A": 1, "M1C": 0.8 },
+  "sd": { "atp": 0.035, "challenger": 0.04 },
+  "prognosregel": "Senaste sparade prognosen vars oddshämtning skedde minst 60 minuter före den starttid som stod i just den prognosen. Matcher utan sådan prognos räknas inte.",
+  "uppskjutna": "Starttiden i den valda prognosen gäller. Matchen räknas om ett resultat finns inom 16 dagar; annars utesluts den.",
+  "primar": { "marknad": "Total Sets", "linje": 2.5, "format": "bäst av 3", "matt": "parad logloss M1C − Kambi", "hypotes": "M1C har lägre logloss än Kambi" },
+  "sekundara": ["M1C Set Handicap", "M1A Total Sets", "M1C Set Betting", "M1C Brier Total Sets", "M1C CLV på flaggade spel (värde ≥ 5 %, odds ≤ 3,5)"],
+  "kontrollpunkter": [100, 250, 500, 1000, 2000],
+  "formellaTest": { "vid": [1000, 2000], "konfidens": 0.975, "bootstrap": 10000, "block": "kalendervecka" },
+  "regler": "Inga parametrar ändras under testet. Ingen automatisk produktionsändring. Observationer skrivs bara till; redan sparade skrivs aldrig över."
+}

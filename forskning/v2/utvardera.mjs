@@ -67,8 +67,12 @@ for (const grupp of ['atp', 'challenger']) {
   const kl = { K: 200, faktor: 1 };
   kl.K = prova('klutch.K', [50, 200, 500, 1500], x => ({ klutch: { ...kl, K: x } }));
   kl.faktor = prova('klutch.faktor', [0.25, 0.5, 1, 1.5, 2], x => ({ klutch: { ...kl, faktor: x } }));
+  // v3: aktuell turneringshastighet ur setresultat (prior = historisk hastighet ovan), och dynamisk servestyrka
+  const live = { tau: prova('live.tau', [0.005, 0.01, 0.015, 0.02, 0.03], x => ({ hastighet: h, live: { tau: x } })) };
+  const dyn = { decay: prova('dynamik.decay', [-0.005, 0, 0.0025, 0.005, 0.0075, 0.01, 0.015], x => ({ dynamik: { decay: x, centrerad: false } })), centrerad: false };
+  const dynC = { decay: prova('dynamik.centrerad.decay', [-0.005, 0, 0.0025, 0.005, 0.0075, 0.01, 0.015], x => ({ dynamik: { decay: x, centrerad: true } })), centrerad: true };
   const bastV = [v1, v2, v3].map(v => [v, mal(vu, { varians: v }, bas)]).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
-  valer[grupp] = { h, hd, v1, v2, v3, kl, bastV, valMatcher: vu.length };
+  valer[grupp] = { h, hd, v1, v2, v3, kl, live, dyn, dynC, bastV, valMatcher: vu.length };
 }
 
 const VARIANTER = {
@@ -81,6 +85,11 @@ const VARIANTER = {
   M3: g => ({ varians: valer[g].bastV }),
   M6: g => ({ hastighet: valer[g].h, varians: valer[g].bastV }),
   M7_hall: g => ({ klutch: valer[g].kl }),
+  T2B_live: g => ({ hastighet: valer[g].h, live: valer[g].live }),
+  D1_dynamik: g => ({ dynamik: valer[g].dyn }),
+  D1c_dynamik_centrerad: g => ({ dynamik: valer[g].dynC }),
+  E_hast_dynC: g => ({ hastighet: valer[g].h, dynamik: valer[g].dynC }),
+  E_live_dynC: g => ({ hastighet: valer[g].h, live: valer[g].live, dynamik: valer[g].dynC }),
   M8_hall_hast: g => ({ klutch: valer[g].kl, hastighet: valer[g].h }),
 };
 const urval = LIMIT ? delurval(test, LIMIT) : test;
@@ -91,6 +100,7 @@ const rader = urval.map(r => {
     const f = prognos(r, k(g));
     ut[namn] = Object.fromEntries(Object.entries(matt(r, f)).map(([a, b]) => [a, +b.toFixed(5)]));
     if (namn === 'M2A') ut.hastighet = +f.diag.hastighet.toFixed(4);
+    if (namn === 'T2B_live') { ut.liveGamma = +f.diag.hastighet.toFixed(4); ut.liveN = r.live?.n ?? 0; ut.serveRes = r.serveRes ?? null; }
   }
   return ut;
 });

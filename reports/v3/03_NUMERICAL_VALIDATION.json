@@ -1,0 +1,24 @@
+{
+ "exakt": {
+  "fall": 10000,
+  "konvergerade": 10000,
+  "flera": 0,
+  "kant": 0,
+  "ejMonoton": 0,
+  "medelAbsFelServe": 0,
+  "maxFel": 0,
+  "andelFelOver001": 0,
+  "medelAbsFelNiva": 0
+ },
+ "avrundat": {
+  "fall": 10000,
+  "konvergerade": 10000,
+  "flera": 0,
+  "kant": 0,
+  "ejMonoton": 0,
+  "medelAbsFelServe": 0.00037,
+  "maxFel": 0.0037,
+  "andelFelOver001": 0,
+  "medelAbsFelNiva": 0.00036
+ }
+}

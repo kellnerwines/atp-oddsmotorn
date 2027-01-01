@@ -94,3 +94,23 @@ test('håll mot förväntat: statistiken måste gå ihop med setsiffrorna, och h
   nara(hall(j.pA) - hall(0.64), 0.005, 1e-9, 'A håller 0,5 %-enheter oftare');
   nara(j.pB, 0.6, 1e-9, 'B oförändrad');
 });
+
+test('v3: dynamisk serve med decay 0 är oförändrad, och fördelningen summerar till ett', async () => {
+  const { posterior, likelihood, GAMMA } = await import('../lib/v2/live.mjs');
+  const a = fordelning(0.65, 0.61, false), b = fordelning(0.65, 0.61, false, { decay: 0, centrerad: true });
+  nara(a.matchA, b.matchA, 1e-12, 'decay 0');
+  const c = fordelning(0.65, 0.61, true, { decay: 0.01, centrerad: true });
+  nara(summa(c.totalGames), 1, 1e-9, 'games med decay');
+  nara(summa(c.setResultat), 1, 1e-9, 'setresultat med decay');
+  // Utan data är posteriorn priorn; med data dras den mot det γ som gör sekvensen troligast
+  nara(posterior(null, 0.01, 0.01).medel, 0.01, 2e-4, 'prior');
+  const L = likelihood(0.62, 0.6, [[7, 6], [7, 6]], 0.035), L2 = likelihood(0.62, 0.6, [[6, 1], [6, 0]], 0.035);
+  assert.equal(L.length, GAMMA.length);
+  assert.ok(posterior(L, 0, 0.02).medel > posterior(L2, 0, 0.02).medel, 'två tiebreak ⇒ snabbare än 6–1 6–0');
+});
+
+test('v3: Holm–Bonferroni', async () => {
+  const { holm } = await import('../lib/v2/multipel.mjs');
+  const r = holm([{ k: 'a', p: 0.01 }, { k: 'b', p: 0.04 }, { k: 'c', p: 0.03 }]);
+  assert.deepEqual(r.map(x => [x.k, +x.holm.toFixed(4)]), [['a', 0.03], ['c', 0.06], ['b', 0.06]]);
+});

@@ -1,0 +1,64 @@
+grupp,matcher,faktiskt_snitt,modellens_snitt,avvikelse,rps,faktisk_sd,modell_sd
+"bo3|alla",56162,22.98,23.193,0.213,3.2603,5.862,6.05
+"bo3|raka set (givet antal set)",36059,19.268,19.213,-0.055,1.5776,2.862,2.882
+"bo3|favoriten vinner 2-0 (givet setresultat)",24571,19.057,18.958,-0.099,1.5723,2.862,2.874
+"nivå|ATP|raka set",10460,19.621,19.574,-0.047,,2.844,2.864
+"underlag|hard|raka set",16112,19.398,19.386,-0.012,,2.862,2.864
+"favoritchans|50–60 %|raka set",13191,19.497,19.496,-0.001,,2.839,2.834
+"servenivå|0,60–0,63|raka set",13177,19.163,19.103,-0.06,,2.815,2.832
+"turneringshastighet|neutral|raka set",19398,19.27,19.193,-0.077,,2.857,2.881
+"omgång|tidiga|raka set",13249,19.292,19.212,-0.08,,2.853,2.884
+"bo3|tre set (givet antal set)",20103,29.638,29.985,0.347,1.9373,3.5,3.424
+"bo3|underdogen vinner 2-1 (givet setresultat)",8282,29.868,30.179,0.312,1.9477,3.515,3.407
+"nivå|ATP|tre set",6015,30.182,30.353,0.171,,3.511,3.443
+"underlag|hard|tre set",8800,29.905,30.231,0.327,,3.496,3.41
+"favoritchans|80–90 %|tre set",1374,29.226,29.652,0.426,,3.495,3.426
+"servenivå|0,63–0,66|tre set",5136,30.245,30.506,0.261,,3.509,3.351
+"turneringshastighet|neutral|tre set",10695,29.617,29.968,0.351,,3.488,3.424
+"omgång|tidiga|tre set",7496,29.638,30.007,0.369,,3.492,3.426
+"favoritchans|70–80 %|raka set",7475,19.117,19.033,-0.085,,2.868,2.886
+"bo3|underdogen vinner 2-0 (givet setresultat)",11488,19.72,19.804,0.083,1.5566,2.81,2.812
+"favoritchans|60–70 %|raka set",10997,19.367,19.342,-0.025,,2.838,2.855
+"servenivå|0,63–0,66|raka set",8933,19.666,19.644,-0.022,,2.848,2.814
+"servenivå|≥ 0,69|raka set",479,21.347,21.229,-0.117,,2.761,2.78
+"favoritchans|90–100 %|raka set",797,17.995,17.69,-0.305,,2.826,2.817
+"favoritchans|80–90 %|raka set",3599,18.723,18.496,-0.227,,2.853,2.892
+"bo3|favoriten vinner 2-1 (givet setresultat)",11821,29.478,29.843,0.365,1.9246,3.48,3.43
+"favoritchans|50–60 %|tre set",8452,29.702,30.071,0.37,,3.501,3.421
+"favoritchans|60–70 %|tre set",6424,29.667,30.006,0.339,,3.462,3.419
+"servenivå|0,60–0,63|tre set",7150,29.473,29.816,0.344,,3.42,3.344
+"favoritchans|90–100 %|tre set",194,29.356,29.343,-0.013,,3.362,3.417
+"favoritchans|70–80 %|tre set",3659,29.611,29.91,0.299,,3.558,3.426
+"servenivå|0,66–0,69|tre set",1594,31.065,31.388,0.322,,3.436,3.357
+"servenivå|0,66–0,69|raka set",2651,20.364,20.321,-0.043,,2.805,2.791
+"servenivå|≥ 0,69|tre set",311,32.138,32.678,0.54,,3.692,3.358
+"servenivå|< 0,60|raka set",10819,18.707,18.631,-0.076,,2.783,2.852
+"omgång|semi/final|tre set",1456,29.83,30.047,0.217,,3.496,3.431
+"omgång|semi/final|raka set",2413,19.559,19.325,-0.234,,2.821,2.871
+"turneringshastighet|snabb (> +0,5 pe)|tre set",4542,29.979,30.027,0.048,,3.532,3.418
+"omgång|kval|tre set",5719,29.566,29.934,0.368,,3.497,3.416
+"turneringshastighet|snabb (> +0,5 pe)|raka set",7994,19.491,19.267,-0.224,,2.86,2.875
+"omgång|kval|raka set",10972,19.097,19.18,0.083,,2.879,2.883
+"nivå|Challenger|raka set",25599,19.124,19.066,-0.058,,2.857,2.876
+"underlag|inomhus|raka set",2472,19.63,19.591,-0.039,,2.853,2.86
+"nivå|Challenger|tre set",14088,29.406,29.828,0.422,,3.469,3.404
+"underlag|inomhus|tre set",1348,30.257,30.494,0.237,,3.602,3.41
+"servenivå|< 0,60|tre set",5912,28.795,29.218,0.423,,3.311,3.344
+"underlag|grus|raka set",15853,18.993,18.878,-0.115,,2.832,2.862
+"underlag|grus|tre set",9031,29.183,29.547,0.364,,3.428,3.373
+"omgång|åttondel/kvart|raka set",9425,19.359,19.225,-0.134,,2.855,2.88
+"omgång|åttondel/kvart|tre set",5432,29.663,29.994,0.33,,3.512,3.428
+"turneringshastighet|långsam (< −0,5 pe)|raka set",8667,19.058,19.21,0.151,,2.86,2.89
+"turneringshastighet|långsam (< −0,5 pe)|tre set",4866,29.367,29.986,0.619,,3.468,3.429
+"bo5|alla",2359,36.978,37.625,0.647,5.0363,9.282,9.737
+"bo5|raka set (givet antal set)",1050,28.704,28.899,0.195,1.9157,3.565,3.713
+"bo5|favoriten vinner 3-0 (givet setresultat)",860,28.492,28.575,0.083,1.8873,3.535,3.69
+"bo5|fyra set (givet antal set)",801,39.371,40.474,1.104,2.174,3.94,4.1
+"bo5|underdogen vinner 3-1 (givet setresultat)",226,39.867,41.046,1.179,2.239,4.019,4.028
+"bo5|fem set (givet antal set)",508,50.307,51.238,0.931,2.5243,4.593,4.536
+"bo5|favoriten vinner 3-2 (givet setresultat)",294,50.259,51.132,0.873,2.38,4.379,4.547
+"bo5|favoriten vinner 3-1 (givet setresultat)",575,39.176,40.2,1.025,2.1284,3.891,4.104
+"bo5|underdogen vinner 3-0 (givet setresultat)",190,29.663,30.188,0.525,2.0291,3.544,3.476
+"bo5|underdogen vinner 3-2 (givet setresultat)",214,50.374,51.373,0.999,2.7095,4.872,4.515
+"underlag|gras|raka set",1622,20.121,20.205,0.084,,2.85,2.833
+"underlag|gras|tre set",924,30.65,31.188,0.537,,3.459,3.446

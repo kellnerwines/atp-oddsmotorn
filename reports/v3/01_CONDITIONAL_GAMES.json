@@ -1,0 +1,2828 @@
+{
+ "skapad": "2027-01-01T21:28:07.920Z",
+ "testar": "2022–2026",
+ "modell": "M0",
+ "matcher": 58521,
+ "grupper": {
+  "bo3|alla": {
+   "matcher": 56162,
+   "faktiskSnitt": 22.98,
+   "modellSnitt": 23.193,
+   "avvikelse": 0.213,
+   "rps": 3.2603,
+   "faktiskSd": 5.862,
+   "modellSd": 6.05,
+   "faktiskSkevhet": 0.534,
+   "modellSkevhet": 0.483,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     18,
+     18
+    ],
+    "p50": [
+     22,
+     22
+    ],
+    "p75": [
+     28,
+     28
+    ],
+    "p90": [
+     32,
+     32
+    ],
+    "p95": [
+     34,
+     34
+    ]
+   }
+  },
+  "bo3|raka set (givet antal set)": {
+   "matcher": 36059,
+   "faktiskSnitt": 19.268,
+   "modellSnitt": 19.213,
+   "avvikelse": -0.055,
+   "rps": 1.5776,
+   "faktiskSd": 2.862,
+   "modellSd": 2.882,
+   "faktiskSkevhet": 0.207,
+   "modellSkevhet": 0.219,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "bo3|favoriten vinner 2-0 (givet setresultat)": {
+   "matcher": 24571,
+   "faktiskSnitt": 19.057,
+   "modellSnitt": 18.958,
+   "avvikelse": -0.099,
+   "rps": 1.5723,
+   "faktiskSd": 2.862,
+   "modellSd": 2.874,
+   "faktiskSkevhet": 0.246,
+   "modellSkevhet": 0.261,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     15,
+     15
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     24
+    ]
+   }
+  },
+  "nivå|ATP|raka set": {
+   "matcher": 10460,
+   "faktiskSnitt": 19.621,
+   "modellSnitt": 19.574,
+   "avvikelse": -0.047,
+   "rps": null,
+   "faktiskSd": 2.844,
+   "modellSd": 2.864,
+   "faktiskSkevhet": 0.163,
+   "modellSkevhet": 0.184,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     18,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "underlag|hard|raka set": {
+   "matcher": 16112,
+   "faktiskSnitt": 19.398,
+   "modellSnitt": 19.386,
+   "avvikelse": -0.012,
+   "rps": null,
+   "faktiskSd": 2.862,
+   "modellSd": 2.864,
+   "faktiskSkevhet": 0.195,
+   "modellSkevhet": 0.205,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "favoritchans|50–60 %|raka set": {
+   "matcher": 13191,
+   "faktiskSnitt": 19.497,
+   "modellSnitt": 19.496,
+   "avvikelse": -0.001,
+   "rps": null,
+   "faktiskSd": 2.839,
+   "modellSd": 2.834,
+   "faktiskSkevhet": 0.176,
+   "modellSkevhet": 0.195,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "servenivå|0,60–0,63|raka set": {
+   "matcher": 13177,
+   "faktiskSnitt": 19.163,
+   "modellSnitt": 19.103,
+   "avvikelse": -0.06,
+   "rps": null,
+   "faktiskSd": 2.815,
+   "modellSd": 2.832,
+   "faktiskSkevhet": 0.246,
+   "modellSkevhet": 0.243,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     24
+    ]
+   }
+  },
+  "turneringshastighet|neutral|raka set": {
+   "matcher": 19398,
+   "faktiskSnitt": 19.27,
+   "modellSnitt": 19.193,
+   "avvikelse": -0.077,
+   "rps": null,
+   "faktiskSd": 2.857,
+   "modellSd": 2.881,
+   "faktiskSkevhet": 0.208,
+   "modellSkevhet": 0.221,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "omgång|tidiga|raka set": {
+   "matcher": 13249,
+   "faktiskSnitt": 19.292,
+   "modellSnitt": 19.212,
+   "avvikelse": -0.08,
+   "rps": null,
+   "faktiskSd": 2.853,
+   "modellSd": 2.884,
+   "faktiskSkevhet": 0.213,
+   "modellSkevhet": 0.219,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "bo3|tre set (givet antal set)": {
+   "matcher": 20103,
+   "faktiskSnitt": 29.638,
+   "modellSnitt": 29.985,
+   "avvikelse": 0.347,
+   "rps": 1.9373,
+   "faktiskSd": 3.5,
+   "modellSd": 3.424,
+   "faktiskSkevhet": 0.175,
+   "modellSkevhet": 0.149,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "bo3|underdogen vinner 2-1 (givet setresultat)": {
+   "matcher": 8282,
+   "faktiskSnitt": 29.868,
+   "modellSnitt": 30.179,
+   "avvikelse": 0.312,
+   "rps": 1.9477,
+   "faktiskSd": 3.515,
+   "modellSd": 3.407,
+   "faktiskSkevhet": 0.151,
+   "modellSkevhet": 0.135,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "nivå|ATP|tre set": {
+   "matcher": 6015,
+   "faktiskSnitt": 30.182,
+   "modellSnitt": 30.353,
+   "avvikelse": 0.171,
+   "rps": null,
+   "faktiskSd": 3.511,
+   "modellSd": 3.443,
+   "faktiskSkevhet": 0.129,
+   "modellSkevhet": 0.127,
+   "percentiler": {
+    "p5": [
+     25,
+     25
+    ],
+    "p10": [
+     26,
+     26
+    ],
+    "p25": [
+     28,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     33
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "underlag|hard|tre set": {
+   "matcher": 8800,
+   "faktiskSnitt": 29.905,
+   "modellSnitt": 30.231,
+   "avvikelse": 0.327,
+   "rps": null,
+   "faktiskSd": 3.496,
+   "modellSd": 3.41,
+   "faktiskSkevhet": 0.129,
+   "modellSkevhet": 0.135,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "favoritchans|80–90 %|tre set": {
+   "matcher": 1374,
+   "faktiskSnitt": 29.226,
+   "modellSnitt": 29.652,
+   "avvikelse": 0.426,
+   "rps": null,
+   "faktiskSd": 3.495,
+   "modellSd": 3.426,
+   "faktiskSkevhet": 0.21,
+   "modellSkevhet": 0.176,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "servenivå|0,63–0,66|tre set": {
+   "matcher": 5136,
+   "faktiskSnitt": 30.245,
+   "modellSnitt": 30.506,
+   "avvikelse": 0.261,
+   "rps": null,
+   "faktiskSd": 3.509,
+   "modellSd": 3.351,
+   "faktiskSkevhet": 0.145,
+   "modellSkevhet": 0.123,
+   "percentiler": {
+    "p5": [
+     25,
+     25
+    ],
+    "p10": [
+     26,
+     26
+    ],
+    "p25": [
+     28,
+     28
+    ],
+    "p50": [
+     30,
+     31
+    ],
+    "p75": [
+     33,
+     33
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "turneringshastighet|neutral|tre set": {
+   "matcher": 10695,
+   "faktiskSnitt": 29.617,
+   "modellSnitt": 29.968,
+   "avvikelse": 0.351,
+   "rps": null,
+   "faktiskSd": 3.488,
+   "modellSd": 3.424,
+   "faktiskSkevhet": 0.209,
+   "modellSkevhet": 0.15,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "omgång|tidiga|tre set": {
+   "matcher": 7496,
+   "faktiskSnitt": 29.638,
+   "modellSnitt": 30.007,
+   "avvikelse": 0.369,
+   "rps": null,
+   "faktiskSd": 3.492,
+   "modellSd": 3.426,
+   "faktiskSkevhet": 0.167,
+   "modellSkevhet": 0.148,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "favoritchans|70–80 %|raka set": {
+   "matcher": 7475,
+   "faktiskSnitt": 19.117,
+   "modellSnitt": 19.033,
+   "avvikelse": -0.085,
+   "rps": null,
+   "faktiskSd": 2.868,
+   "modellSd": 2.886,
+   "faktiskSkevhet": 0.235,
+   "modellSkevhet": 0.251,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     15,
+     15
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     24
+    ]
+   }
+  },
+  "bo3|underdogen vinner 2-0 (givet setresultat)": {
+   "matcher": 11488,
+   "faktiskSnitt": 19.72,
+   "modellSnitt": 19.804,
+   "avvikelse": 0.083,
+   "rps": 1.5566,
+   "faktiskSd": 2.81,
+   "modellSd": 2.812,
+   "faktiskSkevhet": 0.147,
+   "modellSkevhet": 0.154,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     18,
+     18
+    ],
+    "p50": [
+     20,
+     20
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "favoritchans|60–70 %|raka set": {
+   "matcher": 10997,
+   "faktiskSnitt": 19.367,
+   "modellSnitt": 19.342,
+   "avvikelse": -0.025,
+   "rps": null,
+   "faktiskSd": 2.838,
+   "modellSd": 2.855,
+   "faktiskSkevhet": 0.214,
+   "modellSkevhet": 0.21,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "servenivå|0,63–0,66|raka set": {
+   "matcher": 8933,
+   "faktiskSnitt": 19.666,
+   "modellSnitt": 19.644,
+   "avvikelse": -0.022,
+   "rps": null,
+   "faktiskSd": 2.848,
+   "modellSd": 2.814,
+   "faktiskSkevhet": 0.153,
+   "modellSkevhet": 0.19,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     18,
+     18
+    ],
+    "p50": [
+     20,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "servenivå|≥ 0,69|raka set": {
+   "matcher": 479,
+   "faktiskSnitt": 21.347,
+   "modellSnitt": 21.229,
+   "avvikelse": -0.117,
+   "rps": null,
+   "faktiskSd": 2.761,
+   "modellSd": 2.78,
+   "faktiskSkevhet": -0.037,
+   "modellSkevhet": -0.011,
+   "percentiler": {
+    "p5": [
+     17,
+     17
+    ],
+    "p10": [
+     18,
+     18
+    ],
+    "p25": [
+     19,
+     19
+    ],
+    "p50": [
+     22,
+     22
+    ],
+    "p75": [
+     23,
+     23
+    ],
+    "p90": [
+     26,
+     26
+    ],
+    "p95": [
+     26,
+     26
+    ]
+   }
+  },
+  "favoritchans|90–100 %|raka set": {
+   "matcher": 797,
+   "faktiskSnitt": 17.995,
+   "modellSnitt": 17.69,
+   "avvikelse": -0.305,
+   "rps": null,
+   "faktiskSd": 2.826,
+   "modellSd": 2.817,
+   "faktiskSkevhet": 0.391,
+   "modellSkevhet": 0.485,
+   "percentiler": {
+    "p5": [
+     14,
+     14
+    ],
+    "p10": [
+     14,
+     14
+    ],
+    "p25": [
+     16,
+     16
+    ],
+    "p50": [
+     18,
+     17
+    ],
+    "p75": [
+     20,
+     20
+    ],
+    "p90": [
+     22,
+     22
+    ],
+    "p95": [
+     23,
+     23
+    ]
+   }
+  },
+  "favoritchans|80–90 %|raka set": {
+   "matcher": 3599,
+   "faktiskSnitt": 18.723,
+   "modellSnitt": 18.496,
+   "avvikelse": -0.227,
+   "rps": null,
+   "faktiskSd": 2.853,
+   "modellSd": 2.892,
+   "faktiskSkevhet": 0.27,
+   "modellSkevhet": 0.337,
+   "percentiler": {
+    "p5": [
+     14,
+     14
+    ],
+    "p10": [
+     15,
+     15
+    ],
+    "p25": [
+     17,
+     16
+    ],
+    "p50": [
+     19,
+     18
+    ],
+    "p75": [
+     21,
+     20
+    ],
+    "p90": [
+     22,
+     22
+    ],
+    "p95": [
+     23,
+     23
+    ]
+   }
+  },
+  "bo3|favoriten vinner 2-1 (givet setresultat)": {
+   "matcher": 11821,
+   "faktiskSnitt": 29.478,
+   "modellSnitt": 29.843,
+   "avvikelse": 0.365,
+   "rps": 1.9246,
+   "faktiskSd": 3.48,
+   "modellSd": 3.43,
+   "faktiskSkevhet": 0.191,
+   "modellSkevhet": 0.162,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "favoritchans|50–60 %|tre set": {
+   "matcher": 8452,
+   "faktiskSnitt": 29.702,
+   "modellSnitt": 30.071,
+   "avvikelse": 0.37,
+   "rps": null,
+   "faktiskSd": 3.501,
+   "modellSd": 3.421,
+   "faktiskSkevhet": 0.177,
+   "modellSkevhet": 0.143,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "favoritchans|60–70 %|tre set": {
+   "matcher": 6424,
+   "faktiskSnitt": 29.667,
+   "modellSnitt": 30.006,
+   "avvikelse": 0.339,
+   "rps": null,
+   "faktiskSd": 3.462,
+   "modellSd": 3.419,
+   "faktiskSkevhet": 0.178,
+   "modellSkevhet": 0.147,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "servenivå|0,60–0,63|tre set": {
+   "matcher": 7150,
+   "faktiskSnitt": 29.473,
+   "modellSnitt": 29.816,
+   "avvikelse": 0.344,
+   "rps": null,
+   "faktiskSd": 3.42,
+   "modellSd": 3.344,
+   "faktiskSkevhet": 0.153,
+   "modellSkevhet": 0.164,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "favoritchans|90–100 %|tre set": {
+   "matcher": 194,
+   "faktiskSnitt": 29.356,
+   "modellSnitt": 29.343,
+   "avvikelse": -0.013,
+   "rps": null,
+   "faktiskSd": 3.362,
+   "modellSd": 3.417,
+   "faktiskSkevhet": 0.328,
+   "modellSkevhet": 0.208,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     29
+    ],
+    "p75": [
+     31,
+     32
+    ],
+    "p90": [
+     34,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "favoritchans|70–80 %|tre set": {
+   "matcher": 3659,
+   "faktiskSnitt": 29.611,
+   "modellSnitt": 29.91,
+   "avvikelse": 0.299,
+   "rps": null,
+   "faktiskSd": 3.558,
+   "modellSd": 3.426,
+   "faktiskSkevhet": 0.15,
+   "modellSkevhet": 0.156,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "servenivå|0,66–0,69|tre set": {
+   "matcher": 1594,
+   "faktiskSnitt": 31.065,
+   "modellSnitt": 31.388,
+   "avvikelse": 0.322,
+   "rps": null,
+   "faktiskSd": 3.436,
+   "modellSd": 3.357,
+   "faktiskSkevhet": 0.088,
+   "modellSkevhet": 0.048,
+   "percentiler": {
+    "p5": [
+     26,
+     26
+    ],
+    "p10": [
+     27,
+     27
+    ],
+    "p25": [
+     29,
+     29
+    ],
+    "p50": [
+     31,
+     31
+    ],
+    "p75": [
+     33,
+     34
+    ],
+    "p90": [
+     36,
+     36
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "servenivå|0,66–0,69|raka set": {
+   "matcher": 2651,
+   "faktiskSnitt": 20.364,
+   "modellSnitt": 20.321,
+   "avvikelse": -0.043,
+   "rps": null,
+   "faktiskSd": 2.805,
+   "modellSd": 2.791,
+   "faktiskSkevhet": 0.082,
+   "modellSkevhet": 0.119,
+   "percentiler": {
+    "p5": [
+     16,
+     16
+    ],
+    "p10": [
+     17,
+     17
+    ],
+    "p25": [
+     18,
+     18
+    ],
+    "p50": [
+     20,
+     20
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     24,
+     24
+    ],
+    "p95": [
+     26,
+     26
+    ]
+   }
+  },
+  "servenivå|≥ 0,69|tre set": {
+   "matcher": 311,
+   "faktiskSnitt": 32.138,
+   "modellSnitt": 32.678,
+   "avvikelse": 0.54,
+   "rps": null,
+   "faktiskSd": 3.692,
+   "modellSd": 3.358,
+   "faktiskSkevhet": -0.108,
+   "modellSkevhet": -0.098,
+   "percentiler": {
+    "p5": [
+     26,
+     27
+    ],
+    "p10": [
+     27,
+     28
+    ],
+    "p25": [
+     29,
+     30
+    ],
+    "p50": [
+     32,
+     32
+    ],
+    "p75": [
+     35,
+     35
+    ],
+    "p90": [
+     36,
+     36
+    ],
+    "p95": [
+     39,
+     39
+    ]
+   }
+  },
+  "servenivå|< 0,60|raka set": {
+   "matcher": 10819,
+   "faktiskSnitt": 18.707,
+   "modellSnitt": 18.631,
+   "avvikelse": -0.076,
+   "rps": null,
+   "faktiskSd": 2.783,
+   "modellSd": 2.852,
+   "faktiskSkevhet": 0.242,
+   "modellSkevhet": 0.285,
+   "percentiler": {
+    "p5": [
+     14,
+     14
+    ],
+    "p10": [
+     15,
+     15
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     18
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     22,
+     22
+    ],
+    "p95": [
+     23,
+     23
+    ]
+   }
+  },
+  "omgång|semi/final|tre set": {
+   "matcher": 1456,
+   "faktiskSnitt": 29.83,
+   "modellSnitt": 30.047,
+   "avvikelse": 0.217,
+   "rps": null,
+   "faktiskSd": 3.496,
+   "modellSd": 3.431,
+   "faktiskSkevhet": 0.221,
+   "modellSkevhet": 0.147,
+   "percentiler": {
+    "p5": [
+     25,
+     25
+    ],
+    "p10": [
+     26,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "omgång|semi/final|raka set": {
+   "matcher": 2413,
+   "faktiskSnitt": 19.559,
+   "modellSnitt": 19.325,
+   "avvikelse": -0.234,
+   "rps": null,
+   "faktiskSd": 2.821,
+   "modellSd": 2.871,
+   "faktiskSkevhet": 0.223,
+   "modellSkevhet": 0.212,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "turneringshastighet|snabb (> +0,5 pe)|tre set": {
+   "matcher": 4542,
+   "faktiskSnitt": 29.979,
+   "modellSnitt": 30.027,
+   "avvikelse": 0.048,
+   "rps": null,
+   "faktiskSd": 3.532,
+   "modellSd": 3.418,
+   "faktiskSkevhet": 0.137,
+   "modellSkevhet": 0.147,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "omgång|kval|tre set": {
+   "matcher": 5719,
+   "faktiskSnitt": 29.566,
+   "modellSnitt": 29.934,
+   "avvikelse": 0.368,
+   "rps": null,
+   "faktiskSd": 3.497,
+   "modellSd": 3.416,
+   "faktiskSkevhet": 0.18,
+   "modellSkevhet": 0.151,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "turneringshastighet|snabb (> +0,5 pe)|raka set": {
+   "matcher": 7994,
+   "faktiskSnitt": 19.491,
+   "modellSnitt": 19.267,
+   "avvikelse": -0.224,
+   "rps": null,
+   "faktiskSd": 2.86,
+   "modellSd": 2.875,
+   "faktiskSkevhet": 0.18,
+   "modellSkevhet": 0.214,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "omgång|kval|raka set": {
+   "matcher": 10972,
+   "faktiskSnitt": 19.097,
+   "modellSnitt": 19.18,
+   "avvikelse": 0.083,
+   "rps": null,
+   "faktiskSd": 2.879,
+   "modellSd": 2.883,
+   "faktiskSkevhet": 0.21,
+   "modellSkevhet": 0.219,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     15,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     25
+    ]
+   }
+  },
+  "nivå|Challenger|raka set": {
+   "matcher": 25599,
+   "faktiskSnitt": 19.124,
+   "modellSnitt": 19.066,
+   "avvikelse": -0.058,
+   "rps": null,
+   "faktiskSd": 2.857,
+   "modellSd": 2.876,
+   "faktiskSkevhet": 0.228,
+   "modellSkevhet": 0.236,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     15
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     24
+    ]
+   }
+  },
+  "underlag|inomhus|raka set": {
+   "matcher": 2472,
+   "faktiskSnitt": 19.63,
+   "modellSnitt": 19.591,
+   "avvikelse": -0.039,
+   "rps": null,
+   "faktiskSd": 2.853,
+   "modellSd": 2.86,
+   "faktiskSkevhet": 0.17,
+   "modellSkevhet": 0.187,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     20,
+     19
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "nivå|Challenger|tre set": {
+   "matcher": 14088,
+   "faktiskSnitt": 29.406,
+   "modellSnitt": 29.828,
+   "avvikelse": 0.422,
+   "rps": null,
+   "faktiskSd": 3.469,
+   "modellSd": 3.404,
+   "faktiskSkevhet": 0.193,
+   "modellSkevhet": 0.157,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "underlag|inomhus|tre set": {
+   "matcher": 1348,
+   "faktiskSnitt": 30.257,
+   "modellSnitt": 30.494,
+   "avvikelse": 0.237,
+   "rps": null,
+   "faktiskSd": 3.602,
+   "modellSd": 3.41,
+   "faktiskSkevhet": 0.085,
+   "modellSkevhet": 0.12,
+   "percentiler": {
+    "p5": [
+     25,
+     25
+    ],
+    "p10": [
+     26,
+     26
+    ],
+    "p25": [
+     28,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     33,
+     33
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "servenivå|< 0,60|tre set": {
+   "matcher": 5912,
+   "faktiskSnitt": 28.795,
+   "modellSnitt": 29.218,
+   "avvikelse": 0.423,
+   "rps": null,
+   "faktiskSd": 3.311,
+   "modellSd": 3.344,
+   "faktiskSkevhet": 0.195,
+   "modellSkevhet": 0.186,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     26,
+     27
+    ],
+    "p50": [
+     29,
+     29
+    ],
+    "p75": [
+     31,
+     31
+    ],
+    "p90": [
+     33,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "underlag|grus|raka set": {
+   "matcher": 15853,
+   "faktiskSnitt": 18.993,
+   "modellSnitt": 18.878,
+   "avvikelse": -0.115,
+   "rps": null,
+   "faktiskSd": 2.832,
+   "modellSd": 2.862,
+   "faktiskSkevhet": 0.236,
+   "modellSkevhet": 0.256,
+   "percentiler": {
+    "p5": [
+     15,
+     14
+    ],
+    "p10": [
+     15,
+     15
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     23
+    ]
+   }
+  },
+  "underlag|grus|tre set": {
+   "matcher": 9031,
+   "faktiskSnitt": 29.183,
+   "modellSnitt": 29.547,
+   "avvikelse": 0.364,
+   "rps": null,
+   "faktiskSd": 3.428,
+   "modellSd": 3.373,
+   "faktiskSkevhet": 0.222,
+   "modellSkevhet": 0.171,
+   "percentiler": {
+    "p5": [
+     24,
+     24
+    ],
+    "p10": [
+     25,
+     25
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     29
+    ],
+    "p75": [
+     31,
+     32
+    ],
+    "p90": [
+     34,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "omgång|åttondel/kvart|raka set": {
+   "matcher": 9425,
+   "faktiskSnitt": 19.359,
+   "modellSnitt": 19.225,
+   "avvikelse": -0.134,
+   "rps": null,
+   "faktiskSd": 2.855,
+   "modellSd": 2.88,
+   "faktiskSkevhet": 0.199,
+   "modellSkevhet": 0.219,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     16,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     22,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     25,
+     25
+    ]
+   }
+  },
+  "omgång|åttondel/kvart|tre set": {
+   "matcher": 5432,
+   "faktiskSnitt": 29.663,
+   "modellSnitt": 29.994,
+   "avvikelse": 0.33,
+   "rps": null,
+   "faktiskSd": 3.512,
+   "modellSd": 3.428,
+   "faktiskSkevhet": 0.169,
+   "modellSkevhet": 0.149,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "turneringshastighet|långsam (< −0,5 pe)|raka set": {
+   "matcher": 8667,
+   "faktiskSnitt": 19.058,
+   "modellSnitt": 19.21,
+   "avvikelse": 0.151,
+   "rps": null,
+   "faktiskSd": 2.86,
+   "modellSd": 2.89,
+   "faktiskSkevhet": 0.234,
+   "modellSkevhet": 0.217,
+   "percentiler": {
+    "p5": [
+     15,
+     15
+    ],
+    "p10": [
+     15,
+     16
+    ],
+    "p25": [
+     17,
+     17
+    ],
+    "p50": [
+     19,
+     19
+    ],
+    "p75": [
+     21,
+     21
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     24,
+     25
+    ]
+   }
+  },
+  "turneringshastighet|långsam (< −0,5 pe)|tre set": {
+   "matcher": 4866,
+   "faktiskSnitt": 29.367,
+   "modellSnitt": 29.986,
+   "avvikelse": 0.619,
+   "rps": null,
+   "faktiskSd": 3.468,
+   "modellSd": 3.429,
+   "faktiskSkevhet": 0.13,
+   "modellSkevhet": 0.149,
+   "percentiler": {
+    "p5": [
+     24,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     27
+    ],
+    "p50": [
+     29,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     34,
+     35
+    ],
+    "p95": [
+     35,
+     36
+    ]
+   }
+  },
+  "bo5|alla": {
+   "matcher": 2359,
+   "faktiskSnitt": 36.978,
+   "modellSnitt": 37.625,
+   "avvikelse": 0.647,
+   "rps": 5.0363,
+   "faktiskSd": 9.282,
+   "modellSd": 9.737,
+   "faktiskSkevhet": 0.438,
+   "modellSkevhet": 0.384,
+   "percentiler": {
+    "p5": [
+     25,
+     24
+    ],
+    "p10": [
+     26,
+     26
+    ],
+    "p25": [
+     29,
+     29
+    ],
+    "p50": [
+     36,
+     36
+    ],
+    "p75": [
+     43,
+     45
+    ],
+    "p90": [
+     51,
+     52
+    ],
+    "p95": [
+     53,
+     55
+    ]
+   }
+  },
+  "bo5|raka set (givet antal set)": {
+   "matcher": 1050,
+   "faktiskSnitt": 28.704,
+   "modellSnitt": 28.899,
+   "avvikelse": 0.195,
+   "rps": 1.9157,
+   "faktiskSd": 3.565,
+   "modellSd": 3.713,
+   "faktiskSkevhet": 0.187,
+   "modellSkevhet": 0.149,
+   "percentiler": {
+    "p5": [
+     23,
+     23
+    ],
+    "p10": [
+     24,
+     24
+    ],
+    "p25": [
+     26,
+     26
+    ],
+    "p50": [
+     28,
+     29
+    ],
+    "p75": [
+     31,
+     31
+    ],
+    "p90": [
+     33,
+     34
+    ],
+    "p95": [
+     35,
+     35
+    ]
+   }
+  },
+  "bo5|favoriten vinner 3-0 (givet setresultat)": {
+   "matcher": 860,
+   "faktiskSnitt": 28.492,
+   "modellSnitt": 28.575,
+   "avvikelse": 0.083,
+   "rps": 1.8873,
+   "faktiskSd": 3.535,
+   "modellSd": 3.69,
+   "faktiskSkevhet": 0.187,
+   "modellSkevhet": 0.187,
+   "percentiler": {
+    "p5": [
+     23,
+     23
+    ],
+    "p10": [
+     24,
+     24
+    ],
+    "p25": [
+     26,
+     26
+    ],
+    "p50": [
+     28,
+     28
+    ],
+    "p75": [
+     31,
+     31
+    ],
+    "p90": [
+     33,
+     33
+    ],
+    "p95": [
+     34,
+     35
+    ]
+   }
+  },
+  "bo5|fyra set (givet antal set)": {
+   "matcher": 801,
+   "faktiskSnitt": 39.371,
+   "modellSnitt": 40.474,
+   "avvikelse": 1.104,
+   "rps": 2.174,
+   "faktiskSd": 3.94,
+   "modellSd": 4.1,
+   "faktiskSkevhet": 0.09,
+   "modellSkevhet": 0.104,
+   "percentiler": {
+    "p5": [
+     33,
+     34
+    ],
+    "p10": [
+     34,
+     35
+    ],
+    "p25": [
+     37,
+     38
+    ],
+    "p50": [
+     39,
+     40
+    ],
+    "p75": [
+     42,
+     43
+    ],
+    "p90": [
+     44,
+     46
+    ],
+    "p95": [
+     46,
+     48
+    ]
+   }
+  },
+  "bo5|underdogen vinner 3-1 (givet setresultat)": {
+   "matcher": 226,
+   "faktiskSnitt": 39.867,
+   "modellSnitt": 41.046,
+   "avvikelse": 1.179,
+   "rps": 2.239,
+   "faktiskSd": 4.019,
+   "modellSd": 4.028,
+   "faktiskSkevhet": -0.132,
+   "modellSkevhet": 0.085,
+   "percentiler": {
+    "p5": [
+     33,
+     35
+    ],
+    "p10": [
+     34,
+     36
+    ],
+    "p25": [
+     37,
+     38
+    ],
+    "p50": [
+     40,
+     41
+    ],
+    "p75": [
+     43,
+     44
+    ],
+    "p90": [
+     45,
+     46
+    ],
+    "p95": [
+     46,
+     48
+    ]
+   }
+  },
+  "bo5|fem set (givet antal set)": {
+   "matcher": 508,
+   "faktiskSnitt": 50.307,
+   "modellSnitt": 51.238,
+   "avvikelse": 0.931,
+   "rps": 2.5243,
+   "faktiskSd": 4.593,
+   "modellSd": 4.536,
+   "faktiskSkevhet": 0.149,
+   "modellSkevhet": 0.092,
+   "percentiler": {
+    "p5": [
+     43,
+     44
+    ],
+    "p10": [
+     44,
+     45
+    ],
+    "p25": [
+     47,
+     48
+    ],
+    "p50": [
+     50,
+     51
+    ],
+    "p75": [
+     53,
+     54
+    ],
+    "p90": [
+     57,
+     57
+    ],
+    "p95": [
+     58,
+     59
+    ]
+   }
+  },
+  "bo5|favoriten vinner 3-2 (givet setresultat)": {
+   "matcher": 294,
+   "faktiskSnitt": 50.259,
+   "modellSnitt": 51.132,
+   "avvikelse": 0.873,
+   "rps": 2.38,
+   "faktiskSd": 4.379,
+   "modellSd": 4.547,
+   "faktiskSkevhet": 0.073,
+   "modellSkevhet": 0.1,
+   "percentiler": {
+    "p5": [
+     43,
+     44
+    ],
+    "p10": [
+     44,
+     45
+    ],
+    "p25": [
+     48,
+     48
+    ],
+    "p50": [
+     50,
+     51
+    ],
+    "p75": [
+     53,
+     54
+    ],
+    "p90": [
+     56,
+     57
+    ],
+    "p95": [
+     58,
+     59
+    ]
+   }
+  },
+  "bo5|favoriten vinner 3-1 (givet setresultat)": {
+   "matcher": 575,
+   "faktiskSnitt": 39.176,
+   "modellSnitt": 40.2,
+   "avvikelse": 1.025,
+   "rps": 2.1284,
+   "faktiskSd": 3.891,
+   "modellSd": 4.104,
+   "faktiskSkevhet": 0.177,
+   "modellSkevhet": 0.121,
+   "percentiler": {
+    "p5": [
+     33,
+     34
+    ],
+    "p10": [
+     34,
+     35
+    ],
+    "p25": [
+     36,
+     37
+    ],
+    "p50": [
+     39,
+     40
+    ],
+    "p75": [
+     42,
+     43
+    ],
+    "p90": [
+     44,
+     46
+    ],
+    "p95": [
+     46,
+     47
+    ]
+   }
+  },
+  "bo5|underdogen vinner 3-0 (givet setresultat)": {
+   "matcher": 190,
+   "faktiskSnitt": 29.663,
+   "modellSnitt": 30.188,
+   "avvikelse": 0.525,
+   "rps": 2.0291,
+   "faktiskSd": 3.544,
+   "modellSd": 3.476,
+   "faktiskSkevhet": 0.189,
+   "modellSkevhet": 0.091,
+   "percentiler": {
+    "p5": [
+     25,
+     25
+    ],
+    "p10": [
+     25,
+     26
+    ],
+    "p25": [
+     27,
+     28
+    ],
+    "p50": [
+     30,
+     30
+    ],
+    "p75": [
+     32,
+     32
+    ],
+    "p90": [
+     35,
+     35
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  },
+  "bo5|underdogen vinner 3-2 (givet setresultat)": {
+   "matcher": 214,
+   "faktiskSnitt": 50.374,
+   "modellSnitt": 51.373,
+   "avvikelse": 0.999,
+   "rps": 2.7095,
+   "faktiskSd": 4.872,
+   "modellSd": 4.515,
+   "faktiskSkevhet": 0.215,
+   "modellSkevhet": 0.084,
+   "percentiler": {
+    "p5": [
+     43,
+     44
+    ],
+    "p10": [
+     44,
+     46
+    ],
+    "p25": [
+     47,
+     48
+    ],
+    "p50": [
+     50,
+     51
+    ],
+    "p75": [
+     53,
+     54
+    ],
+    "p90": [
+     57,
+     57
+    ],
+    "p95": [
+     59,
+     59
+    ]
+   }
+  },
+  "underlag|gras|raka set": {
+   "matcher": 1622,
+   "faktiskSnitt": 20.121,
+   "modellSnitt": 20.205,
+   "avvikelse": 0.084,
+   "rps": null,
+   "faktiskSd": 2.85,
+   "modellSd": 2.833,
+   "faktiskSkevhet": 0.115,
+   "modellSkevhet": 0.123,
+   "percentiler": {
+    "p5": [
+     16,
+     16
+    ],
+    "p10": [
+     17,
+     17
+    ],
+    "p25": [
+     18,
+     18
+    ],
+    "p50": [
+     20,
+     20
+    ],
+    "p75": [
+     22,
+     22
+    ],
+    "p90": [
+     23,
+     23
+    ],
+    "p95": [
+     26,
+     26
+    ]
+   }
+  },
+  "underlag|gras|tre set": {
+   "matcher": 924,
+   "faktiskSnitt": 30.65,
+   "modellSnitt": 31.188,
+   "avvikelse": 0.537,
+   "rps": null,
+   "faktiskSd": 3.459,
+   "modellSd": 3.446,
+   "faktiskSkevhet": 0.225,
+   "modellSkevhet": 0.062,
+   "percentiler": {
+    "p5": [
+     25,
+     26
+    ],
+    "p10": [
+     26,
+     27
+    ],
+    "p25": [
+     28,
+     29
+    ],
+    "p50": [
+     30,
+     31
+    ],
+    "p75": [
+     33,
+     34
+    ],
+    "p90": [
+     35,
+     36
+    ],
+    "p95": [
+     36,
+     36
+    ]
+   }
+  }
+ },
+ "uppdelning": {
+  "bo3": {
+   "C0": 3.2603,
+   "C1": 3.2582,
+   "C2": 3.25749,
+   "C3": 3.25651,
+   "kantAntalSet": 1.70632
+  },
+  "bo5": {
+   "C0": 5.0363,
+   "C1": 5.02649,
+   "C2": 5.02058,
+   "C3": 5.02197,
+   "kantAntalSet": 2.13447
+  }
+ },
+ "perSet": {
+  "bo3|1": {
+   "matcher": 56162,
+   "faktiskGames": 9.827,
+   "modellGames": 9.759,
+   "avvikelse": -0.069,
+   "faktiskTb": 17.15,
+   "modellTb": 16.37
+  },
+  "bo3|2": {
+   "matcher": 56162,
+   "faktiskGames": 9.678,
+   "modellGames": 9.77,
+   "avvikelse": 0.093,
+   "faktiskTb": 15.5,
+   "modellTb": 16.37
+  },
+  "bo3|3": {
+   "matcher": 20103,
+   "faktiskGames": 9.708,
+   "modellGames": 9.913,
+   "avvikelse": 0.205,
+   "faktiskTb": 16.04,
+   "modellTb": 17.95
+  },
+  "bo5|1": {
+   "matcher": 2359,
+   "faktiskGames": 9.872,
+   "modellGames": 9.934,
+   "avvikelse": 0.062,
+   "faktiskTb": 18.27,
+   "modellTb": 19.47
+  },
+  "bo5|2": {
+   "matcher": 2359,
+   "faktiskGames": 9.799,
+   "modellGames": 9.95,
+   "avvikelse": 0.151,
+   "faktiskTb": 17.34,
+   "modellTb": 19.47
+  },
+  "bo5|3": {
+   "matcher": 2359,
+   "faktiskGames": 9.765,
+   "modellGames": 9.95,
+   "avvikelse": 0.185,
+   "faktiskTb": 17.34,
+   "modellTb": 19.47
+  },
+  "bo5|4": {
+   "matcher": 1309,
+   "faktiskGames": 9.793,
+   "modellGames": 10.117,
+   "avvikelse": 0.324,
+   "faktiskTb": 17.88,
+   "modellTb": 21.62
+  },
+  "bo5|5": {
+   "matcher": 508,
+   "faktiskGames": 9.785,
+   "modellGames": 10.175,
+   "avvikelse": 0.39,
+   "faktiskTb": 16.93,
+   "modellTb": 22.34
+  }
+ },
+ "overUnder": {
+  "18.5": {
+   "modell": 72.92,
+   "faktisk": 73.13
+  },
+  "19.5": {
+   "modell": 64.68,
+   "faktisk": 64.61
+  },
+  "20.5": {
+   "modell": 57.2,
+   "faktisk": 56.75
+  },
+  "21.5": {
+   "modell": 52.01,
+   "faktisk": 51.3
+  },
+  "22.5": {
+   "modell": 44.97,
+   "faktisk": 43.91
+  },
+  "23.5": {
+   "modell": 40,
+   "faktisk": 38.61
+  },
+  "24.5": {
+   "modell": 38.52,
+   "faktisk": 36.83
+  },
+  "25.5": {
+   "modell": 35.13,
+   "faktisk": 33.16
+  },
+  "26.5": {
+   "modell": 30.96,
+   "faktisk": 28.78
+  }
+ },
+ "kalibrering": {
+  "2022|false": {
+   "tre": [
+    -0.23789898177105992,
+    0.6197558358803491
+   ],
+   "forsk": {
+    "2": 0.04335997938158476,
+    "3": -0.3741853618140054
+   },
+   "max": 3
+  },
+  "2022|true": {
+   "tre": [
+    0.015129247986707145,
+    1.118516112092569
+   ],
+   "forsk": {
+    "3": 0.17650042004401081,
+    "4": -0.7581073229365981,
+    "5": -1.5299400117747468
+   },
+   "max": 5
+  },
+  "2023|false": {
+   "tre": [
+    -0.13138453044715812,
+    0.8013762088748293
+   ],
+   "forsk": {
+    "2": 0.05465344452605079,
+    "3": -0.36363722892680655
+   },
+   "max": 3
+  },
+  "2023|true": {
+   "tre": [
+    0.3389004349041308,
+    1.4095817590970434
+   ],
+   "forsk": {
+    "3": -0.004377601710580295,
+    "4": -0.8342099378200939,
+    "5": -1.3988021621624687
+   },
+   "max": 5
+  },
+  "2024|false": {
+   "tre": [
+    -0.1121708640951243,
+    0.8440230997929485
+   ],
+   "forsk": {
+    "2": 0.04944506556937826,
+    "3": -0.35661921918079537
+   },
+   "max": 3
+  },
+  "2024|true": {
+   "tre": [
+    0.23939931986561475,
+    1.3119867329320287
+   ],
+   "forsk": {
+    "3": -0.11688776171876977,
+    "4": -0.9856415017158108,
+    "5": -1.2519953583511605
+   },
+   "max": 5
+  },
+  "2025|false": {
+   "tre": [
+    -0.12330510518322169,
+    0.8519506288863834
+   ],
+   "forsk": {
+    "2": 0.05454939182523595,
+    "3": -0.3712204917770815
+   },
+   "max": 3
+  },
+  "2025|true": {
+   "tre": [
+    0.3871858966201494,
+    1.3767183287683944
+   ],
+   "forsk": {
+    "3": -0.115965743398925,
+    "4": -1.0946082574790552,
+    "5": -1.294934938999855
+   },
+   "max": 5
+  },
+  "2026|false": {
+   "tre": [
+    -0.09542910714839639,
+    0.9209986597156848
+   ],
+   "forsk": {
+    "2": 0.061122158539772056,
+    "3": -0.3679377457105337
+   },
+   "max": 3
+  },
+  "2026|true": {
+   "tre": [
+    0.3379606444528943,
+    1.3186093278164208
+   ],
+   "forsk": {
+    "3": -0.17714109139425832,
+    "4": -1.1763686348492743,
+    "5": -1.004685593464737
+   },
+   "max": 5
+  }
+ }
+}

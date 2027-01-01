@@ -1,0 +1,393 @@
+{
+ "skapad": "2027-01-01T22:06:07.182Z",
+ "testar": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "perTidigareMatcher": [
+  {
+   "grupp": "0",
+   "matcher": 10199,
+   "rpsM0": 3.2401,
+   "T2B_M2A_rps": 0.00007,
+   "T2B_M2A_rps_ki95": [
+    -0.0002,
+    0.0004
+   ],
+   "T2B_M2A_tb": 0.0001,
+   "T2B_M2A_avg": 0,
+   "T2B_M0_rps": -0.00133,
+   "T3_M2A_rps": -0.001
+  },
+  {
+   "grupp": "1–3",
+   "matcher": 23,
+   "rpsM0": 3.4051,
+   "T2B_M2A_rps": -0.0092,
+   "T2B_M2A_rps_ki95": [
+    -0.0273,
+    -0.0016
+   ],
+   "T2B_M2A_tb": -0.0009,
+   "T2B_M2A_avg": -0.00012,
+   "T2B_M0_rps": -0.01977,
+   "T3_M2A_rps": -0.01143
+  },
+  {
+   "grupp": "4–7",
+   "matcher": 287,
+   "rpsM0": 3.2068,
+   "T2B_M2A_rps": -0.00653,
+   "T2B_M2A_rps_ki95": [
+    -0.0146,
+    0.0004
+   ],
+   "T2B_M2A_tb": -0.00159,
+   "T2B_M2A_avg": -0.00012,
+   "T2B_M0_rps": -0.00627,
+   "T3_M2A_rps": -0.00672
+  },
+  {
+   "grupp": "8–15",
+   "matcher": 10013,
+   "rpsM0": 3.2711,
+   "T2B_M2A_rps": -0.00074,
+   "T2B_M2A_rps_ki95": [
+    -0.0023,
+    0.0007
+   ],
+   "T2B_M2A_tb": 0.00015,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00032,
+   "T3_M2A_rps": -0.00067
+  },
+  {
+   "grupp": "16–31",
+   "matcher": 17931,
+   "rpsM0": 3.2533,
+   "T2B_M2A_rps": -0.00067,
+   "T2B_M2A_rps_ki95": [
+    -0.0019,
+    0.0005
+   ],
+   "T2B_M2A_tb": 0.00015,
+   "T2B_M2A_avg": -0.00002,
+   "T2B_M0_rps": -0.00196,
+   "T3_M2A_rps": -0.00217
+  },
+  {
+   "grupp": "32+",
+   "matcher": 17709,
+   "rpsM0": 3.2736,
+   "T2B_M2A_rps": -0.00088,
+   "T2B_M2A_rps_ki95": [
+    -0.0024,
+    0.0006
+   ],
+   "T2B_M2A_tb": 0.0003,
+   "T2B_M2A_avg": -0.00003,
+   "T2B_M0_rps": -0.00192,
+   "T3_M2A_rps": -0.00246
+  }
+ ],
+ "perOmgang": [
+  {
+   "grupp": "kval",
+   "matcher": 16691,
+   "rpsM0": 3.2487,
+   "T2B_M2A_rps": -0.00078,
+   "T2B_M2A_rps_ki95": [
+    -0.0015,
+    0
+   ],
+   "T2B_M2A_tb": 0.00011,
+   "T2B_M2A_avg": -0.00002,
+   "T2B_M0_rps": -0.0017,
+   "T3_M2A_rps": -0.00126
+  },
+  {
+   "grupp": "första omgången (R128/R64)",
+   "matcher": 2416,
+   "rpsM0": 3.2479,
+   "T2B_M2A_rps": -0.00325,
+   "T2B_M2A_rps_ki95": [
+    -0.0067,
+    0
+   ],
+   "T2B_M2A_tb": -0.00112,
+   "T2B_M2A_avg": -0.00004,
+   "T2B_M0_rps": -0.00364,
+   "T3_M2A_rps": -0.00223
+  },
+  {
+   "grupp": "R32",
+   "matcher": 18329,
+   "rpsM0": 3.2589,
+   "T2B_M2A_rps": -0.00008,
+   "T2B_M2A_rps_ki95": [
+    -0.0014,
+    0.0012
+   ],
+   "T2B_M2A_tb": 0.00017,
+   "T2B_M2A_avg": 0,
+   "T2B_M0_rps": -0.00085,
+   "T3_M2A_rps": -0.00107
+  },
+  {
+   "grupp": "åttondel",
+   "matcher": 9843,
+   "rpsM0": 3.2315,
+   "T2B_M2A_rps": -0.00101,
+   "T2B_M2A_rps_ki95": [
+    -0.0028,
+    0.0006
+   ],
+   "T2B_M2A_tb": 0.00056,
+   "T2B_M2A_avg": -0.00005,
+   "T2B_M0_rps": -0.00274,
+   "T3_M2A_rps": -0.00286
+  },
+  {
+   "grupp": "kvart",
+   "matcher": 5014,
+   "rpsM0": 3.3488,
+   "T2B_M2A_rps": 0.0006,
+   "T2B_M2A_rps_ki95": [
+    -0.0023,
+    0.0036
+   ],
+   "T2B_M2A_tb": 0.00038,
+   "T2B_M2A_avg": 0.00002,
+   "T2B_M0_rps": 0.00107,
+   "T3_M2A_rps": -0.00165
+  },
+  {
+   "grupp": "semi",
+   "matcher": 2563,
+   "rpsM0": 3.2764,
+   "T2B_M2A_rps": 0.00006,
+   "T2B_M2A_rps_ki95": [
+    -0.0038,
+    0.0037
+   ],
+   "T2B_M2A_tb": 0.0004,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00275,
+   "T3_M2A_rps": -0.0034
+  },
+  {
+   "grupp": "final",
+   "matcher": 1306,
+   "rpsM0": 3.2972,
+   "T2B_M2A_rps": -0.00572,
+   "T2B_M2A_rps_ki95": [
+    -0.0107,
+    -0.0006
+   ],
+   "T2B_M2A_tb": -0.00036,
+   "T2B_M2A_avg": -0.0001,
+   "T2B_M0_rps": -0.00515,
+   "T3_M2A_rps": -0.00799
+  }
+ ],
+ "perNiva": [
+  {
+   "grupp": "ATP",
+   "matcher": 16475,
+   "rpsM0": 3.308,
+   "T2B_M2A_rps": -0.00043,
+   "T2B_M2A_rps_ki95": [
+    -0.0014,
+    0.0005
+   ],
+   "T2B_M2A_tb": 0.00007,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00307,
+   "T3_M2A_rps": -0.00261
+  },
+  {
+   "grupp": "Challenger",
+   "matcher": 39687,
+   "rpsM0": 3.2405,
+   "T2B_M2A_rps": -0.00074,
+   "T2B_M2A_rps_ki95": [
+    -0.0017,
+    0.0001
+   ],
+   "T2B_M2A_tb": 0.00023,
+   "T2B_M2A_avg": -0.00002,
+   "T2B_M0_rps": -0.00094,
+   "T3_M2A_rps": -0.00147
+  },
+  {
+   "grupp": "bäst av 5 (Grand Slam)",
+   "matcher": 2359,
+   "rpsM0": 5.0363,
+   "T2B_M2A_rps": -0.00397,
+   "T2B_M2A_rps_ki95": [
+    -0.0112,
+    0.0031
+   ],
+   "T2B_M2A_tb": -0.00019,
+   "T2B_M2A_avg": -0.00005,
+   "T2B_M0_rps": -0.01358,
+   "T3_M2A_rps": -0.0023
+  }
+ ],
+ "perUnderlag": [
+  {
+   "grupp": "hard",
+   "matcher": 24912,
+   "rpsM0": 3.2759,
+   "T2B_M2A_rps": -0.001,
+   "T2B_M2A_rps_ki95": [
+    -0.0022,
+    0.0002
+   ],
+   "T2B_M2A_tb": 0.00019,
+   "T2B_M2A_avg": -0.00002,
+   "T2B_M0_rps": -0.00193,
+   "T3_M2A_rps": -0.00184
+  },
+  {
+   "grupp": "inomhus",
+   "matcher": 3820,
+   "rpsM0": 3.3076,
+   "T2B_M2A_rps": -0.00209,
+   "T2B_M2A_rps_ki95": [
+    -0.0046,
+    0
+   ],
+   "T2B_M2A_tb": -0.00014,
+   "T2B_M2A_avg": -0.00004,
+   "T2B_M0_rps": 0.00013,
+   "T3_M2A_rps": -0.00381
+  },
+  {
+   "grupp": "grus",
+   "matcher": 24884,
+   "rpsM0": 3.229,
+   "T2B_M2A_rps": -0.00022,
+   "T2B_M2A_rps_ki95": [
+    -0.001,
+    0.0005
+   ],
+   "T2B_M2A_tb": 0.00009,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00056,
+   "T3_M2A_rps": -0.00103
+  },
+  {
+   "grupp": "gras",
+   "matcher": 2546,
+   "rpsM0": 3.3419,
+   "T2B_M2A_rps": 0.00079,
+   "T2B_M2A_rps_ki95": [
+    -0.0029,
+    0.0039
+   ],
+   "T2B_M2A_tb": 0.00149,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.01043,
+   "T3_M2A_rps": -0.00612
+  }
+ ],
+ "perAr": [
+  {
+   "grupp": "2022",
+   "matcher": 9920,
+   "rpsM0": 3.2694,
+   "T2B_M2A_rps": -0.00037,
+   "T2B_M2A_rps_ki95": [
+    -0.0017,
+    0.0009
+   ],
+   "T2B_M2A_tb": 0.00011,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00047,
+   "T3_M2A_rps": -0.00233
+  },
+  {
+   "grupp": "2023",
+   "matcher": 10748,
+   "rpsM0": 3.2754,
+   "T2B_M2A_rps": -0.00053,
+   "T2B_M2A_rps_ki95": [
+    -0.0012,
+    0.0001
+   ],
+   "T2B_M2A_tb": -0.0001,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.00258,
+   "T3_M2A_rps": -0.00103
+  },
+  {
+   "grupp": "2024",
+   "matcher": 11172,
+   "rpsM0": 3.2381,
+   "T2B_M2A_rps": 0.00008,
+   "T2B_M2A_rps_ki95": [
+    -0.0024,
+    0.0024
+   ],
+   "T2B_M2A_tb": 0.00103,
+   "T2B_M2A_avg": -0.00003,
+   "T2B_M0_rps": -0.00042,
+   "T3_M2A_rps": -0.00112
+  },
+  {
+   "grupp": "2025",
+   "matcher": 11321,
+   "rpsM0": 3.2359,
+   "T2B_M2A_rps": -0.00168,
+   "T2B_M2A_rps_ki95": [
+    -0.0037,
+    0.0003
+   ],
+   "T2B_M2A_tb": 0.0001,
+   "T2B_M2A_avg": -0.00004,
+   "T2B_M0_rps": -0.00256,
+   "T3_M2A_rps": -0.0026
+  },
+  {
+   "grupp": "2026",
+   "matcher": 13001,
+   "rpsM0": 3.2812,
+   "T2B_M2A_rps": -0.0007,
+   "T2B_M2A_rps_ki95": [
+    -0.0015,
+    0
+   ],
+   "T2B_M2A_tb": -0.00019,
+   "T2B_M2A_avg": -0.00001,
+   "T2B_M0_rps": -0.0017,
+   "T3_M2A_rps": -0.00196
+  }
+ ],
+ "matervServe": {
+  "not": "serveRes = (vunna servepoäng − ratingens förväntan) / servepoäng i matchen, båda spelarna; finns först i efterhand",
+  "T2B_alla": {
+   "n": 58382,
+   "korrelation": 0.1598,
+   "lutning": 0.795
+  },
+  "M2A_alla": {
+   "n": 58382,
+   "korrelation": 0.1623,
+   "lutning": 1.055
+  },
+  "T2B_minst8": {
+   "n": 47931,
+   "korrelation": 0.1645,
+   "lutning": 0.786
+  },
+  "M2A_minst8": {
+   "n": 47931,
+   "korrelation": 0.1619,
+   "lutning": 1.05
+  }
+ }
+}

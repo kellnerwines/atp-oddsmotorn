@@ -1,0 +1,168 @@
+{
+ "skapad": "2027-01-01T21:11:45.681Z",
+ "hamtningar": {
+  "filer": 82,
+  "matcher": 837,
+  "marknader": 16999,
+  "uteslutna": 45,
+  "perTyp": {
+   "Set 1": {
+    "marknader": 837,
+    "uteslutna": 0
+   },
+   "Set Betting": {
+    "marknader": 837,
+    "uteslutna": 11
+   },
+   "Total Games - Set 1": {
+    "marknader": 1958,
+    "uteslutna": 0
+   },
+   "Spelarens games": {
+    "marknader": 2550,
+    "uteslutna": 10
+   },
+   "Total Games": {
+    "marknader": 2507,
+    "uteslutna": 2
+   },
+   "Match Odds": {
+    "marknader": 837,
+    "uteslutna": 0
+   },
+   "Första servegame": {
+    "marknader": 1436,
+    "uteslutna": 0
+   },
+   "Game Handicap": {
+    "marknader": 2360,
+    "uteslutna": 7
+   },
+   "Total Sets": {
+    "marknader": 875,
+    "uteslutna": 0
+   },
+   "Set Handicap": {
+    "marknader": 1686,
+    "uteslutna": 7
+   },
+   "Set 2": {
+    "marknader": 837,
+    "uteslutna": 0
+   },
+   "Set 3": {
+    "marknader": 41,
+    "uteslutna": 0
+   },
+   "Vinner minst ett set": {
+    "marknader": 74,
+    "uteslutna": 0
+   },
+   "Most Games": {
+    "marknader": 38,
+    "uteslutna": 0
+   },
+   "Total Break Points - Set 1": {
+    "marknader": 38,
+    "uteslutna": 0
+   },
+   "Total Break Points": {
+    "marknader": 38,
+    "uteslutna": 0
+   },
+   "Total Number of Tiebreaks": {
+    "marknader": 38,
+    "uteslutna": 0
+   },
+   "Correct Score - Set 3": {
+    "marknader": 2,
+    "uteslutna": 2
+   },
+   "Total Aces": {
+    "marknader": 2,
+    "uteslutna": 0
+   },
+   "Correct Score - Set 2": {
+    "marknader": 2,
+    "uteslutna": 2
+   },
+   "Most Aces": {
+    "marknader": 2,
+    "uteslutna": 2
+   },
+   "Correct Score - Set 1": {
+    "marknader": 2,
+    "uteslutna": 2
+   },
+   "Total number of Service breaks": {
+    "marknader": 2,
+    "uteslutna": 0
+   }
+  },
+  "orsaker": {
+   "bara ett öppet utfall": 26,
+   "setresultat: 3 av 4 utfall öppna": 7,
+   "fel antal utfall": 8,
+   "setresultat: 2 av 4 utfall öppna": 4
+  }
+ },
+ "prognoser": {
+  "matcher": 259,
+  "utfall": 10759,
+  "franOfullstandiga": 25,
+  "perTyp": {
+   "Spelarens games": {
+    "utfall": 1533,
+    "franOfullstandiga": 5
+   },
+   "Total Sets": {
+    "utfall": 518,
+    "franOfullstandiga": 4
+   },
+   "Match Odds": {
+    "utfall": 518,
+    "franOfullstandiga": 0
+   },
+   "Game Handicap": {
+    "utfall": 1503,
+    "franOfullstandiga": 5
+   },
+   "Total Games": {
+    "utfall": 1528,
+    "franOfullstandiga": 0
+   },
+   "Total Games - Set 1": {
+    "utfall": 1194,
+    "franOfullstandiga": 0
+   },
+   "Set Betting": {
+    "utfall": 1025,
+    "franOfullstandiga": 5
+   },
+   "Första servegame": {
+    "utfall": 900,
+    "franOfullstandiga": 0
+   },
+   "Set 2": {
+    "utfall": 518,
+    "franOfullstandiga": 0
+   },
+   "Set Handicap": {
+    "utfall": 1004,
+    "franOfullstandiga": 6
+   },
+   "Set 1": {
+    "utfall": 518,
+    "franOfullstandiga": 0
+   }
+  }
+ },
+ "underlag": {
+  "matcher": 67215,
+  "uteslutna": {
+   "ret": 2783,
+   "format": 199,
+   "historik": 11299
+  }
+ }
+}
