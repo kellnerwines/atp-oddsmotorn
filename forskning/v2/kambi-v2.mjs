@@ -8,6 +8,7 @@ import { lasAllaMatcher } from '../../lib/data.mjs';
 import { avgor } from '../../lib/avgor.mjs';
 import { modellP } from '../../lib/marknad.mjs';
 import { integrera, forankra } from '../../lib/v2/fordelning.mjs';
+import { marknaderForm } from '../../lib/modell.mjs';
 import { SD0 } from '../../lib/v2/varianter.mjs';
 import { ll, llKat, rps, stod, bootstrap } from '../../lib/v2/matt.mjs';
 
@@ -27,7 +28,10 @@ const MODELLER = {
   M0: { vikt: 0 }, M1A: { vikt: 1 }, M1B: { vikt: 0.9 }, M1C: { vikt: 0.8 }, M1D: { vikt: 0.5 },
   ...(EXTRA ? { M3_extra: { vikt: 0, varians: EXTRA }, M5_extra: { vikt: 1, varians: EXTRA } } : {}),
 };
-const sidoFamilj = mk => (mk === 'Total Sets' || mk === 'Set Handicap' || mk === 'Set Betting' ? 'set' : mk === 'Total Games' ? 'games' : null);
+const sidoFamilj = mk => (mk === 'Total Sets' || mk === 'Set Handicap' || mk === 'Set Betting' ? 'set' : mk === 'Total Games' ? 'games'
+  : mk === 'Game Handicap' || mk === 'Total Games - Set 1' || mk.startsWith('Total games won by') ? 'fler games' : null);
+// Marknaden "vinner sitt första servegame" går inte att avgöra: resultaten saknar poäng-för-poäng-data.
+const SPELARGAMES = 'Spelarens games';
 
 const rader = [], sido = [];
 let utanAnkare = 0, ejKonv = 0;
@@ -54,6 +58,11 @@ for (const m of sista.values()) {
     const setDiff = {};
     for (const [kk, p] of Object.entries(f.setResultat)) { const [a, b] = kk.split('-').map(Number); setDiff[a - b] = (setDiff[a - b] ?? 0) + p; }
     const fo = { matchA: f.matchA, setResultat: f.setResultat, setDiff, antalSet: f.antalSet, totalGames: f.totalGames };
+    // Game handicap, games i första set och spelarens games finns bara i produktionens poängmodell (dagsform V0)
+    if (varians.typ === 'V0') {
+      const mk = marknaderForm(fa.pA, fa.pB, m.bo5, varians.sd);
+      Object.assign(fo, { gameDiff: mk.gameDiff, gamesA: mk.gamesA, gamesB: mk.gamesB, set1Games: mk.set1.games });
+    }
     for (const x of m.marknader) {
       const fam = sidoFamilj(x.marknad);
       if (!fam || !(x.marknadP > 0 && x.marknadP < 1)) continue;
@@ -61,7 +70,8 @@ for (const m of sista.values()) {
       if (u !== 'vinst' && u !== 'forlust') continue;
       const p = modellP(fo, m.hemma, m.borta, x.marknad, x.utfall, x.linje);
       if (p == null) continue;
-      sido.push({ id: m.id, modell: namn, fam, mk: x.marknad, d: ll(Math.min(1 - 1e-6, Math.max(1e-6, p)), u === 'vinst') - ll(x.marknadP, u === 'vinst'), kambi: ll(x.marknadP, u === 'vinst') });
+      const mkNamn = x.marknad.startsWith('Total games won by') ? SPELARGAMES : x.marknad;
+      sido.push({ id: m.id, modell: namn, fam, mk: mkNamn, d: ll(Math.min(1 - 1e-6, Math.max(1e-6, p)), u === 'vinst') - ll(x.marknadP, u === 'vinst'), kambi: ll(x.marknadP, u === 'vinst') });
     }
   }
   rader.push(rad);
@@ -75,7 +85,7 @@ for (const namn of Object.keys(MODELLER)) {
     ut.motUtfall[namn][k] = { medel: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(5), motM0: bootstrap(v.map((x, i) => x - v0[i]), null, 10000, 7) };
   }
   ut.motKambi[namn] = {};
-  for (const fam of ['set', 'games', 'Total Sets', 'Set Handicap', 'Total Games']) {
+  for (const fam of ['set', 'games', 'Total Sets', 'Set Handicap', 'Total Games', 'fler games', 'Game Handicap', 'Total Games - Set 1', SPELARGAMES]) {
     const u = sido.filter(s => s.modell === namn && (s.fam === fam || s.mk === fam));
     if (!u.length) continue;
     ut.motKambi[namn][fam] = { utfall: u.length, kambi: +(u.reduce((a, s) => a + s.kambi, 0) / u.length).toFixed(5), diff: bootstrap(u.map(s => s.d), u.map(s => s.id), 10000, 7) };
