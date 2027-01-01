@@ -25,6 +25,8 @@ for (const m of sista.values()) {
   const r = resultat.find(x => ((x.a === m.idA && x.b === m.idB) || (x.a === m.idB && x.b === m.idA)) && d - x.d >= -1 && d - x.d <= 16);
   if (!r || r.ret) continue;
   for (const x of m.marknader) {
+    // Marknader med bara ett öppet utfall (Kambis chans 100 %) räknas inte, se jamfor i lib/marknad.mjs
+    if (!(x.marknadP > 0 && x.marknadP < 1)) continue;
     const res = avgor({ ...x, hemma: m.hemma, borta: m.borta, idA: m.idA, idB: m.idB }, r);
     if (res === 'vinst' || res === 'forlust') rader.push({ id: m.id, ra: x.radP ?? x.modellP, kp: x.marknadP, y: res === 'vinst' });
   }

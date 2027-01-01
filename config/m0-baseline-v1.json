@@ -1,0 +1,77 @@
+{
+ "modelId": "M0_BASELINE_V1",
+ "fryst": "2027-01-01",
+ "kod": {
+  "commit": "fcd862044f8b8e2ad5b3a1072a72735d6082546a",
+  "gren": "modell-v2",
+  "filer": [
+   "lib/rating.mjs",
+   "lib/modell.mjs",
+   "lib/efter.mjs",
+   "lib/marknad.mjs",
+   "prediktera.mjs"
+  ]
+ },
+ "parametrar": {
+  "H": 180,
+  "k": 250,
+  "m": 2000,
+  "w": 0.6,
+  "sd": 0.035,
+  "sdChallenger": 0.04,
+  "trimmad": "2026-12-28T09:15:57.727Z",
+  "trimperiod": [
+   "2018-12-17",
+   "2026-12-14"
+  ]
+ },
+ "gront": {
+  "varde": 0.05,
+  "maxOdds": 3.5,
+  "marknader": [
+   "Set Handicap",
+   "Total Sets"
+  ],
+  "ettPerMatch": true
+ },
+ "efterkalibrering": {
+  "variabler": [
+   "modellens logit",
+   "ålder",
+   "ålder²",
+   "vila (log dagar)",
+   "uppehåll > 60 d",
+   "uppehåll > 180 d",
+   "matcher senaste 30 d",
+   "hemmaplan",
+   "inbördes möten"
+  ],
+  "vikter": [
+   0.92333,
+   -0.02847,
+   0.00721,
+   -0.09784,
+   0.02021,
+   -0.06411,
+   0.01232,
+   0.11183,
+   0.06447
+  ],
+  "skattad": "2026-12-28T09:16:03.073Z",
+  "trimperiod": [
+   "2018-12-17",
+   "2026-12-14"
+  ]
+ },
+ "kambiVikt": {
+  "vikt": 0.2,
+  "matcher": 227,
+  "beraknad": "2027-01-01T09:28:46.608Z"
+ },
+ "data": {
+  "kalla": "ManTennisData",
+  "senasteFil": "matches_2026.csv",
+  "storlek": 5932001,
+  "andrad": "2027-01-01T07:46:22"
+ }
+}
