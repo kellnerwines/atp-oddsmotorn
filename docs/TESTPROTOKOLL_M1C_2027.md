@@ -63,3 +63,10 @@ node forskning/v3/m1c-fryst.mjs
 - **Utdata:** `data/lab/m1c-fryst/observationer.json`. Filen fylls bara på, och redan sparade observationer skrivs aldrig över. Rapporten hamnar i `data/lab/m1c-fryst/rapport.json`.
 - **Torrkörning:** `TORRKORNING=1` provkör logiken på äldre matcher i en separat mapp. Resultatet räknas aldrig in.
 - **Torrkörning på december:** 215 matcher ger M1C − Kambi på Total Sets −0,0014 [−0,0079; +0,0034]. Det är utvecklingsdata och ingår inte i testet.
+
+## Körning
+
+- Testet körs automatiskt varje måndag efter produktionens morgonkörning, från labbkopian `~/atp-odds-lab` (launchd `se.kellner.atp-odds-m1c`).
+- Installeras med `bash forskning/v3/schema/installera.sh`. Koden fryses vid installationen (commit i `~/atp-odds-lab/KOD-VERSION`).
+- Produktionens data läses via symlänkar och skrivs aldrig. Resultat: `~/atp-odds-lab/data/lab/m1c-fryst/rapport.json`, logg i `m1c-logg.txt`.
+- `TVINGA=1 bash ~/atp-odds-lab/m1c-vecka.sh` kör direkt.
