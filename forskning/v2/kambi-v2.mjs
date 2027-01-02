@@ -3,8 +3,9 @@
 // hämtning används som ankare; sidomarknaden som utvärderas används aldrig som indata.
 // Turneringshastighet och spelarspecifik varians ingår inte här (kräver underlaget från underlag.mjs för matcherna).
 // [VARIANS='{"typ":"V2","sd":0.06,"gem":0}'] node forskning/v2/kambi-v2.mjs → data/experiments/v2-kambi.json
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { lasAllaMatcher } from '../../lib/data.mjs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { lasAllaMatcher, lasMatcher } from '../../lib/data.mjs';
+import { Klutch, klutchJustera } from '../../lib/v2/klutch.mjs';
 import { avgor } from '../../lib/avgor.mjs';
 import { modellP } from '../../lib/marknad.mjs';
 import { integrera, forankra } from '../../lib/v2/fordelning.mjs';
@@ -24,8 +25,16 @@ const dag = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8
 const lg = p => Math.log(p / (1 - p)), sig = x => 1 / (1 + Math.exp(-x));
 const EXTRA = process.env.VARIANS ? JSON.parse(process.env.VARIANS) : null;
 
+// Håll mot förväntat: statistik som publicerats 7 dagar efter turneringsstart, parametrar valda för 2026 (på 2025)
+const klFil = fil('../../data/experiments/v2-ar-2026.json');
+const KL = existsSync(klFil) ? JSON.parse(readFileSync(klFil)).valer : null;
+const klutch = new Klutch(), klMatcher = lasMatcher().filter(x => x.sA && x.sB);
+let klI = 0;
+const klLas = (m, d) => { while (klI < klMatcher.length && klMatcher[klI].d + 7 <= d) klutch.lagg(klMatcher[klI++]); return klutch.las(m.idA, m.idB, d); };
+
 const MODELLER = {
   M0: { vikt: 0 }, M1A: { vikt: 1 }, M1B: { vikt: 0.9 }, M1C: { vikt: 0.8 }, M1D: { vikt: 0.5 },
+  ...(KL ? { M7_hall: { vikt: 0, klutch: true }, M7_hall_M1A: { vikt: 1, klutch: true } } : {}),
   ...(EXTRA ? { M3_extra: { vikt: 0, varians: EXTRA }, M5_extra: { vikt: 1, varians: EXTRA } } : {}),
 };
 const sidoFamilj = mk => (mk === 'Total Sets' || mk === 'Set Handicap' || mk === 'Set Betting' ? 'set' : mk === 'Total Games' ? 'games'
@@ -35,8 +44,9 @@ const SPELARGAMES = 'Spelarens games';
 
 const rader = [], sido = [];
 let utanAnkare = 0, ejKonv = 0;
-for (const m of sista.values()) {
+for (const m of [...sista.values()].sort((a, b) => a.start.localeCompare(b.start))) {
   const d = dag(m.start);
+  const kl = KL ? klLas(m, d) : null;
   const r = resultat.find(x => ((x.a === m.idA && x.b === m.idB) || (x.a === m.idB && x.b === m.idA)) && d - x.d >= -1 && d - x.d <= 16);
   if (!r || r.ret || !r.set?.length) continue;
   const mo = m.marknader.find(x => x.marknad === 'Match Odds' && x.utfall === m.hemma);
@@ -49,7 +59,8 @@ for (const m of sista.values()) {
       : { typ: 'V0', sd: m.niva === 'Challenger' ? SD0.challenger : SD0.atp };
     const egen = m.modell.efter ?? m.modell.blandad; // efterkalibreringen finns i prognoserna från mitten av december
     const malP = sig(k.vikt * lg(mo.marknadP) + (1 - k.vikt) * lg(egen));
-    const fa = forankra({ pA: m.modell.pA, pB: m.modell.pB, mal: malP, bo5: m.bo5, varians });
+    const kp = k.klutch ? klutchJustera(m.modell.pA, m.modell.pB, kl, KL[m.niva === 'Challenger' ? 'challenger' : 'atp'].kl) : m.modell;
+    const fa = forankra({ pA: kp.pA, pB: kp.pB, mal: malP, bo5: m.bo5, varians });
     if (!fa.konvergerade) ejKonv++;
     const f = integrera(fa.pA, fa.pB, m.bo5, varians);
     const [min, max] = stod(m.bo5), avg = m.bo5 ? 5 : 3;

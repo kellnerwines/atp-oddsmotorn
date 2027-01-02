@@ -10,7 +10,7 @@ const fil = p => new URL(p, import.meta.url);
 const AR = [2022, 2023, 2024, 2025, 2026].filter(y => existsSync(fil(`../../data/experiments/v2-ar-${y}.json`)));
 const ar = AR.map(y => JSON.parse(readFileSync(fil(`../../data/experiments/v2-ar-${y}.json`))));
 const rader = ar.flatMap(a => a.rader.map(r => ({ ...r, ar: a.ar })));
-const MODELLER = Object.keys(rader[0]).filter(k => /^M\d/.test(k));
+const MODELLER = Object.keys(rader[0]).filter(k => /^(M\d|T\d|D\d|E_)/.test(k));
 const MATT = ['rps', 'avg', 'tb', 'setRes', 'match', 'o20.5', 'o21.5', 'o22.5', 'o23.5', 'o24.5'];
 const vecka = r => Math.floor((r.d + 3) / 7);
 

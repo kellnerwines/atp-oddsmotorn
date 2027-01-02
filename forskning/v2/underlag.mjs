@@ -10,13 +10,16 @@
 //    varianter, så jämförelsen mellan varianterna påverkas inte, men M0:s nivå kan vara något för optimistisk.
 //
 // Per match sparas: grundmodellens servechanser (pA, pB), egen matchchans efter efterkalibrering, summor för
-// turneringshastigheten (tidigare upplagor och pågående upplaga), summor för spelarvariansen, och utfallet.
+// turneringshastigheten (tidigare upplagor och pågående upplaga), summor för spelarvariansen, hållna servegames mot
+// förväntat (lib/v2/klutch.mjs), och utfallet.
 // FORD=7 FRAN=2021 node forskning/v2/underlag.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { lasMatcher, lasTurneringar } from '../../lib/data.mjs';
 import { Rating } from '../../lib/rating.mjs';
 import { Efter, justeraChans, logit } from '../../lib/efter.mjs';
 import { anpassa } from '../../lib/logistisk.mjs';
+import { Klutch } from '../../lib/v2/klutch.mjs';
+import { likelihood } from '../../lib/v2/live.mjs';
 
 const fil = p => new URL(p, import.meta.url);
 const param = JSON.parse(readFileSync(fil('../../data/parametrar.json')));
@@ -26,7 +29,7 @@ const ar = d => new Date(d * 864e5).getUTCFullYear();
 const atpNiva = n => ['atp', '1000', 'gs', 'og'].includes(n);
 
 const matcher = lasMatcher(), turn = lasTurneringar();
-const r = new Rating(param), e = new Efter();
+const r = new Rating(param), e = new Efter(), kl = new Klutch(+(process.env.KL_H ?? 365));
 
 // Turneringshastighet: summor per upplaga (turneringens id) och per stabil nyckel (ATP:s turneringskod + underlag)
 const upplagor = new Map(); // nyckel → Map(id → {res, pts, d})
@@ -61,6 +64,7 @@ const publicera = ({ mt, resA, resB, pAexp, pBexp }) => {
   lagg(mt, resA + resB, mt.sA.svpt + mt.sB.svpt);
   vlagg(mt.a, mt.d, resA, mt.sA.svpt, pAexp);
   vlagg(mt.b, mt.d, resB, mt.sB.svpt, pBexp);
+  kl.lagg(mt);
 };
 
 // Efterkalibrering: rader för skattning, vikter per år
@@ -73,6 +77,15 @@ const standard = mt => {
   if (!mt.set.length || mt.set.some(([a, b]) => !((Math.max(a, b) === 6 && Math.abs(a - b) >= 2) || (Math.max(a, b) === 7 && Math.min(a, b) >= 5)))) return false;
   const sa = mt.set.filter(([a, b]) => a > b).length, sb = mt.set.length - sa;
   return sa === mal && sb < mal;
+};
+
+// Aktuell turneringshastighet ur setresultat (v3): log-likelihood över γ per färdigspelad match, per upplaga.
+// En match får bara använda matcher från tidigare omgångar i samma upplaga (resultaten finns i lottnings-PDF:en).
+const liveUpp = new Map(); // upplagans id → [{ r, L }]
+const liveSumma = mt => {
+  const u = (liveUpp.get(mt.t) ?? []).filter(x => x.r < mt.r);
+  if (!u.length) return { n: 0, L: null };
+  return { n: u.length, L: u[0].L.map((_, i) => +u.reduce((s, x) => s + x.L[i], 0).toFixed(3)) };
 };
 
 const ut = [];
@@ -93,6 +106,7 @@ for (const mt of matcher) {
     const [a, b] = vand ? [mt.b, mt.a] : [mt.a, mt.b];
     efterRader.push({ d: mt.d, y: vand ? 0 : 1, p: r.forutsag(a, b, mt.u, mt.d, mt.bo5).blandad, x: e.varden(a, b, info) });
   }
+  let rad = null;
   if (Y >= FRAN) {
     if (mt.ret) uteslutna.ret++;
     else if (!standard(mt)) uteslutna.format++;
@@ -104,19 +118,28 @@ for (const mt of matcher) {
         .map(([id, x]) => [id, +x.res.toFixed(2), x.pts]);
       const dir = direkt.get(mt.t) ?? { res: 0, pts: 0 };
       const tb = mt.set.some(([a, b]) => a + b === 13);
-      ut.push({
+      ut.push(rad = {
         ar: Y, d: mt.d, t: mt.t, namn: turn[mt.t]?.name, u: mt.u, niva: mt.niva, atp: atpNiva(mt.niva), bo5: mt.bo5, runda: mt.r,
         a: mt.a, b: mt.b, pA: +f.pA.toFixed(5), pB: +f.pB.toFixed(5), blandad: +f.blandad.toFixed(5), chans: +chans.toFixed(5),
         snitt: +r.tourSnitt(mt.u, mt.d).toFixed(5),
         hast: { tidigare, direkt: [+dir.res.toFixed(2), dir.pts] },
+        kl: kl.las(mt.a, mt.b, mt.d), live: liveSumma(mt),
         varA: vlas(mt.a, mt.d), varB: vlas(mt.b, mt.d), varTour: { s: tour.s.map(x => +x.toFixed(4)), w: tour.w.map(x => +x.toFixed(2)) },
         utfall: { set: mt.set, games: mt.ga + mt.gb, antalSet: mt.set.length, tb, setRes: `${mt.set.filter(([a, b]) => a > b).length}-${mt.set.filter(([a, b]) => a < b).length}` },
       });
     }
   }
+  // Matchens egen setsekvens läggs till upplagan (med servechanserna före matchen) för senare omgångar
+  if (Y >= FRAN && !mt.ret && standard(mt)) {
+    const f = r.forutsag(mt.a, mt.b, mt.u, mt.d, mt.bo5);
+    const L = likelihood(f.pA, f.pB, mt.set, atpNiva(mt.niva) ? 0.035 : 0.04);
+    if (!liveUpp.has(mt.t)) liveUpp.set(mt.t, []);
+    liveUpp.get(mt.t).push({ r: mt.r, L });
+  }
   // Statistik: förväntan räknas nu, med ratingen före matchen, men läggs in först när den publiceras
   if (mt.sA && mt.sB) {
     const { pA, pB } = r.poangchanser(mt.a, mt.b, mt.u, mt.d);
+    if (rad) rad.serveRes = +((mt.sA.svptW - pA * mt.sA.svpt + mt.sB.svptW - pB * mt.sB.svpt) / (mt.sA.svpt + mt.sB.svpt)).toFixed(5); // bara för diagnos
     const post = { mt, resA: mt.sA.svptW - pA * mt.sA.svpt, resB: mt.sB.svptW - pB * mt.sB.svpt, pAexp: pA, pBexp: pB };
     const dir = direkt.get(mt.t) ?? { res: 0, pts: 0 };
     dir.res += post.resA + post.resB; dir.pts += mt.sA.svpt + mt.sB.svpt; direkt.set(mt.t, dir);
